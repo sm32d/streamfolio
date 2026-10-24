@@ -61,6 +61,13 @@ struct HomeScreen: View {
 
     private func storyList(_ feed: FeedStore) -> some View {
         List {
+            if feed.publishers.count > 1 {
+                sectionHeader("Publishers")
+                SFPublisherFilter(publishers: feed.publishers, selection: Bindable(feed).selectedPublisher)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+            }
             if !feed.trending.isEmpty {
                 sectionHeader("Trending Highlights")
                 trendingCarousel(feed.trending)

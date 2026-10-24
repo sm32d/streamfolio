@@ -71,25 +71,16 @@ public struct SFArticleRow: View {
 
     public var body: some View {
         let article = group.primary
-        let capabilities = ArticleCapabilities(for: article)
         HStack(alignment: .top, spacing: SFSpacing.s6) {
-            if capabilities.showsThumbnail {
-                SFThumbnail(urlString: article.thumbnailUrl)
-                    .frame(width: SFSpacing.thumbLarge, height: SFSpacing.thumbLarge)
-                    .clipShape(.rect(cornerRadius: SFRadius.r16))
-            }
+            SFThumbnail(article: article)
+                .frame(width: SFSpacing.thumbLarge, height: SFSpacing.thumbLarge)
+                .clipShape(.rect(cornerRadius: SFRadius.r16))
             VStack(alignment: .leading, spacing: SFSpacing.s3) {
                 Text(article.title)
                     .font(SFFont.cardTitle)
                     .foregroundStyle(SFColor.onSurface)
                     .lineLimit(3)
                     .multilineTextAlignment(.leading)
-                if !capabilities.showsThumbnail, !article.description.isEmpty {
-                    Text(article.description)
-                        .font(SFFont.bodySmall)
-                        .foregroundStyle(SFColor.textSecondary)
-                        .lineLimit(3)
-                }
                 Spacer(minLength: 0)
                 HStack(spacing: SFSpacing.s3) {
                     SFPublisherAvatar(name: article.sourceName, size: 18)
@@ -133,13 +124,8 @@ public struct SFTrendingCard: View {
     }
 
     public var body: some View {
-        let capabilities = ArticleCapabilities(for: article)
         ZStack(alignment: .bottomLeading) {
-            if capabilities.showsThumbnail {
-                SFThumbnail(urlString: article.thumbnailUrl, maxPointSize: 700)
-            } else {
-                SFGradient.brand
-            }
+            SFThumbnail(article: article, maxPointSize: 700, initialScale: 0.43)
             SFGradient.scrim
             VStack(alignment: .leading, spacing: SFSpacing.s4) {
                 Text("Trending")
@@ -176,21 +162,62 @@ public struct SFTrendingCard: View {
 
 // MARK: - Thumbnail
 
-/// A thumbnail that silently falls back to the brand gradient when there is no (usable) URL.
+/// An article's picture, or, when it has none, a gradient tile with the publisher's first letter
+/// (Android's no-photo look). One implementation for every list, so what may be shown is decided
+/// once: `ArticleCapabilities` keeps link-only publishers from ever requesting an image.
 public struct SFThumbnail: View {
     private let url: URL?
     private let maxPointSize: CGFloat
+    private let initial: String?
+    private let initialScale: CGFloat
 
-    public init(urlString: String?, maxPointSize: CGFloat = 300) {
-        if let urlString, !urlString.isEmpty, urlString != "failed" { url = URL(string: urlString) } else { url = nil }
+    public init(article: Article, maxPointSize: CGFloat = 300, initialScale: CGFloat = 0.33) {
+        let allowed = ArticleCapabilities(for: article).showsThumbnail
+        url = allowed ? Self.validURL(article.thumbnailUrl) : nil
+        initial = article.sourceName.first.map(String.init) ?? "?"
         self.maxPointSize = maxPointSize
+        self.initialScale = initialScale
+    }
+
+    /// A picture by URL only (collection covers), with no letter tile.
+    public init(urlString: String?, maxPointSize: CGFloat = 300) {
+        url = Self.validURL(urlString)
+        initial = nil
+        self.maxPointSize = maxPointSize
+        initialScale = 0.33
+    }
+
+    private static func validURL(_ string: String?) -> URL? {
+        guard let string, !string.isEmpty, string != "failed" else { return nil }
+        return URL(string: string)
     }
 
     public var body: some View {
         #if canImport(UIKit)
-        SFRemoteImage(url: url, maxPointSize: maxPointSize)
+        SFRemoteImage(url: url, maxPointSize: maxPointSize, initial: initial, initialScale: initialScale)
         #else
-        SFGradient.thumbnailFallback
+        SFGradient.thumbnailFallback.overlay { if let initial { SFThumbnailInitial(initial, scale: initialScale) } }
         #endif
+    }
+}
+
+/// The publisher's letter, sized relative to its tile.
+struct SFThumbnailInitial: View {
+    private let text: String
+    private let scale: CGFloat
+
+    init(_ text: String, scale: CGFloat) {
+        self.text = text
+        self.scale = scale
+    }
+
+    var body: some View {
+        GeometryReader { proxy in
+            Text(text)
+                .font(.system(size: min(proxy.size.width, proxy.size.height) * scale, weight: .bold))
+                .foregroundStyle(SFColor.onPrimary)
+                .frame(width: proxy.size.width, height: proxy.size.height)
+        }
+        .accessibilityHidden(true)
     }
 }

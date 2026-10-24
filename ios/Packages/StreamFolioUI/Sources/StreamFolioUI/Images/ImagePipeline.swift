@@ -69,13 +69,20 @@ public actor ImagePipeline {
 public struct SFRemoteImage: View {
     private let url: URL?
     private let maxPixelSize: CGFloat
+    private let initial: String?
+    private let initialScale: CGFloat
     @State private var image: UIImage?
+    @State private var loadFailed = false
     @Environment(\.displayScale) private var displayScale
 
     /// - Parameter maxPixelSize: longest side in *points*; scaled by the display scale when decoding.
-    public init(url: URL?, maxPointSize: CGFloat = 400) {
+    /// - Parameter initial: shown on the gradient while there is no photo to show (no URL, or the
+    ///   download failed), like Android's letter tile. Nothing is drawn while a photo is still loading.
+    public init(url: URL?, maxPointSize: CGFloat = 400, initial: String? = nil, initialScale: CGFloat = 0.33) {
         self.url = url
         self.maxPixelSize = maxPointSize
+        self.initial = initial
+        self.initialScale = initialScale
     }
 
     public var body: some View {
@@ -88,13 +95,19 @@ public struct SFRemoteImage: View {
                         .resizable()
                         .scaledToFill()
                         .transition(.opacity)
+                } else if let initial, url == nil || loadFailed {
+                    SFThumbnailInitial(initial, scale: initialScale)
                 }
             }
             .animation(.easeOut(duration: 0.25), value: image != nil)
             .clipped()
         .task(id: url) {
+            loadFailed = false
             guard let url else { image = nil; return }
-            image = await ImagePipeline.shared.image(for: url, maxPixelSize: maxPixelSize * displayScale)
+            let loaded = await ImagePipeline.shared.image(for: url, maxPixelSize: maxPixelSize * displayScale)
+            guard !Task.isCancelled else { return }
+            image = loaded
+            loadFailed = loaded == nil
         }
     }
 }
