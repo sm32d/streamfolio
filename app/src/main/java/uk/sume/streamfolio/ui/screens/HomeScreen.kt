@@ -204,13 +204,24 @@ fun HomeScreen(
             .fillMaxSize()
             .background(bgBrush)
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            
+        // Collapse the title/date header once the feed is scrolled, so the category row is the only
+        // fixed chrome while reading (frees ~64 dp of list area). It returns at the top of the feed.
+        val headerListState = viewModel.scrollStates.getOrPut(selectedCategory) { LazyListState() }
+        val headerCollapsed by remember(headerListState) {
+            derivedStateOf { headerListState.firstVisibleItemIndex > 0 || headerListState.firstVisibleItemScrollOffset > 120 }
+        }
+
+        Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
+
             // Header
+            AnimatedVisibility(
+                visible = !headerCollapsed,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
+            ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .windowInsetsPadding(WindowInsets.statusBars)
                     .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 16.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
@@ -227,12 +238,15 @@ fun HomeScreen(
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
                 )
             }
+            }
 
             OfflineIndicator(isOffline = isOffline)
 
             // Category filter row: Material 3 Expressive toggle buttons. The selected one morphs to a
             // squarer shape; the row scrolls the selection into view and fades at the trailing edge.
             val categoryListState = rememberLazyListState()
+            // Keep a little air above the tabs once the header has collapsed.
+            Spacer(modifier = Modifier.height(if (headerCollapsed) 8.dp else 0.dp))
             val categoryHaptic = LocalHapticFeedback.current
             val selectedCategoryIndex = categories.indexOf(selectedCategory).coerceAtLeast(0)
             LaunchedEffect(selectedCategoryIndex) {
