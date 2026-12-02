@@ -13,3 +13,7 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Per-machine tooling config
+.claude/settings.local.json
+.impeccable/config.local.json
