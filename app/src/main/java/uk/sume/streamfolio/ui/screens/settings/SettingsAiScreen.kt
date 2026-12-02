@@ -117,7 +117,7 @@ fun SettingsAiScreen(navController: NavController, viewModel: NewsViewModel) {
                             Spacer(modifier = Modifier.width(14.dp))
                             Column {
                                 Text(
-                                    text = "On-Device AI Engine",
+                                    text = "On-device AI",
                                     fontSize = 18.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface

@@ -425,10 +425,7 @@ fun AppNavigation(viewModel: NewsViewModel) {
                 else -> BottomTab.HOME
             }
             Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .windowInsetsPadding(WindowInsets.navigationBars)
-                    .padding(bottom = 8.dp)
+                modifier = Modifier.align(Alignment.BottomCenter)
             ) {
                 GlassmorphicNavBar(
                     selectedTab = selectedTab,
@@ -462,7 +459,7 @@ fun AppNavigation(viewModel: NewsViewModel) {
 
 
         val animatedBottomOffset by animateDpAsState(
-            targetValue = if (showBottomBar) 108.dp else 20.dp,
+            targetValue = if (showBottomBar) 88.dp else 20.dp,
             animationSpec = spring(
                 dampingRatio = Spring.DampingRatioNoBouncy,
                 stiffness = Spring.StiffnessLow
@@ -517,7 +514,7 @@ fun AppNavigation(viewModel: NewsViewModel) {
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(bottom = if (showBottomBar) 100.dp else 24.dp)
+                .padding(bottom = if (showBottomBar) 88.dp else 24.dp)
         )
     }
 }

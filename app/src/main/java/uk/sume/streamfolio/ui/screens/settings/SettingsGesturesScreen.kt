@@ -67,76 +67,16 @@ fun SettingsGesturesScreen(navController: NavController, viewModel: NewsViewMode
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // 👑 Master Hero Master Banner
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(
-                        Brush.linearGradient(
-                            colors = listOf(
-                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
-                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
-                            )
-                        )
-                    )
-                    .border(
-                        1.dp,
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
-                        RoundedCornerShape(24.dp)
-                    )
-                    .padding(20.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(42.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Swipe,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(22.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column {
-                            Text(
-                                text = "Swipe Gesture Engine",
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = "Custom quick actions for article feed cards",
-                                fontSize = 12.sp,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                            )
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
 
             // ⚙️ Section 1: Gesture Action Selectors
             SectionLabel("GESTURE CONFIGURATION")
             Spacer(modifier = Modifier.height(10.dp))
 
             SettingsSelectorField(
-                label = "Swipe Left Action",
+                label = "Swipe left to",
                 icon = Icons.Default.KeyboardArrowLeft,
                 value = options[swipeLeftAction]?.first ?: "Toggle Bookmark",
                 options = options,
-                showLabel = false,
                 onSelected = {
                     viewModel.setSwipeLeftAction(it)
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -146,11 +86,10 @@ fun SettingsGesturesScreen(navController: NavController, viewModel: NewsViewMode
             Spacer(modifier = Modifier.height(16.dp))
 
             SettingsSelectorField(
-                label = "Swipe Right Action",
+                label = "Swipe right to",
                 icon = Icons.Default.KeyboardArrowRight,
                 value = options[swipeRightAction]?.first ?: "Share",
                 options = options,
-                showLabel = false,
                 onSelected = {
                     viewModel.setSwipeRightAction(it)
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -158,7 +97,7 @@ fun SettingsGesturesScreen(navController: NavController, viewModel: NewsViewMode
             )
 
             Spacer(modifier = Modifier.height(28.dp))
-            InfoNote("Swiping actions are responsive and trigger instantly with subtle haptic feedback.")
+            InfoNote("Swipe a story card in the feed to run the action you pick. You feel a short vibration when it triggers.")
         }
     }
 }

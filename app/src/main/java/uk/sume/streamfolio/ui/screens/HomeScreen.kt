@@ -93,6 +93,7 @@ import uk.sume.streamfolio.data.network.DefaultFeedsConfig
 import okhttp3.Headers
 import java.net.URLEncoder
 import java.text.SimpleDateFormat
+import uk.sume.streamfolio.ui.components.fadingEndEdge
 import java.util.Date
 import java.util.Locale
 
@@ -219,7 +220,7 @@ fun HomeScreen(
                 Text(
                     text = formattedDate,
                     fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
                 )
             }
 
@@ -232,7 +233,9 @@ fun HomeScreen(
                 divider = {},
                 indicator = {},
                 containerColor = Color.Transparent,
-                modifier = Modifier.padding(bottom = 12.dp)
+                modifier = Modifier
+                    .padding(bottom = 12.dp)
+                    .fadingEndEdge(24.dp)
             ) {
                 categories.forEach { category ->
                     val isSelected = category == selectedCategory
@@ -365,7 +368,7 @@ fun HomeScreen(
                 val emptyFeedDescriptionForTarget = remember(hasCuratedFeedsForTarget, enabledFeedsForTarget, targetCategory, activeRegion) {
                     when {
                         !hasCuratedFeedsForTarget -> "There are no default curated feeds for the \"$targetCategory\" category in your active region ($activeRegion). You can enable sources from other regions or add a custom feed."
-                        enabledFeedsForTarget.isEmpty() -> "All curation sources for the \"$targetCategory\" category are currently disabled. Tap below to enable them."
+                        enabledFeedsForTarget.isEmpty() -> "All sources for the \"$targetCategory\" category are currently disabled. Tap below to enable them."
                         else -> "No articles found for \"$targetCategory\". Drag down to refresh or verify your connection."
                     }
                 }
@@ -644,7 +647,7 @@ fun HomeScreen(
                                                 )
                                                 Spacer(modifier = Modifier.width(8.dp))
                                                 Text(
-                                                    text = "Manage Curation Sources",
+                                                    text = "Manage Sources",
                                                     fontWeight = FontWeight.Bold
                                                 )
                                             }

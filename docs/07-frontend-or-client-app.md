@@ -25,7 +25,7 @@ StreamFolio's UI is built entirely using **declarative Jetpack Compose**, govern
 graph TD
     Start([App Launch]) --> OnboardCheck{Completed<br/>Onboarding?}
     OnboardCheck -->|No| OnboardingScreen["OnboardingScreen<br/>(Region, Categories, AI Setup)"]
-    OnboardCheck -->|Yes| MainScaffold["Main Scaffold Host<br/>(GlassmorphicNavBar + Floating TTS MiniPlayer)"]
+    OnboardCheck -->|Yes| MainScaffold["Main Scaffold Host<br/>(Material NavigationBar + Floating TTS MiniPlayer)"]
 
     OnboardingScreen -->|Finished| MainScaffold
 
@@ -64,7 +64,7 @@ graph TD
 
 ### 1. `HomeScreen` ([HomeScreen.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/ui/screens/HomeScreen.kt))
 - **Header & Branding:** StreamFolio brand typography with quick region selector modal.
-- **Horizontal Category Pills:** Scrollable chip row displaying user-selected categories (`CategoryPill.kt`).
+- **Horizontal Category Pills:** Scrollable chip row displaying user-selected categories (`CategoryPill.kt`) with a trailing-edge fade (`ui/components/EdgeFade.kt`, `Modifier.fadingEndEdge`). The header date uses 65% `onSurface` for contrast.
 - **Hero Trending Card:** High-prominence card showcasing the lead story with image thumbnail and publisher badge.
 - **Article Feed & Swipe Actions:** Rendered via `LazyColumn` using `SwipeableCard.kt` supporting left/right swipe gestures (customizable: bookmark, share, mark as read).
 - **Story Grouping:** Multi-source coverage clustered into collapsible secondary stories (`groupSimilarStories`).
@@ -80,13 +80,14 @@ graph TD
   - **Link-only sources** (e.g. Joho no Todai): the Reader/Web tab switcher is hidden and the screen opens directly in Web Mode; Listen, queue, AI summary and Translate are unavailable (see [ADR-006](file:///d:/News/docs/14-decisions-and-known-limitations.md)).
 - **On-Device AI Summary:** Triggers Gemini Nano inference, displaying bulleted key takeaways in an interactive sheet.
 - **ML Kit Translation:** Translates headline and body in real-time, displaying source and target language badges.
+- **Article actions (Save / Share / Translate):** icon buttons at the right end of the byline row (publisher, time, read time), where they sit with the other "about this article" controls. The same actions repeat as text buttons after the last paragraph, and in **Web View** Save and Share replace the Aa/queue icons in the top bar. There is no bottom bar, so nothing floats over the article (critique F2; a floating pill and then a full-width button bar were both tried and removed). Save shows a filled bookmark once saved and still opens the collection sheet. Translate appears only when translation applies and shows a spinner while running. Handlers (`saveArticle`, `shareArticle`, `toggleTranslate`) are defined once in `DetailScreen` and shared by all three placements.
 - **Audio Toolbar:** Immediate launch of TTS speech engine for current article text.
 - **"Also Covered By" Panel:** Collapsible list of other sources reporting the same story, reusing the `groupId` already computed at ingest time (see [Flow 1](file:///d:/News/docs/01-architecture.md) in `01-architecture.md`) via a single indexed lookup — `NewsViewModel.loadSimilarArticles()` is deliberately deferred until the shared-element open animation finishes (`animatedVisibilityScope.transition.isRunning`), so it never competes with that transition.
 
 ---
 
 ### 3. `SearchScreen` ([SearchScreen.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/ui/screens/SearchScreen.kt))
-- **Search Bar:** Real-time query input with clear button and animated placeholder.
+- **Search Bar:** Real-time query input with clear button and a static placeholder ("Search headlines, sources, topics"). The old typewriter placeholder was removed (critique F7: clipped mid-word, noisy for screen readers). The Trending Topics chip row fades at its right edge (`Modifier.fadingEndEdge`).
 - **Recent Searches:** Horizontally scrollable chip row of previous queries (persisted up to 10 entries).
 - **Hybrid Search Engine:**
   - Fast local Room database search (`LIKE %query%`).
@@ -99,15 +100,18 @@ graph TD
 - **Layout Switching:** Toggle between 2-column grid tiles (`CollectionGridCard`) and compact list rows (`CollectionListRow`).
 - **Collection Management:** Create, rename, delete collections, with safe reassignment of articles into the default list upon deletion.
 - **Naming:** the page header reads "Saved" (matching the `GlassmorphicNavBar` tab label and the default list's own name) — it previously said "Bookmarks", inconsistent with the rest of the save/collection terminology used everywhere else in the app.
+- **Default-collection covers:** `CollectionGridCard` never shows an article photo for default collections (`isDefault`); it uses the brand gradient plus a 40% black scrim so white text stays readable on pale Material You primaries (critique F4). Custom collections still use the latest thumbnail.
 - **Card colors:** `CollectionGridCard`'s empty-state gradient (no preview thumbnail yet) uses the saturated `primary`/`secondary` brand colors, not their `*Container` counterparts — this card renders a plain white icon/badge/text directly on top, which needs a vivid background for contrast. `primaryContainer`/`secondaryContainer` are intentionally pale tints in light theme (correct for a subtle highlight elsewhere, e.g. `SaveToListBottomSheet`'s selected-row background), and washed the card out to near-invisibility against the equally pale light-theme page background when used here.
 
 ---
 
 ### 5. Settings Modular Sub-Pages (`ui/screens/settings/`)
 
+Sub-screens open directly on their top app bar and controls; the former "hero" banners ("... Hub", "... Engine") were removed (critique F3). Renamed jargon: "Storage & off-lining" is now "Saved articles"; "curation channels" is "topics, publishers and tab order". Swipe-gesture selectors show "Swipe left to" / "Swipe right to" labels.
+
 | Screen File | Configuration Scope |
 | :--- | :--- |
-| [SettingsMainScreen.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/ui/screens/settings/SettingsMainScreen.kt) | Navigation hub, version info, quick cache statistics, GitHub links. |
+| [SettingsMainScreen.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/ui/screens/settings/SettingsMainScreen.kt) | Navigation hub with a **Search settings** field (filters the static in-file `settingsSearchIndex` by title, subtitle, keywords and screen name, and deep-links to the sub-screen; add an entry there when adding a setting), version info, contact links. |
 | [SettingsPreferencesScreen.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/ui/screens/settings/SettingsPreferencesScreen.kt) | Language, region, dynamic colors toggle, story grouping toggle. |
 | [SettingsAiScreen.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/ui/screens/settings/SettingsAiScreen.kt) | Master AI toggle, Gemini Nano AICore status check, translation & smart tags settings. |
 | [SettingsFeedsScreen.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/ui/screens/settings/SettingsFeedsScreen.kt) | Custom RSS feed additions, URL validation, OPML import and export. |
@@ -122,7 +126,7 @@ graph TD
 
 | Component | File Path | Architectural Responsibility |
 | :--- | :--- | :--- |
-| **`GlassmorphicNavBar`** | [GlassmorphicNavBar.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/ui/components/GlassmorphicNavBar.kt) | Floating blurred navigation pill with icon morphing and active tab indicator. |
+| **`GlassmorphicNavBar`** | [GlassmorphicNavBar.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/ui/components/GlassmorphicNavBar.kt) | Standard Material 3 `NavigationBar` (opaque `surface` container, system-inset aware, pill active indicator). The name is historical: it was a floating glass pill until the Dec 2026 design critique (finding F1: it covered list content). Scrolling screens keep ~120 dp bottom padding; `NavRoutes.kt` offsets the TTS mini player and bookmark toast (88 dp) above it. |
 | **`TtsMiniPlayer`** | [TtsMiniPlayer.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/ui/components/TtsMiniPlayer.kt) | Floating audio player bar with scrub progress, speed picker (0.5x–3.0x), and sleep timer. |
 | **`TtsLyricsVisualizer`** | [TtsMiniPlayer.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/ui/components/TtsMiniPlayer.kt#L550) | Full-screen Apple Music-style lyrics visualizer with real-time sentence/paragraph highlighting. |
 | **`PublisherAvatar`** | [PublisherAvatar.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/ui/components/PublisherAvatar.kt) | Publisher fallback badge rendering 2-letter initials with deterministic palette hashing. The initial is centred both when no logo exists and when a logo fails to load. Link-only sources always show the initial (no favicon request). |

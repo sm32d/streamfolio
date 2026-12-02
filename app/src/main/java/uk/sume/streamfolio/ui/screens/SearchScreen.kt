@@ -9,6 +9,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import uk.sume.streamfolio.ui.components.fadingEndEdge
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -82,38 +83,7 @@ fun SearchScreen(
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
 
-    val searchSuggestions = remember {
-        listOf(
-            "Artificial Intelligence",
-            "Climate Change",
-            "Global Economy",
-            "Space Exploration",
-            "Sports Highlights",
-            "Health & Wellness",
-            "Cryptocurrency",
-            "Renewable Energy"
-        )
-    }
-
-    var placeholderText by remember { mutableStateOf("Search articles...") }
-
-    LaunchedEffect(Unit) {
-        var suggestionIndex = 0
-        while (true) {
-            val fullText = "Search \"${searchSuggestions[suggestionIndex]}\"..."
-            for (i in 0..fullText.length) {
-                placeholderText = fullText.substring(0, i)
-                kotlinx.coroutines.delay(80)
-            }
-            kotlinx.coroutines.delay(1800)
-            for (i in fullText.length downTo 0) {
-                placeholderText = fullText.substring(0, i)
-                kotlinx.coroutines.delay(40)
-            }
-            kotlinx.coroutines.delay(400)
-            suggestionIndex = (suggestionIndex + 1) % searchSuggestions.size
-        }
-    }
+    val placeholderText = "Search headlines, sources, topics"
 
     LaunchedEffect(Unit) {
         viewModel.tabResetEvent.collect { route ->
@@ -252,7 +222,8 @@ fun SearchScreen(
                                 LazyRow(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(vertical = 8.dp),
+                                        .padding(vertical = 8.dp)
+                                        .fadingEndEdge(24.dp),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     contentPadding = PaddingValues(vertical = 4.dp)
                                 ) {

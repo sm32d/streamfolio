@@ -485,7 +485,8 @@ private fun CollectionGridCard(
         onClick = onClick
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            if (!previewThumbnail.isNullOrBlank() && previewThumbnail != "failed") {
+            // Default collections use the brand gradient; an article photo there reads as a random cover.
+            if (!isDefault && !previewThumbnail.isNullOrBlank() && previewThumbnail != "failed") {
                 AsyncImage(
                     model = previewThumbnail,
                     contentDescription = null,
@@ -520,6 +521,8 @@ private fun CollectionGridCard(
                             )
                         )
                 )
+                // Scrim keeps the white title/badge readable on pale (Material You) primaries.
+                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.4f)))
             }
 
             Column(

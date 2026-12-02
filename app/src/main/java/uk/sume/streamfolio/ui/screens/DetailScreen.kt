@@ -154,6 +154,40 @@ fun DetailScreen(
         viewModel.loadSimilarArticles(url)
     }
 
+    // Article actions (Save / Share / Translate), shared by the byline row, the end-of-article row
+    // and the Web View top bar so they behave identically everywhere.
+    val saveArticle: () -> Unit = {
+        article?.let {
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            viewModel.openSaveToListSheet(it)
+        }
+    }
+    val shareArticle: () -> Unit = {
+        article?.let {
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, it.title)
+                putExtra(Intent.EXTRA_TEXT, ShareLinks.buildShareText(it.title, url))
+            }
+            context.startActivity(Intent.createChooser(shareIntent, "Share Article"))
+        }
+    }
+    val showTranslateOption = !isLinkOnly && isAiEnabled && isTranslationEnabled &&
+        (articleLanguage == null || articleLanguage != targetLang)
+    val isTranslated = translatedTitle.isNotEmpty()
+    val toggleTranslate: () -> Unit = {
+        article?.let {
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            if (isTranslated) {
+                viewModel.clearTranslation()
+            } else {
+                val body = if (currentTab == "Web") "" else (articleBody.takeIf { b -> b.isNotBlank() } ?: it.description)
+                viewModel.translateArticleText(it.title, body)
+            }
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -218,6 +252,20 @@ fun DetailScreen(
                     modifier = Modifier.align(Alignment.CenterEnd),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    if (currentTab == "Web" && article != null) {
+                        ArticleActionIcon(
+                            icon = if (article.isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
+                            label = if (article.isBookmarked) "Saved, edit collections" else "Save",
+                            tint = if (article.isBookmarked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                            onClick = saveArticle
+                        )
+                        ArticleActionIcon(
+                            icon = Icons.Default.Share,
+                            label = "Share",
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            onClick = shareArticle
+                        )
+                    }
                     if (currentTab == "Reader") {
                         IconButton(onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -592,7 +640,7 @@ fun DetailScreen(
                             }
 
                             Spacer(modifier = Modifier.height(12.dp))
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 val domain = getPublisherDomain(article.sourceName, article.sourceUrl, article.link)
                                 PublisherAvatar(
                                     sourceName = article.sourceName,
@@ -600,7 +648,7 @@ fun DetailScreen(
                                     size = 32.dp
                                 )
                                 Spacer(modifier = Modifier.width(10.dp))
-                                Column {
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = article.sourceName,
                                         fontSize = 13.sp,
@@ -627,6 +675,36 @@ fun DetailScreen(
                                         )
                                     }
                                 }
+                                if (showTranslateOption) {
+                                    if (isTranslationLoading) {
+                                        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                                            CircularProgressIndicator(
+                                                modifier = Modifier.size(20.dp),
+                                                strokeWidth = 2.dp,
+                                                color = MaterialTheme.colorScheme.primary
+                                            )
+                                        }
+                                    } else {
+                                        ArticleActionIcon(
+                                            icon = Icons.Default.Translate,
+                                            label = if (isTranslated) "Show original" else "Translate",
+                                            tint = if (isTranslated) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                                            onClick = toggleTranslate
+                                        )
+                                    }
+                                }
+                                ArticleActionIcon(
+                                    icon = if (article.isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
+                                    label = if (article.isBookmarked) "Saved, edit collections" else "Save",
+                                    tint = if (article.isBookmarked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                                    onClick = saveArticle
+                                )
+                                ArticleActionIcon(
+                                    icon = Icons.Default.Share,
+                                    label = "Share",
+                                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                                    onClick = shareArticle
+                                )
                             }
                         }
 
@@ -1145,7 +1223,28 @@ fun DetailScreen(
                             }
                         }
                         
-                        val bottomSpacerHeight = if (hasActiveTrack) 200.dp else 120.dp
+                        // Repeat the actions where a reader finishes and decides to save or share.
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            TextButton(onClick = saveArticle) {
+                                Icon(
+                                    if (article.isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(if (article.isBookmarked) "Saved" else "Save")
+                            }
+                            TextButton(onClick = shareArticle) {
+                                Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text("Share")
+                            }
+                        }
+                        val bottomSpacerHeight = if (hasActiveTrack) 120.dp else 32.dp
                         Spacer(modifier = Modifier.height(bottomSpacerHeight))
                     }
                 }
@@ -1306,140 +1405,6 @@ fun DetailScreen(
             }
         }
 
-        // Floating Bottom Reaction Bar
-        if (article != null) {
-            val bottomPaddingVal = if (hasActiveTrack) 100.dp else 12.dp
-
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.navigationBars)
-                    .padding(bottom = bottomPaddingVal),
-                contentAlignment = Alignment.BottomCenter
-            ) {
-                Row(
-                    modifier = Modifier
-                        .wrapContentWidth()
-                        .height(54.dp)
-                        .shadow(16.dp, RoundedCornerShape(28.dp))
-                        .clip(RoundedCornerShape(28.dp))
-                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.95f))
-                        .border(1.dp, Color.White.copy(alpha = 0.15f), RoundedCornerShape(28.dp))
-                        .padding(horizontal = 8.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Save Bookmark Action
-                    Row(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(
-                                if (article != null && article.isBookmarked) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-                                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                            )
-                            .clickable {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                if (article != null) {
-                                    viewModel.openSaveToListSheet(article)
-                                }
-                            }
-                            .padding(horizontal = 14.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = if (article != null && article.isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                            contentDescription = "Save",
-                            tint = if (article != null && article.isBookmarked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = if (article != null && article.isBookmarked) "Saved" else "Save",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = if (article != null && article.isBookmarked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-
-                    // Share Action
-                    Row(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                            .clickable {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                val shareText = ShareLinks.buildShareText(article.title, url)
-                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain"
-                                    putExtra(Intent.EXTRA_SUBJECT, article.title)
-                                    putExtra(Intent.EXTRA_TEXT, shareText)
-                                }
-                                context.startActivity(Intent.createChooser(shareIntent, "Share Article"))
-                            }
-                            .padding(horizontal = 14.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Share,
-                            contentDescription = "Share",
-                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "Share",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-
-                    val showTranslateOption = !isLinkOnly && isAiEnabled && isTranslationEnabled && (articleLanguage == null || articleLanguage != targetLang)
-                    if (showTranslateOption) {
-                        val isTranslated = translatedTitle.isNotEmpty()
-                        Row(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(
-                                    if (isTranslated) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-                                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                                )
-                                .clickable {
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    if (isTranslated) {
-                                        viewModel.clearTranslation()
-                                    } else {
-                                        val body = if (currentTab == "Web") "" else (articleBody.takeIf { it.isNotBlank() } ?: article.description)
-                                        viewModel.translateArticleText(article.title, body)
-                                    }
-                                }
-                                .padding(horizontal = 14.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            if (isTranslationLoading) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(18.dp),
-                                    strokeWidth = 2.dp,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = Icons.Default.Translate,
-                                    contentDescription = "Translate",
-                                    tint = if (isTranslated) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = if (isTranslated) "Original" else "Translate",
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (isTranslated) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
         // Save to List Sheet
         val saveToListArticle by viewModel.articleForSaveToListSheet.collectAsState()
         saveToListArticle?.let { art ->
@@ -1452,4 +1417,14 @@ fun DetailScreen(
     }
 }
 
-
+@Composable
+private fun ArticleActionIcon(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    tint: Color,
+    onClick: () -> Unit
+) {
+    IconButton(onClick = onClick) {
+        Icon(imageVector = icon, contentDescription = label, tint = tint)
+    }
+}

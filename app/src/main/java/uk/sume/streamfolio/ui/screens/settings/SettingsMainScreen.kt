@@ -35,6 +35,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -48,12 +52,42 @@ import uk.sume.streamfolio.ui.theme.getThemeBackgroundBrush
 import uk.sume.streamfolio.ui.viewmodel.NewsViewModel
 import java.net.URLEncoder
 
+/** One searchable setting. [route] is the settings sub-screen that hosts it. */
+private data class SettingsSearchEntry(
+    val title: String,
+    val subtitle: String,
+    val screen: String,
+    val route: String,
+    val icon: ImageVector,
+    val keywords: String = ""
+)
+
+private val settingsSearchIndex = listOf(
+    SettingsSearchEntry("Source region / country", "Which country's news you see", "Preferences", "settings_preferences", Icons.Default.Language, "region country location language locale"),
+    SettingsSearchEntry("Keep articles for", "How long articles are kept", "Preferences", "settings_preferences", Icons.Default.History, "retention keep delete cache offline storage"),
+    SettingsSearchEntry("Group similar stories", "Merge duplicate stories", "Preferences", "settings_preferences", Icons.Default.Layers, "duplicate grouping cluster"),
+    SettingsSearchEntry("Dynamic colors", "Material You wallpaper colours", "Preferences", "settings_preferences", Icons.Default.Palette, "theme colour color material you wallpaper dark"),
+    SettingsSearchEntry("Swipe actions", "Choose what swiping a card does", "Swipe Gestures", "settings_gestures", Icons.Default.Swipe, "gesture bookmark read left right"),
+    SettingsSearchEntry("Categories", "Turn news topics on or off", "Manage Content & Sources", "settings_categories", Icons.Default.List, "topics curated feeds sports business world"),
+    SettingsSearchEntry("Reorder category tabs", "Change tab order on Home", "Manage Content & Sources", "settings_reorder", Icons.Default.Sort, "order position priority tabs"),
+    SettingsSearchEntry("Default feed providers", "Enable or disable publishers", "Manage Content & Sources", "settings_providers", Icons.Default.Apps, "publishers sources newspapers"),
+    SettingsSearchEntry("Add a custom RSS feed", "Follow any site by its feed URL", "Custom RSS Feeds", "settings_feeds", Icons.Default.RssFeed, "rss atom add url publisher private"),
+    SettingsSearchEntry("Export settings", "Save a JSON backup", "Backup & Restore", "settings_backup", Icons.Default.Backup, "backup json save"),
+    SettingsSearchEntry("Import settings", "Restore from a JSON backup", "Backup & Restore", "settings_backup", Icons.Default.Backup, "restore json load"),
+    SettingsSearchEntry("Import or export OPML", "Move your feed list between apps", "Backup & Restore", "settings_backup", Icons.Default.Backup, "opml subscriptions outline"),
+    SettingsSearchEntry("On-device AI", "Run AI on this phone only", "AI Services & Preferences", "settings_ai", Icons.Default.AutoAwesome, "gemini nano private offline privacy"),
+    SettingsSearchEntry("Offline translation", "Translate foreign-language articles", "AI Services & Preferences", "settings_ai", Icons.Default.Translate, "language pack target"),
+    SettingsSearchEntry("Key takeaways", "Three-point article summaries", "AI Services & Preferences", "settings_ai", Icons.Default.AutoAwesome, "summary insights smart tags")
+)
+
 @Composable
 fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
     val bgBrush = getThemeBackgroundBrush()
 
+    var searchQuery by remember { mutableStateOf("") }
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     var versionTapCount by remember { mutableIntStateOf(0) }
     var lastVersionTapTime by remember { mutableLongStateOf(0L) }
     var showDjEasterEgg by remember { mutableStateOf(false) }
@@ -172,9 +206,62 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                 text = "Customise your StreamFolio experience.",
                 fontSize = 14.sp,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-                modifier = Modifier.padding(bottom = 32.dp)
+                modifier = Modifier.padding(bottom = 20.dp)
             )
 
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                shape = RoundedCornerShape(28.dp),
+                placeholder = { Text("Search settings") },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) {
+                        IconButton(onClick = { searchQuery = "" }) {
+                            Icon(Icons.Default.Close, contentDescription = "Clear search")
+                        }
+                    }
+                },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() })
+            )
+            Spacer(modifier = Modifier.height(24.dp))
+
+            if (searchQuery.isNotBlank()) {
+                val q = searchQuery.trim().lowercase()
+                val results = settingsSearchIndex.filter { entry ->
+                    entry.title.lowercase().contains(q) ||
+                        entry.subtitle.lowercase().contains(q) ||
+                        entry.keywords.lowercase().contains(q) ||
+                        entry.screen.lowercase().contains(q)
+                }
+                if (results.isEmpty()) {
+                    Text(
+                        text = "No settings match \"${searchQuery.trim()}\". Try a word like region, translation or backup.",
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        modifier = Modifier.padding(vertical = 16.dp)
+                    )
+                } else {
+                    SettingsCard {
+                        results.forEachIndexed { index, entry ->
+                            if (index > 0) CardDivider()
+                            SettingsRow(
+                                icon = entry.icon,
+                                iconBg = MaterialTheme.colorScheme.primary,
+                                title = entry.title,
+                                subtitle = "${entry.screen} · ${entry.subtitle}",
+                                onClick = {
+                                    focusManager.clearFocus()
+                                    navController.navigate(entry.route)
+                                }
+                            )
+                        }
+                    }
+                }
+            } else {
             // Section: Personalisation
             SectionLabel("Personalisation")
             Spacer(modifier = Modifier.height(10.dp))
@@ -206,7 +293,7 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                     icon = Icons.Default.List,
                     iconBg = MaterialTheme.colorScheme.tertiary,
                     title = "Manage Content & Sources",
-                    subtitle = "Customise topics and curation channels",
+                    subtitle = "Choose topics, publishers and tab order",
                     onClick = { navController.navigate("settings_categories") }
                 )
                 CardDivider()
@@ -237,7 +324,7 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                     icon = Icons.Default.AutoAwesome,
                     iconBg = MaterialTheme.colorScheme.tertiary,
                     title = "AI Services & Preferences",
-                    subtitle = "Offline translation, key insights & smart tags",
+                    subtitle = "Translation, summaries and tags, all on-device",
                     onClick = { navController.navigate("settings_ai") }
                 )
             }
@@ -419,6 +506,7 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                     )
                 }
             }
+            } // end: searchQuery.isBlank()
         }
 
         // Dim Scrim Backdrop with Tap-to-Dismiss

@@ -75,65 +75,6 @@ fun SettingsPreferencesScreen(navController: NavController, viewModel: NewsViewM
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // 👑 Master Hero Master Banner
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(
-                        Brush.linearGradient(
-                            colors = listOf(
-                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
-                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
-                            )
-                        )
-                    )
-                    .border(
-                        1.dp,
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
-                        RoundedCornerShape(24.dp)
-                    )
-                    .padding(20.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(42.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Tune,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(22.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column {
-                            Text(
-                                text = "Reading & Regional Profile",
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = "Tailor news sources, retention & themes",
-                                fontSize = 12.sp,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                            )
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
 
             // 🌍 Section 1: Region & Locale
             SectionLabel("REGION & LOCALE")
@@ -189,7 +130,7 @@ fun SettingsPreferencesScreen(navController: NavController, viewModel: NewsViewM
             Spacer(modifier = Modifier.height(28.dp))
 
             // ⚡ Section 2: Storage & Cache Retention
-            SectionLabel("STORAGE & OFF-LINING")
+            SectionLabel("SAVED ARTICLES")
             Spacer(modifier = Modifier.height(10.dp))
 
             SettingsSelectorField(
@@ -207,7 +148,7 @@ fun SettingsPreferencesScreen(navController: NavController, viewModel: NewsViewM
             Spacer(modifier = Modifier.height(28.dp))
 
             // 📰 Section 3: Curation & Appearance
-            SectionLabel("FEED CURATION & THEME")
+            SectionLabel("FEED & APPEARANCE")
             Spacer(modifier = Modifier.height(10.dp))
 
             SettingsCard {
