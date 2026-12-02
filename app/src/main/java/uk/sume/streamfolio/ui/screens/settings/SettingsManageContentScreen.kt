@@ -219,6 +219,10 @@ fun SettingsManageContentScreen(navController: NavController, viewModel: NewsVie
     }
 }
 
+/**
+ * On = tonal fill with a check mark and primary-coloured label; off = outlined with the category icon.
+ * Using FilterChip keeps toggle semantics and avoids a wall of solid blue when every category is on.
+ */
 @Composable
 private fun CategoryToggleChip(
     label: String,
@@ -226,40 +230,35 @@ private fun CategoryToggleChip(
     icon: ImageVector? = null,
     onClick: () -> Unit
 ) {
-    Row(
-        modifier = Modifier
-            .clip(RoundedCornerShape(20.dp))
-            .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-            .border(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent, RoundedCornerShape(20.dp))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onClick
-            )
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                modifier = Modifier.size(16.dp)
-            )
-        }
-        Text(
-            text = label,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-            color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
-        )
-        if (isSelected) {
-            Icon(Icons.Default.CheckCircle, null, tint = Color.White.copy(alpha = 0.85f), modifier = Modifier.size(14.dp))
-        }
-    }
+    val primary = MaterialTheme.colorScheme.primary
+    FilterChip(
+        selected = isSelected,
+        onClick = onClick,
+        label = { Text(text = label, fontSize = 14.sp, fontWeight = FontWeight.Medium) },
+        leadingIcon = {
+            val leading = if (isSelected) Icons.Default.Check else icon
+            if (leading != null) {
+                Icon(imageVector = leading, contentDescription = null, modifier = Modifier.size(18.dp))
+            }
+        },
+        shape = RoundedCornerShape(12.dp),
+        colors = FilterChipDefaults.filterChipColors(
+            containerColor = Color.Transparent,
+            labelColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+            iconColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+            selectedContainerColor = primary.copy(alpha = 0.18f),
+            selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+            selectedLeadingIconColor = primary
+        ),
+        border = FilterChipDefaults.filterChipBorder(
+            enabled = true,
+            selected = isSelected,
+            borderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
+            selectedBorderColor = primary.copy(alpha = 0.5f)
+        ),
+        modifier = Modifier.heightIn(min = 40.dp)
+    )
 }
-
 private fun getCategoryIcon(category: String): ImageVector {
     return when (category.lowercase()) {
         "top stories" -> Icons.Default.Star
