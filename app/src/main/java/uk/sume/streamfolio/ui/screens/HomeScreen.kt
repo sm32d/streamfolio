@@ -98,6 +98,7 @@ import okhttp3.Headers
 import java.net.URLEncoder
 import java.text.SimpleDateFormat
 import uk.sume.streamfolio.ui.components.fadingEndEdge
+import uk.sume.streamfolio.ui.components.fadingTopEdge
 import java.util.Date
 import java.util.Locale
 
@@ -410,7 +411,7 @@ fun HomeScreen(
                         ) {
                         LazyColumn(
                             state = currentScrollState,
-                            modifier = Modifier.fillMaxSize(),
+                            modifier = Modifier.fillMaxSize().fadingTopEdge(12.dp),
                             contentPadding = PaddingValues(bottom = 96.dp)
                         ) {
                             if (!hasSeenAiSpotlight && !isAiEnabled) {

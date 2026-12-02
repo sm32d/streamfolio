@@ -123,7 +123,7 @@ fun SearchScreen(
                 Text(
                     text = "Search articles and topics",
                     fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f),
                     modifier = Modifier.padding(top = 4.dp, bottom = 20.dp)
                 )
             }
@@ -141,7 +141,7 @@ fun SearchScreen(
                 placeholder = {
                     Text(
                         text = placeholderText,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     )
                 },
                 leadingIcon = {
@@ -214,7 +214,7 @@ fun SearchScreen(
                                     text = "Trending Topics",
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
                                     modifier = Modifier.padding(vertical = 12.dp)
                                 )
                             }
@@ -254,7 +254,7 @@ fun SearchScreen(
                                             text = "Recent Searches",
                                             fontSize = 15.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
                                         )
                                         Text(
                                             text = "Clear All",
