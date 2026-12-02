@@ -90,20 +90,7 @@ fun SettingsPreferencesScreen(navController: NavController, viewModel: NewsViewM
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                        Box(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(MaterialTheme.colorScheme.primary),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Place,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
+                        RegionFlagBadge(code = selectedRegion, size = 40.dp)
                         Spacer(modifier = Modifier.width(14.dp))
                         Column {
                             Text(

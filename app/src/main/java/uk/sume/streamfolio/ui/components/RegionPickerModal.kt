@@ -3,6 +3,8 @@ package uk.sume.streamfolio.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -20,6 +22,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -72,48 +78,27 @@ fun RegionPickerModal(
         map
     }
 
-    ModalBottomSheet(
+    // Open with the current region in view.
+    LaunchedEffect(Unit) {
+        val group = groupedRegions.entries.firstOrNull { (_, list) -> list.any { it.code.equals(selectedRegionCode, ignoreCase = true) } }
+        if (group != null) {
+            val within = group.value.indexOfFirst { it.code.equals(selectedRegionCode, ignoreCase = true) }
+            val target = (letterIndexMap[group.key] ?: 0) + 1 + within
+            listState.scrollToItem((target - 2).coerceAtLeast(0))
+        }
+    }
+
+    AppBottomSheet(
         onDismissRequest = onDismissRequest,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        containerColor = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        dragHandle = { BottomSheetDefaults.DragHandle() }
-    ) {
+        title = "Select Region",
+        icon = Icons.Default.Public,
+        padContent = false
+    ) { _ ->
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight(0.85f)
-                .padding(bottom = 16.dp)
+                .fillMaxHeight(0.78f)
         ) {
-            // Header
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Public,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = "Select Region / Country",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
 
             // Search Field
             OutlinedTextField(
@@ -121,7 +106,7 @@ fun RegionPickerModal(
                 onValueChange = { searchQuery = it },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                    .padding(horizontal = 24.dp, vertical = 8.dp),
                 placeholder = {
                     Text(
                         "Search country...",
@@ -170,7 +155,7 @@ fun RegionPickerModal(
                     state = listState,
                     modifier = Modifier
                         .weight(1f)
-                        .padding(start = 16.dp, end = 8.dp)
+                        .padding(start = 24.dp, end = 8.dp)
                 ) {
                     groupedRegions.forEach { (letter, regionsInGroup) ->
                         // Header
@@ -222,7 +207,7 @@ fun RegionPickerModal(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    RegionCodeBadge(code = region.code)
+                                    RegionFlagBadge(code = region.code)
                                     Spacer(modifier = Modifier.width(14.dp))
                                     Text(
                                         text = region.name,
@@ -245,29 +230,48 @@ fun RegionPickerModal(
                     }
                 }
 
-                // Right-Side Alphabet Index Bar
+                // Right-side alphabet index: one 40 dp-wide strip; tap or drag anywhere on it to jump.
                 if (availableLetters.size > 1) {
+                    var railHeight by remember { mutableIntStateOf(0) }
+                    var lastLetter by remember { mutableStateOf<Char?>(null) }
+                    fun jumpTo(y: Float) {
+                        if (railHeight <= 0) return
+                        val i = ((y / railHeight) * availableLetters.size).toInt()
+                            .coerceIn(0, availableLetters.size - 1)
+                        val letter = availableLetters[i]
+                        if (letter != lastLetter) {
+                            lastLetter = letter
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            letterIndexMap[letter]?.let { target ->
+                                coroutineScope.launch { listState.scrollToItem(target) }
+                            }
+                        }
+                    }
                     Column(
                         modifier = Modifier
-                            .width(28.dp)
+                            .width(40.dp)
                             .fillMaxHeight()
-                            .padding(end = 4.dp),
-                        verticalArrangement = Arrangement.Center,
+                            .onSizeChanged { railHeight = it.height }
+                            .semantics { contentDescription = "Alphabet index. Tap or drag to jump to a letter." }
+                            .pointerInput(availableLetters) {
+                                detectTapGestures(onPress = { offset ->
+                                    lastLetter = null
+                                    jumpTo(offset.y)
+                                })
+                            }
+                            .pointerInput(availableLetters) {
+                                detectVerticalDragGestures(
+                                    onDragStart = { offset -> lastLetter = null; jumpTo(offset.y) },
+                                    onVerticalDrag = { change, _ -> jumpTo(change.position.y) }
+                                )
+                            },
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         availableLetters.forEach { letter ->
                             Box(
                                 modifier = Modifier
-                                    .size(22.dp)
-                                    .clip(CircleShape)
-                                    .clickable {
-                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                        letterIndexMap[letter]?.let { targetIndex ->
-                                            coroutineScope.launch {
-                                                listState.animateScrollToItem(targetIndex)
-                                            }
-                                        }
-                                    },
+                                    .weight(1f)
+                                    .fillMaxWidth(),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
@@ -279,8 +283,7 @@ fun RegionPickerModal(
                             }
                         }
                     }
-                }
-            }
+                }            }
         }
     }
 }

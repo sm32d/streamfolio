@@ -14,7 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.BookmarkRemove
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.FolderSpecial
@@ -72,222 +71,189 @@ fun SaveToListBottomSheet(
     var showCreateField by remember { mutableStateOf(false) }
     var newListName by remember { mutableStateOf("") }
 
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val coroutineScope = rememberCoroutineScope()
+    val wasSaved = article.isBookmarked || assignedListIds.isNotEmpty()
+    val trimmedName = newListName.trim()
+    val nameTaken = trimmedName.isNotEmpty() && allLists.any { it.name.trim().equals(trimmedName, ignoreCase = true) }
+    val pendingName = showCreateField && trimmedName.isNotEmpty() && !nameTaken
+    // Unchecking every collection on an already-saved article removes it from Saved; say so on the button.
+    val willRemove = wasSaved && selectedListIds.isEmpty() && !pendingName
 
-    fun animateDismiss(action: () -> Unit = {}) {
-        coroutineScope.launch {
-            sheetState.hide()
-        }.invokeOnCompletion {
-            action()
-            onDismiss()
+    fun addPendingList() {
+        if (!pendingName) return
+        viewModel.createBookmarkList(trimmedName) { newId ->
+            if (!selectedListIds.contains(newId)) selectedListIds.add(newId)
         }
+        newListName = ""
+        showCreateField = false
     }
 
-    ModalBottomSheet(
+    AppBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-    ) {
-        Column(
+        title = if (wasSaved) "Manage Collections" else "Save to Collection",
+        icon = Icons.Outlined.FolderSpecial
+    ) { dismiss ->
+
+        if (allLists.isEmpty()) {
+            Text(
+                text = "No collections yet. Create one below to save this article.",
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
+        }
+
+        // Scrollable List of Collections
+        LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 32.dp)
+                .heightIn(max = 280.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // Header Row
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Outlined.FolderSpecial,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Text(
-                        text = if (article.isBookmarked || assignedListIds.isNotEmpty()) "Manage Collections" else "Save to Collection",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-                IconButton(onClick = { animateDismiss() }) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Close",
-                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            if (allLists.isEmpty()) {
-                Text(
-                    text = "No collections yet. Create one below to save this article.",
-                    fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                    modifier = Modifier.padding(vertical = 8.dp)
-                )
-            }
-
-            // Scrollable List of Collections
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 280.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(items = allLists, key = { it.id }) { list ->
-                    val isChecked = selectedListIds.contains(list.id)
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .clickable {
-                                if (isChecked) {
-                                    selectedListIds.remove(list.id)
-                                } else {
-                                    selectedListIds.add(list.id)
-                                }
-                            },
-                        color = if (isChecked) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-                        shape = RoundedCornerShape(14.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = if (list.isDefault) Icons.Outlined.FolderSpecial else Icons.Default.Folder,
-                                    contentDescription = null,
-                                    tint = if (isChecked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                                    modifier = Modifier.size(22.dp)
-                                )
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Text(
-                                    text = list.name,
-                                    fontSize = 15.sp,
-                                    fontWeight = if (isChecked) FontWeight.Bold else FontWeight.Medium,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                            Checkbox(
-                                checked = isChecked,
-                                onCheckedChange = { checked ->
-                                    if (checked) {
-                                        selectedListIds.add(list.id)
-                                    } else {
-                                        selectedListIds.remove(list.id)
-                                    }
-                                }
-                            )
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Create Inline Collection
-            if (showCreateField) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    OutlinedTextField(
-                        value = newListName,
-                        onValueChange = { newListName = it },
-                        label = { Text("New List Name") },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp),
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                        keyboardActions = KeyboardActions(onDone = {
-                            if (newListName.isNotBlank()) {
-                                viewModel.createBookmarkList(newListName.trim()) { newId ->
-                                    if (!selectedListIds.contains(newId)) {
-                                        selectedListIds.add(newId)
-                                    }
-                                }
-                                newListName = ""
-                                showCreateField = false
-                            }
-                        })
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Button(
-                        onClick = {
-                            if (newListName.isNotBlank()) {
-                                viewModel.createBookmarkList(newListName.trim()) { newId ->
-                                    if (!selectedListIds.contains(newId)) {
-                                        selectedListIds.add(newId)
-                                    }
-                                }
-                                newListName = ""
-                                showCreateField = false
+            items(items = allLists, key = { it.id }) { list ->
+                val isChecked = selectedListIds.contains(list.id)
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable {
+                            if (isChecked) {
+                                selectedListIds.remove(list.id)
+                            } else {
+                                selectedListIds.add(list.id)
                             }
                         },
-                        enabled = newListName.isNotBlank(),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Text("Add")
-                    }
-                }
-            } else {
-                TextButton(
-                    onClick = { showCreateField = true },
-                    modifier = Modifier.fillMaxWidth()
+                    color = if (isChecked) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                    shape = RoundedCornerShape(14.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "Create New Collection",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = if (list.isDefault) Icons.Outlined.FolderSpecial else Icons.Default.Folder,
+                                contentDescription = null,
+                                tint = if (isChecked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                                modifier = Modifier.size(22.dp)
+                            )
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Text(
+                                text = list.name,
+                                fontSize = 15.sp,
+                                fontWeight = if (isChecked) FontWeight.Bold else FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                        Checkbox(
+                            checked = isChecked,
+                            onCheckedChange = { checked ->
+                                if (checked) {
+                                    selectedListIds.add(list.id)
+                                } else {
+                                    selectedListIds.remove(list.id)
+                                }
+                            }
+                        )
+                    }
                 }
             }
+        }
 
-            Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
-            // Done/Save Button
-            Button(
-                onClick = {
-                    animateDismiss {
-                        viewModel.saveArticleToLists(article, selectedListIds.toSet())
-                    }
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
-                shape = RoundedCornerShape(25.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary
-                )
+        // Create Inline Collection
+        if (showCreateField) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top
             ) {
+                OutlinedTextField(
+                    value = newListName,
+                    onValueChange = { if (it.length <= MAX_COLLECTION_NAME) newListName = it },
+                    label = { Text("Collection name") },
+                    singleLine = true,
+                    isError = nameTaken,
+                    supportingText = if (nameTaken) {
+                        { Text("You already have a collection with this name") }
+                    } else if (newListName.length >= MAX_COLLECTION_NAME - 10) {
+                        { Text("${newListName.length}/$MAX_COLLECTION_NAME") }
+                    } else null,
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(12.dp),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { addPendingList() })
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Button(
+                    onClick = { addPendingList() },
+                    enabled = pendingName,
+                    modifier = Modifier.padding(top = 8.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("Add")
+                }
+            }
+        } else {
+            TextButton(
+                onClick = { showCreateField = true },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "Done",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold
+                    text = "Create New Collection",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Primary action: commits checkbox changes and any collection name still sitting in the field.
+        Button(
+            onClick = {
+                val ids = selectedListIds.toSet()
+                val newName = if (pendingName) trimmedName else null
+                dismiss {
+                    if (newName != null) {
+                        viewModel.createBookmarkList(newName) { newId ->
+                            viewModel.saveArticleToLists(article, ids + newId)
+                        }
+                    } else {
+                        viewModel.saveArticleToLists(article, ids)
+                    }
+                }
+            },
+            enabled = wasSaved || selectedListIds.isNotEmpty() || pendingName,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp),
+            shape = RoundedCornerShape(25.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = if (willRemove) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+            )
+        ) {
+            Text(
+                text = when {
+                    willRemove -> "Remove from Saved"
+                    wasSaved -> "Done"
+                    else -> "Save"
+                },
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold
+            )
         }
     }
 }
+
+private const val MAX_COLLECTION_NAME = 40

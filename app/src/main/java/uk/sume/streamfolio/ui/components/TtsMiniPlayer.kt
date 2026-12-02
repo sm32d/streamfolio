@@ -73,6 +73,7 @@ fun TtsMiniPlayer(
 
     var showDismissConfirmDialog by remember { mutableStateOf(false) }
     var pendingDismissOffset by remember { mutableStateOf(false) }
+    var stopConfirmed by remember { mutableStateOf(false) }
 
     val coroutineScope = rememberCoroutineScope()
     val offsetY = remember { Animatable(0f) }
@@ -239,103 +240,31 @@ fun TtsMiniPlayer(
         }
 
         if (showDismissConfirmDialog) {
-            ModalBottomSheet(
-                onDismissRequest = {
-                    showDismissConfirmDialog = false
-                    pendingDismissOffset = false
+            ConfirmationModalSheet(
+                title = "Stop audio playback?",
+                message = "Dismissing the player will stop the current article and clear the audio queue.",
+                icon = Icons.Default.Stop,
+                primaryButtonText = "Stop",
+                onPrimaryClick = {
+                    stopConfirmed = true
                     coroutineScope.launch {
-                        offsetY.animateTo(0f, animationSpec = tween(150))
+                        if (pendingDismissOffset) {
+                            offsetY.animateTo(300f, animationSpec = tween(200))
+                        }
+                        viewModel.clearTtsPlaylist()
                     }
                 },
-                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                dragHandle = { BottomSheetDefaults.DragHandle() },
-                containerColor = MaterialTheme.colorScheme.surface
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .navigationBarsPadding()
-                        .padding(horizontal = 24.dp)
-                        .padding(bottom = 24.dp)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Start
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .background(MaterialTheme.colorScheme.error.copy(alpha = 0.1f), CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Stop,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            text = "Stop audio playback?",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+                secondaryButtonText = "Keep Playing",
+                onDismiss = {
+                    showDismissConfirmDialog = false
+                    if (!stopConfirmed) {
+                        // Cancelled or scrimmed away: spring the player back into place.
+                        pendingDismissOffset = false
+                        coroutineScope.launch { offsetY.animateTo(0f, animationSpec = tween(150)) }
                     }
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Text(
-                        text = "Dismissing the player will stop the current article and clear the audio queue.",
-                        fontSize = 14.sp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                        lineHeight = 20.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        OutlinedButton(
-                            onClick = {
-                                showDismissConfirmDialog = false
-                                pendingDismissOffset = false
-                                coroutineScope.launch {
-                                    offsetY.animateTo(0f, animationSpec = tween(150))
-                                }
-                            },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                            ),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
-                        ) {
-                            Text("Keep Playing", fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                        }
-
-                        Button(
-                            onClick = {
-                                showDismissConfirmDialog = false
-                                coroutineScope.launch {
-                                    if (pendingDismissOffset) {
-                                        offsetY.animateTo(300f, animationSpec = tween(200))
-                                    }
-                                    viewModel.clearTtsPlaylist()
-                                }
-                            },
-                            modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text("Stop", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                        }
-                    }
+                    stopConfirmed = false
                 }
-            }
+            )
         }
     }
 }
@@ -994,18 +923,10 @@ fun TtsLyricsVisualizer(
                             onClick = { isSpeedMenuExpanded = true }
                         )
 
-                        DropdownMenu(
+                        AppDropdownMenu(
                             expanded = isSpeedMenuExpanded,
                             onDismissRequest = { isSpeedMenuExpanded = false },
-                            modifier = Modifier.width(260.dp),
-                            shape = RoundedCornerShape(20.dp),
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            tonalElevation = 8.dp,
-                            shadowElevation = 16.dp,
-                            border = androidx.compose.foundation.BorderStroke(
-                                1.dp,
-                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
-                            )
+                            modifier = Modifier.width(260.dp)
                         ) {
                             UtilityMenuHeader(
                                 title = "Playback speed",
@@ -1014,18 +935,16 @@ fun TtsLyricsVisualizer(
                             HorizontalDivider()
 
                             val speeds = listOf(
-                                SpeedOption(0.75f, "0.75x", "Relaxed"),
-                                SpeedOption(1.0f, "1.0x", "Normal"),
-                                SpeedOption(1.25f, "1.25x", "Steady"),
-                                SpeedOption(1.5f, "1.5x", "Faster"),
-                                SpeedOption(1.75f, "1.75x", "Quick"),
-                                SpeedOption(2.0f, "2.0x", "Fastest")
+                                SpeedOption(0.75f, "0.75x"),
+                                SpeedOption(1.0f, "1.0x"),
+                                SpeedOption(1.25f, "1.25x"),
+                                SpeedOption(1.5f, "1.5x"),
+                                SpeedOption(1.75f, "1.75x"),
+                                SpeedOption(2.0f, "2.0x")
                             )
                             speeds.forEach { speedOption ->
                                 UtilityMenuItem(
                                     title = speedOption.label,
-                                    subtitle = speedOption.subtitle,
-                                    leadingIcon = Icons.Default.Speed,
                                     selected = speedOption.rate == currentSpeed,
                                     selectedColor = MaterialTheme.colorScheme.primary,
                                     onClick = {
@@ -1052,18 +971,10 @@ fun TtsLyricsVisualizer(
                             onClick = { isSleepMenuExpanded = true }
                         )
 
-                        DropdownMenu(
+                        AppDropdownMenu(
                             expanded = isSleepMenuExpanded,
                             onDismissRequest = { isSleepMenuExpanded = false },
-                            modifier = Modifier.width(280.dp),
-                            shape = RoundedCornerShape(20.dp),
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            tonalElevation = 8.dp,
-                            shadowElevation = 16.dp,
-                            border = androidx.compose.foundation.BorderStroke(
-                                1.dp,
-                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
-                            )
+                            modifier = Modifier.width(280.dp)
                         ) {
                             UtilityMenuHeader(
                                 title = "Sleep timer",
@@ -1075,8 +986,6 @@ fun TtsLyricsVisualizer(
                             listOf(15, 30, 45, 60).forEach { minutes ->
                                 UtilityMenuItem(
                                     title = "$minutes min",
-                                    subtitle = "Stop playback after $minutes minutes",
-                                    leadingIcon = Icons.Default.Bedtime,
                                     selected = false,
                                     selectedColor = MaterialTheme.colorScheme.primary,
                                     onClick = {
@@ -1089,7 +998,6 @@ fun TtsLyricsVisualizer(
                                 HorizontalDivider()
                                 UtilityMenuItem(
                                     title = "Turn off timer",
-                                    subtitle = "Continue playback without auto-stop",
                                     leadingIcon = Icons.Default.Close,
                                     selected = false,
                                     selectedColor = MaterialTheme.colorScheme.error,
@@ -1183,11 +1091,11 @@ private fun UtilityMenuHeader(
 @Composable
 private fun UtilityMenuItem(
     title: String,
-    subtitle: String,
-    leadingIcon: androidx.compose.ui.graphics.vector.ImageVector,
     selected: Boolean,
     selectedColor: Color,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    subtitle: String? = null,
+    leadingIcon: androidx.compose.ui.graphics.vector.ImageVector? = null
 ) {
     val haptic = LocalHapticFeedback.current
     DropdownMenuItem(
@@ -1206,20 +1114,24 @@ private fun UtilityMenuItem(
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                     color = if (selected) selectedColor else MaterialTheme.colorScheme.onSurface
                 )
-                Text(
-                    text = subtitle,
-                    fontSize = 11.sp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.58f)
-                )
+                if (subtitle != null) {
+                    Text(
+                        text = subtitle,
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                    )
+                }
             }
         },
-        leadingIcon = {
-            Icon(
-                imageVector = leadingIcon,
-                contentDescription = null,
-                tint = if (selected) selectedColor else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
-            )
-        },
+        leadingIcon = if (leadingIcon != null) {
+            {
+                Icon(
+                    imageVector = leadingIcon,
+                    contentDescription = null,
+                    tint = if (selected) selectedColor else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
+                )
+            }
+        } else null,
         trailingIcon = {
             if (selected) {
                 Icon(
@@ -1238,8 +1150,7 @@ private fun UtilityMenuItem(
 
 private data class SpeedOption(
     val rate: Float,
-    val label: String,
-    val subtitle: String
+    val label: String
 )
 
 private fun formatSleepTimerLabel(remainingMillis: Long): String {

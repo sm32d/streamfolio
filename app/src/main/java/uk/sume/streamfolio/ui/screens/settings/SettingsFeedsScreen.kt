@@ -31,12 +31,18 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import uk.sume.streamfolio.data.model.CustomFeed
 import uk.sume.streamfolio.ui.components.CardDivider
+import uk.sume.streamfolio.ui.components.AppBottomSheet
 import uk.sume.streamfolio.ui.components.ConfirmationModalSheet
 import uk.sume.streamfolio.ui.components.PublisherAvatar
 import uk.sume.streamfolio.ui.components.SettingsCard
 import uk.sume.streamfolio.ui.components.SubPageTopBar
 import uk.sume.streamfolio.ui.theme.getThemeBackgroundBrush
 import uk.sume.streamfolio.ui.viewmodel.NewsViewModel
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import uk.sume.streamfolio.util.UrlSecurityValidator
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -53,17 +59,20 @@ fun SettingsFeedsScreen(navController: NavController, viewModel: NewsViewModel) 
     var addTitle by remember { mutableStateOf("") }
     var addUrl by remember { mutableStateOf("") }
     var addCategory by remember { mutableStateOf("") }
+    var addUrlTouched by remember { mutableStateOf(false) }
 
     // State for Editing Feed
     var editTitle by remember { mutableStateOf("") }
     var editUrl by remember { mutableStateOf("") }
     var editCategory by remember { mutableStateOf("") }
+    var editUrlTouched by remember { mutableStateOf(false) }
 
     LaunchedEffect(feedToEdit) {
         feedToEdit?.let {
             editTitle = it.title
             editUrl = it.url
             editCategory = it.category
+            editUrlTouched = false
         }
     }
 
@@ -72,107 +81,60 @@ fun SettingsFeedsScreen(navController: NavController, viewModel: NewsViewModel) 
 
     // Add Custom Feed Sheet
     if (showAddSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { 
+        AppBottomSheet(
+            onDismissRequest = {
                 showAddSheet = false
-                addTitle = ""; addUrl = ""; addCategory = ""
+                addTitle = ""; addUrl = ""; addCategory = ""; addUrlTouched = false
             },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            dragHandle = { BottomSheetDefaults.DragHandle() },
-            containerColor = MaterialTheme.colorScheme.surface
-        ) {
-            Column(
+            title = "Add New Feed",
+            icon = Icons.Default.Add,
+            scrollable = true,
+            imePadding = true
+        ) { dismiss ->
+            FeedFormFields(
+                title = addTitle, onTitleChange = { addTitle = it },
+                url = addUrl, onUrlChange = { addUrl = it },
+                category = addCategory, onCategoryChange = { addCategory = it },
+                showUrlError = addUrlTouched && !isValidFeedUrl(addUrl),
+                onUrlFocusLost = { if (addUrl.isNotBlank()) addUrlTouched = true }
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            val canAdd = addTitle.isNotBlank() && addUrl.isNotBlank() && addCategory.isNotBlank()
+            Button(
+                onClick = {
+                    val safeUrl = UrlSecurityValidator.sanitizeUrl(addUrl.trim(), requireHttps = true)
+                    if (safeUrl == null) {
+                        addUrlTouched = true
+                        return@Button
+                    }
+                    viewModel.addCustomRssFeed(
+                        title = addTitle.trim(),
+                        url = safeUrl,
+                        category = addCategory.trim()
+                    )
+                    showAddSheet = false
+                    addTitle = ""; addUrl = ""; addCategory = ""; addUrlTouched = false
+                },
+                enabled = canAdd,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp)
-                    .padding(bottom = 32.dp)
+                    .height(50.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                )
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Start
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(imageVector = Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        text = "Add New Feed",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                OutlinedTextField(
-                    value = addTitle,
-                    onValueChange = { addTitle = it },
-                    label = { Text("Feed Name  e.g. Wired Tech") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = MaterialTheme.colorScheme.primary)
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = addUrl,
-                    onValueChange = { addUrl = it },
-                    label = { Text("RSS Feed URL") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = MaterialTheme.colorScheme.primary)
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = addCategory,
-                    onValueChange = { addCategory = it },
-                    label = { Text("Tab Label  e.g. Tech, Finance") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = MaterialTheme.colorScheme.primary)
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                val canAdd = addTitle.isNotBlank() && addUrl.isNotBlank() && addCategory.isNotBlank()
-                Button(
-                    onClick = {
-                        if (canAdd) {
-                            val safeUrl = UrlSecurityValidator.sanitizeUrl(addUrl, requireHttps = true)
-                            if (safeUrl == null) {
-                                viewModel.showInfoToast("Please enter a valid HTTPS URL", Icons.Default.Info)
-                                return@Button
-                            }
-                            viewModel.addCustomRssFeed(
-                                title = addTitle.trim(),
-                                url = safeUrl,
-                                category = addCategory.trim()
-                            )
-                            showAddSheet = false
-                            addTitle = ""; addUrl = ""; addCategory = ""
-                        }
-                    },
-                    enabled = canAdd,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = Color.White
-                    )
-                ) {
-                    Text("Add Feed", fontWeight = FontWeight.Bold)
-                }
+                Text("Add Feed", fontWeight = FontWeight.Bold)
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            TextButton(
+                onClick = { dismiss {} },
+                modifier = Modifier.fillMaxWidth().height(44.dp)
+            ) {
+                Text("Cancel", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
             }
         }
     }
@@ -180,106 +142,57 @@ fun SettingsFeedsScreen(navController: NavController, viewModel: NewsViewModel) 
     // Edit Custom Feed Sheet
     if (feedToEdit != null) {
         val originalFeed = feedToEdit!!
-        ModalBottomSheet(
-            onDismissRequest = { 
-                feedToEdit = null
-            },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            dragHandle = { BottomSheetDefaults.DragHandle() },
-            containerColor = MaterialTheme.colorScheme.surface
-        ) {
-            Column(
+        AppBottomSheet(
+            onDismissRequest = { feedToEdit = null },
+            title = "Edit Feed",
+            icon = Icons.Default.Edit,
+            scrollable = true,
+            imePadding = true
+        ) { dismiss ->
+            FeedFormFields(
+                title = editTitle, onTitleChange = { editTitle = it },
+                url = editUrl, onUrlChange = { editUrl = it },
+                category = editCategory, onCategoryChange = { editCategory = it },
+                showUrlError = editUrlTouched && !isValidFeedUrl(editUrl),
+                onUrlFocusLost = { if (editUrl.isNotBlank()) editUrlTouched = true }
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            val canSave = editTitle.isNotBlank() && editUrl.isNotBlank() && editCategory.isNotBlank()
+            Button(
+                onClick = {
+                    val safeUrl = UrlSecurityValidator.sanitizeUrl(editUrl.trim(), requireHttps = true)
+                    if (safeUrl == null) {
+                        editUrlTouched = true
+                        return@Button
+                    }
+                    val updatedFeed = originalFeed.copy(
+                        title = editTitle.trim(),
+                        url = safeUrl,
+                        category = editCategory.trim()
+                    )
+                    viewModel.updateCustomRssFeed(updatedFeed)
+                    feedToEdit = null
+                },
+                enabled = canSave,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp)
-                    .padding(bottom = 32.dp)
+                    .height(50.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                )
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Start
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(imageVector = Icons.Default.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        text = "Edit Feed",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                OutlinedTextField(
-                    value = editTitle,
-                    onValueChange = { editTitle = it },
-                    label = { Text("Feed Name") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = MaterialTheme.colorScheme.primary)
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = editUrl,
-                    onValueChange = { editUrl = it },
-                    label = { Text("RSS Feed URL") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = MaterialTheme.colorScheme.primary)
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = editCategory,
-                    onValueChange = { editCategory = it },
-                    label = { Text("Tab Label") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = MaterialTheme.colorScheme.primary)
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                val canSave = editTitle.isNotBlank() && editUrl.isNotBlank() && editCategory.isNotBlank()
-                Button(
-                    onClick = {
-                        if (canSave) {
-                            val safeUrl = UrlSecurityValidator.sanitizeUrl(editUrl, requireHttps = true)
-                            if (safeUrl == null) {
-                                viewModel.showInfoToast("Please enter a valid HTTPS URL", Icons.Default.Info)
-                                return@Button
-                            }
-                            val updatedFeed = originalFeed.copy(
-                                title = editTitle.trim(),
-                                url = safeUrl,
-                                category = editCategory.trim()
-                            )
-                            viewModel.updateCustomRssFeed(updatedFeed)
-                            feedToEdit = null
-                        }
-                    },
-                    enabled = canSave,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = Color.White
-                    )
-                ) {
-                    Text("Save Changes", fontWeight = FontWeight.Bold)
-                }
+                Text("Save Changes", fontWeight = FontWeight.Bold)
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            TextButton(
+                onClick = { dismiss {} },
+                modifier = Modifier.fillMaxWidth().height(44.dp)
+            ) {
+                Text("Cancel", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
             }
         }
     }
@@ -533,4 +446,79 @@ private fun getCategoryIcon(category: String): ImageVector {
         "entertainment" -> Icons.Default.Movie
         else -> Icons.Default.RssFeed
     }
+}
+
+/** Valid when the trimmed value is an https URL the app accepts. */
+private fun isValidFeedUrl(url: String): Boolean =
+    UrlSecurityValidator.sanitizeUrl(url.trim(), requireHttps = true) != null
+
+/** Shared Name / URL / Tab-label fields for the Add and Edit feed sheets, with inline URL validation. */
+@Composable
+private fun FeedFormFields(
+    title: String,
+    onTitleChange: (String) -> Unit,
+    url: String,
+    onUrlChange: (String) -> Unit,
+    category: String,
+    onCategoryChange: (String) -> Unit,
+    showUrlError: Boolean,
+    onUrlFocusLost: () -> Unit
+) {
+    var urlHadFocus by remember { mutableStateOf(false) }
+    val fieldColors = OutlinedTextFieldDefaults.colors(focusedBorderColor = MaterialTheme.colorScheme.primary)
+
+    OutlinedTextField(
+        value = title,
+        onValueChange = onTitleChange,
+        label = { Text("Feed name") },
+        placeholder = { Text("e.g. Wired Tech") },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        colors = fieldColors,
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next)
+    )
+    Spacer(modifier = Modifier.height(12.dp))
+    OutlinedTextField(
+        value = url,
+        onValueChange = onUrlChange,
+        label = { Text("RSS feed URL") },
+        placeholder = { Text("https://example.com/feed.xml") },
+        singleLine = true,
+        isError = showUrlError,
+        supportingText = if (showUrlError) {
+            {
+                Text(
+                    if (url.trim().startsWith("http://", ignoreCase = true)) {
+                        "Use an https:// link. Plain http feeds aren\u2019t supported."
+                    } else {
+                        "This link can’t be used. Enter a public https:// feed address."
+                    }
+                )
+            }
+        } else null,
+        modifier = Modifier
+            .fillMaxWidth()
+            .onFocusChanged {
+                // hasFocus (not isFocused): the focus target lives inside the text field, below this modifier.
+                if (urlHadFocus && !it.hasFocus) onUrlFocusLost()
+                urlHadFocus = it.hasFocus
+            },
+        shape = RoundedCornerShape(14.dp),
+        colors = fieldColors,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next)
+    )
+    Spacer(modifier = Modifier.height(12.dp))
+    OutlinedTextField(
+        value = category,
+        onValueChange = { if (it.length <= 24) onCategoryChange(it) },
+        label = { Text("Tab label") },
+        placeholder = { Text("e.g. Tech, Finance") },
+        supportingText = { Text("Shown as a tab on Home (up to 24 characters)") },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        colors = fieldColors,
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done)
+    )
 }

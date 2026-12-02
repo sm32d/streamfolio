@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import uk.sume.streamfolio.ui.components.AppDropdownMenu
 import uk.sume.streamfolio.ui.components.CardDivider
 import uk.sume.streamfolio.ui.components.HapticSwitch
 import uk.sume.streamfolio.ui.components.SettingsCard
@@ -352,12 +353,10 @@ fun SettingsAiScreen(navController: NavController, viewModel: NewsViewModel) {
                                     }
                                 }
 
-                                DropdownMenu(
+                                AppDropdownMenu(
                                     expanded = showLangDropdown,
                                     onDismissRequest = { showLangDropdown = false },
-                                    modifier = Modifier
-                                        .fillMaxWidth(0.85f)
-                                        .background(MaterialTheme.colorScheme.surface)
+                                    modifier = Modifier.fillMaxWidth(0.85f)
                                 ) {
                                     languagesMap.forEach { (code, label) ->
                                         DropdownMenuItem(

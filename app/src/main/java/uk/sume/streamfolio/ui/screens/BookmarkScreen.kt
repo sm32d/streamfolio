@@ -45,6 +45,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import uk.sume.streamfolio.ui.components.AppBottomSheet
 import uk.sume.streamfolio.ui.components.ConfirmationModalSheet
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
@@ -436,7 +437,7 @@ fun BookmarkCollectionDetailScreen(
         if (showDeleteListModal && currentList != null) {
             DeleteCollectionModalSheet(
                 listName = currentList.name,
-                isEmpty = listArticles.isEmpty(),
+                articleCount = listArticles.size,
                 onDismiss = { showDeleteListModal = false },
                 onConfirmMove = {
                     showDeleteListModal = false
@@ -759,117 +760,60 @@ private fun CreateCollectionModalSheet(
     onCreate: (String) -> Unit
 ) {
     var name by remember { mutableStateOf("") }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val coroutineScope = rememberCoroutineScope()
-
-    fun animateDismiss(action: () -> Unit = {}) {
-        coroutineScope.launch {
-            sheetState.hide()
-        }.invokeOnCompletion {
-            action()
-            onDismiss()
-        }
-    }
-
-    ModalBottomSheet(
+    AppBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        dragHandle = { BottomSheetDefaults.DragHandle() },
-        containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 32.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Start
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.FolderSpecial,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
-                    )
+        title = "Create New Collection",
+        subtitle = "Organize your saved articles into collections for quick access.",
+        icon = Icons.Outlined.FolderSpecial,
+        imePadding = true
+    ) { dismiss ->
+        OutlinedTextField(
+            value = name,
+            onValueChange = { name = it },
+            label = { Text("Collection Name") },
+            placeholder = { Text("e.g. Technology, Reading List") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = {
+                if (name.isNotBlank()) {
+                    dismiss { onCreate(name) }
                 }
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = "Create New Collection",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+            })
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            OutlinedButton(
+                onClick = { dismiss {} },
+                modifier = Modifier
+                    .weight(1f)
+                    .height(48.dp),
+                shape = RoundedCornerShape(24.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f))
+            ) {
+                Text("Cancel", fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = "Organize your saved articles into custom lists for quick access.",
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                lineHeight = 20.sp
-            )
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
-                label = { Text("Collection Name") },
-                placeholder = { Text("e.g. Technology, Reading List") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = {
+            Button(
+                onClick = {
                     if (name.isNotBlank()) {
-                        animateDismiss { onCreate(name) }
+                        dismiss { onCreate(name) }
                     }
-                })
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                },
+                enabled = name.isNotBlank(),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(48.dp),
+                shape = RoundedCornerShape(24.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                OutlinedButton(
-                    onClick = { animateDismiss() },
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp),
-                    shape = RoundedCornerShape(24.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f))
-                ) {
-                    Text("Cancel", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                }
-
-                Button(
-                    onClick = {
-                        if (name.isNotBlank()) {
-                            animateDismiss { onCreate(name) }
-                        }
-                    },
-                    enabled = name.isNotBlank(),
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp),
-                    shape = RoundedCornerShape(24.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-                ) {
-                    Text("Create", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                }
+                Text("Create", fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -878,15 +822,15 @@ private fun CreateCollectionModalSheet(
 @Composable
 private fun DeleteCollectionModalSheet(
     listName: String,
-    isEmpty: Boolean = false,
+    articleCount: Int,
     onDismiss: () -> Unit,
     onConfirmMove: () -> Unit,
     onConfirmDeleteAll: () -> Unit
 ) {
-    if (isEmpty) {
+    if (articleCount == 0) {
         ConfirmationModalSheet(
             title = "Delete Collection",
-            message = "Are you sure you want to delete \"$listName\"? This action cannot be undone.",
+            message = "Delete \"$listName\"? It's empty, and this can't be undone.",
             icon = Icons.Default.Delete,
             primaryButtonText = "Delete Collection",
             primaryButtonColor = MaterialTheme.colorScheme.error,
@@ -897,12 +841,14 @@ private fun DeleteCollectionModalSheet(
     } else {
         ConfirmationModalSheet(
             title = "Delete Collection",
-            message = "Are you sure you want to delete \"$listName\"? Choose what happens to the saved articles in this collection.",
+            message = "\"$listName\" has $articleCount saved ${if (articleCount == 1) "article" else "articles"}. " +
+                "Move them to another collection, or remove them from your saved articles. " +
+                "Articles that are also in other collections stay there.",
             icon = Icons.Default.Delete,
             primaryButtonText = "Move Articles To...",
             primaryButtonColor = MaterialTheme.colorScheme.primary,
             onPrimaryClick = { onConfirmMove() },
-            secondaryButtonText = "Remove Bookmarks",
+            secondaryButtonText = "Remove $articleCount ${if (articleCount == 1) "Article" else "Articles"}",
             secondaryButtonColor = MaterialTheme.colorScheme.error,
             isSecondaryOutlined = true,
             onSecondaryClick = { onConfirmDeleteAll() },
@@ -924,101 +870,48 @@ private fun MoveArticlesDestinationModalSheet(
     val availableLists = remember(allLists, deletingListId) {
         allLists.filter { it.id != deletingListId }
     }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val coroutineScope = rememberCoroutineScope()
-
-    fun animateDismiss(action: () -> Unit = {}) {
-        coroutineScope.launch {
-            sheetState.hide()
-        }.invokeOnCompletion {
-            action()
-            onDismiss()
-        }
-    }
-
-    ModalBottomSheet(
+    AppBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        dragHandle = { BottomSheetDefaults.DragHandle() },
-        containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 32.dp)
+        title = "Move Articles To...",
+        subtitle = "Select destination collection for saved articles",
+        icon = Icons.Default.Folder
+    ) { dismiss ->
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
+            items(availableLists, key = { it.id }) { list ->
+                Row(
                     modifier = Modifier
-                        .size(40.dp)
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), CircleShape),
-                    contentAlignment = Alignment.Center
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+                        .clickable {
+                            dismiss { onListSelected(list.id) }
+                        }
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Folder,
+                        imageVector = if (list.isDefault) Icons.Outlined.FolderSpecial else Icons.Default.Folder,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(22.dp)
                     )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
+                    Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        text = "Move Articles To...",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        text = list.name,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f)
                     )
-                    Text(
-                        text = "Select destination collection for saved articles",
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
+                        modifier = Modifier.size(18.dp)
                     )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            LazyColumn(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(availableLists, key = { it.id }) { list ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
-                            .clickable {
-                                animateDismiss { onListSelected(list.id) }
-                            }
-                            .padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = if (list.isDefault) Icons.Outlined.FolderSpecial else Icons.Default.Folder,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(22.dp)
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            text = list.name,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
                 }
             }
         }

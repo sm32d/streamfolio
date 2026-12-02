@@ -1,4 +1,4 @@
-﻿package uk.sume.streamfolio.ui.screens.settings
+package uk.sume.streamfolio.ui.screens.settings
 
 import android.content.Intent
 import android.net.Uri
@@ -35,6 +35,7 @@ import androidx.navigation.NavController
 import kotlinx.coroutines.launch
 import uk.sume.streamfolio.data.model.CustomFeed
 import uk.sume.streamfolio.ui.components.CardDivider
+import uk.sume.streamfolio.ui.components.ImportFeedsSheet
 import uk.sume.streamfolio.ui.components.ConfirmationModalSheet
 import uk.sume.streamfolio.ui.components.InfoNote
 import uk.sume.streamfolio.ui.components.SectionLabel
@@ -169,204 +170,13 @@ fun SettingsBackupScreen(navController: NavController, viewModel: NewsViewModel)
     }
 
     // OPML Import Confirmation Bottom Sheet
-    if (parsedFeedsToImport != null) {
-        val feeds = remember(parsedFeedsToImport, customFeeds) {
-            val existingUrls = customFeeds.map { it.url.trim().lowercase() }.toSet()
-            parsedFeedsToImport!!.mapNotNull { opmlFeed ->
-                UrlSecurityValidator.sanitizeUrl(opmlFeed.xmlUrl, requireHttps = true)?.let { safeUrl ->
-                    if (existingUrls.contains(safeUrl.lowercase())) null else opmlFeed.copy(xmlUrl = safeUrl)
-                }
-            }
-        }
-
-        if (feeds.isEmpty()) {
-            LaunchedEffect(Unit) {
-                Toast.makeText(context, "All feeds in this OPML are already imported!", Toast.LENGTH_LONG).show()
-                parsedFeedsToImport = null
-            }
-        } else {
-            val uniqueCategories = remember(feeds) { feeds.map { it.category }.distinct() }
-            val categoryMapping = remember(feeds) {
-                mutableStateMapOf<String, String>().apply {
-                    uniqueCategories.forEach { put(it, it) }
-                }
-            }
-            val selectedCategories = remember(feeds) {
-                mutableStateOf(uniqueCategories.toSet())
-            }
-
-            ModalBottomSheet(
-                onDismissRequest = { parsedFeedsToImport = null },
-                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                dragHandle = { BottomSheetDefaults.DragHandle() },
-                containerColor = MaterialTheme.colorScheme.surface
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .navigationBarsPadding()
-                        .padding(horizontal = 24.dp)
-                        .padding(bottom = 24.dp)
-                ) {
-                    Text(
-                        text = "Import Feeds (${feeds.size} found)",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = "Map OPML folders to StreamFolio tabs, or uncheck categories you don't want to import.",
-                        fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                    )
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    Column(
-                        modifier = Modifier
-                            .weight(1f, fill = false)
-                            .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        uniqueCategories.forEach { originalCategory ->
-                            val mappedVal = categoryMapping[originalCategory] ?: originalCategory
-                            val isChecked = selectedCategories.value.contains(originalCategory)
-                            val categoryFeeds = remember(feeds) { feeds.filter { it.category == originalCategory } }
-                            val feedCount = categoryFeeds.size
-                            
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-                                ),
-                                shape = RoundedCornerShape(14.dp),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            modifier = Modifier.weight(1f)
-                                        ) {
-                                            Checkbox(
-                                                checked = isChecked,
-                                                onCheckedChange = { checked ->
-                                                    if (checked) {
-                                                        selectedCategories.value = selectedCategories.value + originalCategory
-                                                    } else {
-                                                        selectedCategories.value = selectedCategories.value - originalCategory
-                                                    }
-                                                },
-                                                colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.primary)
-                                            )
-                                            Spacer(modifier = Modifier.width(6.dp))
-                                            Text(
-                                                text = originalCategory,
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 13.sp,
-                                                color = MaterialTheme.colorScheme.onSurface
-                                            )
-                                        }
-                                        Text(
-                                            text = "$feedCount feed${if (feedCount > 1) "s" else ""}",
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.Medium,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
-                                    
-                                    if (isChecked) {
-                                        Spacer(modifier = Modifier.height(4.dp))
-                                        Column(
-                                            modifier = Modifier.padding(start = 12.dp),
-                                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                                        ) {
-                                            Text(
-                                                text = "Feeds to import:",
-                                                fontSize = 11.sp,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                                            )
-                                            categoryFeeds.forEach { f ->
-                                                Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    modifier = Modifier.fillMaxWidth()
-                                                ) {
-                                                    Box(
-                                                        modifier = Modifier
-                                                            .size(5.dp)
-                                                            .clip(CircleShape)
-                                                            .background(MaterialTheme.colorScheme.primary)
-                                                    )
-                                                    Spacer(modifier = Modifier.width(8.dp))
-                                                    Text(
-                                                        text = f.title,
-                                                        fontSize = 12.sp,
-                                                        fontWeight = FontWeight.Medium,
-                                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                                                        maxLines = 1
-                                                    )
-                                                }
-                                            }
-                                        }
-                                        Spacer(modifier = Modifier.height(8.dp))
-                                        OutlinedTextField(
-                                            value = mappedVal,
-                                            onValueChange = { newVal ->
-                                                categoryMapping[originalCategory] = newVal
-                                            },
-                                            label = { Text("StreamFolio Category Tab Name") },
-                                            singleLine = true,
-                                            modifier = Modifier.fillMaxWidth(),
-                                            shape = RoundedCornerShape(10.dp),
-                                            colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = MaterialTheme.colorScheme.primary)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(24.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        OutlinedButton(
-                            onClick = { parsedFeedsToImport = null },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text("Cancel")
-                        }
-                        Button(
-                            onClick = {
-                                viewModel.importCustomRssFeeds(
-                                    feeds = feeds,
-                                    categoryMapping = categoryMapping.toMap(),
-                                    selectedCategories = selectedCategories.value
-                                )
-                                 parsedFeedsToImport = null
-                                viewModel.showInfoToast("Feeds imported successfully!", Icons.Default.Check)
-                            },
-                            enabled = selectedCategories.value.isNotEmpty(),
-                            modifier = Modifier.weight(1.5f),
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = Color.White),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text("Import Selected", fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-            }
-        }
+    parsedFeedsToImport?.let { parsed ->
+        ImportFeedsSheet(
+            parsedFeeds = parsed,
+            viewModel = viewModel,
+            onDismiss = { parsedFeedsToImport = null },
+            onImported = { viewModel.showInfoToast("Feeds imported successfully!", Icons.Default.Check) }
+        )
     }
 
     // Settings Restore Confirmation Dialog

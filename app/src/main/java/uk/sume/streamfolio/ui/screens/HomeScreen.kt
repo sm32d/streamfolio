@@ -38,6 +38,9 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Done
+import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.RemoveDone
+import androidx.compose.material.icons.outlined.FolderSpecial
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -92,6 +95,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.foundation.BorderStroke
 import kotlinx.coroutines.launch
 import uk.sume.streamfolio.ui.viewmodel.NewsViewModel
+import uk.sume.streamfolio.ui.components.AppBottomSheet
 import uk.sume.streamfolio.ui.components.SaveToListBottomSheet
 import uk.sume.streamfolio.data.network.DefaultFeedsConfig
 import okhttp3.Headers
@@ -482,7 +486,7 @@ fun HomeScreen(
                                                     .clickable {
                                                         viewModel.selectPublisher(if (isPubSelected) null else name)
                                                     }
-                                                    .width(88.dp)
+                                                    .widthIn(min = 88.dp, max = 128.dp) // grows with large font so names do not break mid-word
                                             ) {
                                                 Box(
                                                     modifier = Modifier
@@ -1519,125 +1523,63 @@ fun ArticleListItem(
     }
 
     if (showLongPressModal) {
-        ModalBottomSheet(
+        AppBottomSheet(
             onDismissRequest = { showLongPressModal = false },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            dragHandle = { BottomSheetDefaults.DragHandle() },
-            containerColor = MaterialTheme.colorScheme.surface
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(horizontal = 24.dp)
-                    .padding(bottom = 24.dp)
-            ) {
-                // Header: Article Title & Source
-                Text(
-                    text = article.title,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                
-                article.sourceName.let { source ->
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = source,
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.SemiBold
-                    )
+            title = article.title,
+            subtitle = article.sourceName,
+            subtitleColor = MaterialTheme.colorScheme.primary
+        ) { _ ->
+            HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+            Spacer(modifier = Modifier.height(8.dp))
+
+            BottomSheetActionRow(
+                icon = Icons.Default.SkipNext,
+                title = "Play Next",
+                subtitle = "After the current article",
+                onClick = {
+                    showLongPressModal = false
+                    onPlayNextClick()
                 }
-
-                Spacer(modifier = Modifier.height(16.dp))
-                HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // List of Actions:
-                // 1. Play Next
-                BottomSheetActionRow(
-                    icon = Icons.Default.PlayArrow,
-                    iconBgColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-                    iconTint = MaterialTheme.colorScheme.primary,
-                    title = "Play Next",
-                    subtitle = "Insert next in the audio playlist queue",
-                    onClick = {
-                        showLongPressModal = false
-                        onPlayNextClick()
+            )
+            BottomSheetActionRow(
+                icon = Icons.Default.PlaylistAdd,
+                title = "Add to Queue",
+                subtitle = "At the end of the audio queue",
+                onClick = {
+                    showLongPressModal = false
+                    onQueueClick()
+                }
+            )
+            BottomSheetActionRow(
+                icon = Icons.Outlined.FolderSpecial,
+                title = if (article.isBookmarked) "Manage Collections" else "Save to Collection",
+                onClick = {
+                    showLongPressModal = false
+                    onBookmarkToggle()
+                }
+            )
+            BottomSheetActionRow(
+                icon = if (article.isRead) Icons.Default.RemoveDone else Icons.Default.Done,
+                title = if (article.isRead) "Mark as Unread" else "Mark as Read",
+                onClick = {
+                    showLongPressModal = false
+                    viewModel?.toggleReadStatus(article)
+                }
+            )
+            BottomSheetActionRow(
+                icon = Icons.Default.Share,
+                title = "Share Article",
+                onClick = {
+                    showLongPressModal = false
+                    val shareText = ShareLinks.buildShareText(article.title, article.link)
+                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_SUBJECT, article.title)
+                        putExtra(Intent.EXTRA_TEXT, shareText)
                     }
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // 2. Add to Queue
-                BottomSheetActionRow(
-                    icon = Icons.Default.PlaylistAdd,
-                    iconBgColor = Color(0xFF10B981).copy(alpha = 0.1f),
-                    iconTint = Color(0xFF10B981),
-                    title = "Add to Queue",
-                    subtitle = "Queue to end of the audio playlist",
-                    onClick = {
-                        showLongPressModal = false
-                        onQueueClick()
-                    }
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // 3. Bookmark Action
-                val isBookmarked = article.isBookmarked
-                BottomSheetActionRow(
-                    icon = if (isBookmarked) Icons.Default.Delete else Icons.Outlined.BookmarkAdd,
-                    iconBgColor = (if (isBookmarked) Color(0xFFEF5350) else MaterialTheme.colorScheme.secondary).copy(alpha = 0.1f),
-                    iconTint = if (isBookmarked) Color(0xFFEF5350) else MaterialTheme.colorScheme.secondary,
-                    title = if (isBookmarked) "Remove Bookmark" else "Save Bookmark",
-                    subtitle = if (isBookmarked) "Remove from your saved articles list" else "Save to read offline later",
-                    onClick = {
-                        showLongPressModal = false
-                        onBookmarkToggle()
-                    }
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // 4. Read Status Action
-                val isRead = article.isRead
-                BottomSheetActionRow(
-                    icon = if (isRead) Icons.Default.Close else Icons.Default.Done,
-                    iconBgColor = Color(0xFF00B0FF).copy(alpha = 0.1f),
-                    iconTint = Color(0xFF00B0FF),
-                    title = if (isRead) "Mark as Unread" else "Mark as Read",
-                    subtitle = if (isRead) "Keep in feed to read later" else "Mark this article as completed",
-                    onClick = {
-                        showLongPressModal = false
-                        viewModel?.toggleReadStatus(article)
-                    }
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // 5. Share Action
-                BottomSheetActionRow(
-                    icon = Icons.Default.Share,
-                    iconBgColor = Color(0xFFF59E0B).copy(alpha = 0.1f),
-                    iconTint = Color(0xFFF59E0B),
-                    title = "Share Article",
-                    subtitle = "Send this article link to other apps",
-                    onClick = {
-                        showLongPressModal = false
-                        val shareText = ShareLinks.buildShareText(article.title, article.link)
-                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_SUBJECT, article.title)
-                            putExtra(Intent.EXTRA_TEXT, shareText)
-                        }
-                        context.startActivity(Intent.createChooser(shareIntent, "Share Article"))
-                    }
-                )
-            }
+                    context.startActivity(Intent.createChooser(shareIntent, "Share Article"))
+                }
+            )
         }
     }
 }
@@ -1645,49 +1587,47 @@ fun ArticleListItem(
 @Composable
 private fun BottomSheetActionRow(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
-    iconBgColor: Color,
-    iconTint: Color,
     title: String,
-    subtitle: String,
+    subtitle: String? = null,
     onClick: () -> Unit
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .heightIn(min = 52.dp)
+            .clip(MaterialTheme.shapes.large)
             .clickable(onClick = onClick)
-            .padding(vertical = 12.dp, horizontal = 16.dp),
+            .padding(vertical = 8.dp, horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
-                .size(40.dp)
-                .background(iconBgColor, CircleShape),
+                .size(36.dp)
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = iconTint,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(20.dp)
             )
         }
         Spacer(modifier = Modifier.width(16.dp))
-        Column(
-            modifier = Modifier.weight(1f)
-        ) {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
                 fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = subtitle,
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }

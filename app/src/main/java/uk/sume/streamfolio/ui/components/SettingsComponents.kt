@@ -253,12 +253,10 @@ fun SettingsSelectorField(
                     tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
                 )
             }
-            DropdownMenu(
+            AppDropdownMenu(
                 expanded = expanded,
                 onDismissRequest = { expanded = false },
-                modifier = Modifier
-                    .fillMaxWidth(0.9f)
-                    .background(MaterialTheme.colorScheme.surface)
+                modifier = Modifier.fillMaxWidth(0.9f)
             ) {
                 options.forEach { (code, pair) ->
                     val (name, optionIcon) = pair

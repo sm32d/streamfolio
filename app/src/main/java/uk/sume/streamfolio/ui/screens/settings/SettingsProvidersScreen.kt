@@ -31,7 +31,7 @@ import uk.sume.streamfolio.data.network.DefaultFeedsConfig
 import uk.sume.streamfolio.data.network.LinkOnlyStateStore
 import uk.sume.streamfolio.ui.components.HapticSwitch
 import uk.sume.streamfolio.ui.components.PublisherAvatar
-import uk.sume.streamfolio.ui.components.RegionCodeBadge
+import uk.sume.streamfolio.ui.components.RegionFlagBadge
 import uk.sume.streamfolio.ui.components.RegionUtils
 import uk.sume.streamfolio.ui.components.SubPageTopBar
 import uk.sume.streamfolio.ui.theme.getThemeBackgroundBrush
@@ -268,7 +268,7 @@ fun SettingsProvidersScreen(navController: NavController, viewModel: NewsViewMod
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        RegionCodeBadge(code = regionCode, size = 28.dp)
+                                        RegionFlagBadge(code = regionCode, size = 28.dp)
                                         Spacer(modifier = Modifier.width(10.dp))
                                         Text(
                                             text = regionName,
