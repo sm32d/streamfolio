@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.PlaylistAdd
+import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
@@ -965,7 +966,7 @@ fun TrendingCard(
                     }
                 }
 
-                // Primary Play Button establishing hierarchy
+                // Primary "Listen now" button establishing hierarchy
                 IconButton(
                     onClick = onPlayClick,
                     modifier = Modifier
@@ -973,8 +974,8 @@ fun TrendingCard(
                         .background(MaterialTheme.colorScheme.primary, CircleShape)
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.PlayArrow,
-                        contentDescription = "Play Now",
+                        imageVector = Icons.Filled.Headphones,
+                        contentDescription = "Listen now",
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(28.dp)
                     )
@@ -1198,7 +1199,6 @@ fun ArticleListItem(
                         MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
                         cardShape
                     )
-                    .graphicsLayer(alpha = if (article.isRead) 0.55f else 1.0f)
                     .combinedClickable(
                         onClick = onTap,
                         onLongClick = {
@@ -1292,20 +1292,27 @@ fun ArticleListItem(
                             }
                         }
 
-                        // Overlaid Play Button
+                        // "Listen now": a small headphones badge in the corner, so the photo stays clear and
+                        // the control does not read as a video play button. 48 dp touch target, 26 dp visual.
                         IconButton(
                             onClick = onPlayClick,
                             modifier = Modifier
-                                .align(Alignment.Center)
-                                .size(36.dp)
-                                .background(Color.Black.copy(alpha = 0.5f), CircleShape)
+                                .align(Alignment.BottomEnd)
+                                .size(48.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.PlayArrow,
-                                contentDescription = "Play Now",
-                                tint = Color.White,
-                                modifier = Modifier.size(20.dp)
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(26.dp)
+                                    .background(Color.Black.copy(alpha = 0.6f), CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Headphones,
+                                    contentDescription = "Listen now",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(15.dp)
+                                )
+                            }
                         }
                     }
 
@@ -1324,8 +1331,8 @@ fun ArticleListItem(
                         Text(
                             text = article.title,
                             fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = if (article.isRead) FontWeight.Medium else FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (article.isRead) 0.65f else 1f),
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -1342,7 +1349,7 @@ fun ArticleListItem(
                                 Text(
                                     text = formatPubDate(article.pubDate),
                                     fontSize = 11.sp,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
@@ -1354,8 +1361,17 @@ fun ArticleListItem(
                                 Text(
                                     text = calculateReadingTime(article),
                                     fontSize = 11.sp,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                                 )
+                                if (article.isRead) {
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Icon(
+                                        imageVector = Icons.Default.Done,
+                                        contentDescription = "Read",
+                                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                                        modifier = Modifier.size(12.dp)
+                                    )
+                                }
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 IconButton(

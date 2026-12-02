@@ -66,6 +66,8 @@ graph TD
 - **Header & Branding:** StreamFolio brand typography with quick region selector modal.
 - **Horizontal Category Pills:** Scrollable chip row displaying user-selected categories (`CategoryPill.kt`) with a trailing-edge fade (`ui/components/EdgeFade.kt`, `Modifier.fadingEndEdge`). The header date uses 65% `onSurface` for contrast.
 - **Hero Trending Card:** High-prominence card showcasing the lead story with image thumbnail and publisher badge.
+- **Listen now:** the audio shortcut on article cards is a headphones icon, not a play triangle (critique N1: a ▶ on every photo read as video). In the feed, Search and Saved lists it is a 26 dp dark badge in the thumbnail's bottom-right corner inside a 48 dp touch target (content description "Listen now"); on the Trending card it is the filled primary button. It starts the article in the audio player.
+- **Read state:** a read article keeps full-strength thumbnail and metadata; only the headline is softened (65% opacity, medium weight) and a small check mark follows the reading time. Date and reading time use 60% opacity so they stay legible.
 - **Article Feed & Swipe Actions:** Rendered via `LazyColumn` using `SwipeableCard.kt` supporting left/right swipe gestures (customizable: bookmark, share, mark as read).
 - **Story Grouping:** Multi-source coverage clustered into collapsible secondary stories (`groupSimilarStories`).
 - **Feedback & States:** Pull-to-refresh, animated `SkeletonLoader.kt`, `OfflineIndicator.kt` banner, and Otter mascot empty states.
