@@ -34,6 +34,6 @@ object RegionUtils {
 
     fun getFormattedRegionName(code: String): String {
         val info = getRegionInfo(code)
-        return "${info.flag} ${info.name}"
+        return info.name
     }
 }

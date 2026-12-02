@@ -8,6 +8,8 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -52,5 +54,36 @@ fun GlassmorphicNavBar(
                 label = { Text(tab.label) }
             )
         }
+    }
+}
+
+/**
+ * Navigation rail used instead of [GlassmorphicNavBar] when the window is wide (tablets, landscape
+ * phones, split-screen on large devices). Same four destinations, same haptics.
+ */
+@Composable
+fun AppNavRail(
+    selectedTab: BottomTab,
+    onTabSelected: (BottomTab) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val haptic = LocalHapticFeedback.current
+    NavigationRail(
+        modifier = modifier,
+        containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface
+    ) {
+        androidx.compose.foundation.layout.Spacer(modifier = Modifier.weight(1f))
+        BottomTab.values().forEach { tab ->
+            NavigationRailItem(
+                selected = tab == selectedTab,
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onTabSelected(tab)
+                },
+                icon = { Icon(imageVector = tab.icon, contentDescription = null) },
+                label = { Text(tab.label) }
+            )
+        }
+        androidx.compose.foundation.layout.Spacer(modifier = Modifier.weight(1f))
     }
 }

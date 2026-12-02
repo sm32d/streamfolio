@@ -222,10 +222,7 @@ fun RegionPickerModal(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(
-                                        text = region.flag,
-                                        fontSize = 22.sp
-                                    )
+                                    RegionCodeBadge(code = region.code)
                                     Spacer(modifier = Modifier.width(14.dp))
                                     Text(
                                         text = region.name,

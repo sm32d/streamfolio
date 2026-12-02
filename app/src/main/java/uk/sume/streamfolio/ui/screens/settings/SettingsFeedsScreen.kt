@@ -1,4 +1,4 @@
-﻿package uk.sume.streamfolio.ui.screens.settings
+package uk.sume.streamfolio.ui.screens.settings
 
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
@@ -318,17 +318,20 @@ fun SettingsFeedsScreen(navController: NavController, viewModel: NewsViewModel) 
                 title = "Custom RSS Feeds",
                 onBack = { navController.popBackStack() },
                 trailingContent = {
-                    IconButton(
-                        onClick = { showAddSheet = true },
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f))
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = "Add Feed",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
+                    // With no feeds the empty state already carries the one Add action; avoid a duplicate.
+                    if (customFeeds.isNotEmpty()) {
+                        IconButton(
+                            onClick = { showAddSheet = true },
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f))
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Add,
+                                contentDescription = "Add Feed",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     }
                 }
             )
@@ -495,9 +498,9 @@ fun SettingsFeedsScreen(navController: NavController, viewModel: NewsViewModel) 
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "Add RSS publishers to build personalized news categories on your home dashboard screen.",
+                            text = "Add an RSS feed and it appears as its own tab on the Home screen.",
                             fontSize = 13.sp,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f),
                             textAlign = TextAlign.Center,
                             lineHeight = 18.sp
                         )
@@ -509,7 +512,7 @@ fun SettingsFeedsScreen(navController: NavController, viewModel: NewsViewModel) 
                         ) {
                             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Add Your First Feed", fontWeight = FontWeight.Bold)
+                            Text("Add a feed", fontWeight = FontWeight.Bold)
                         }
                     }
                 }

@@ -29,7 +29,7 @@ fun PublisherAvatar(
     size: Dp = 40.dp,
     modifier: Modifier = Modifier
 ) {
-    val initial = sourceName.trim().take(1).uppercase().ifEmpty { "N" }
+    val initial = sourceName.trim().removePrefix("The ").removePrefix("the ").take(1).uppercase().ifEmpty { "N" }
     // Link-only sources show a plain letter initial: no images are loaded for them.
     val isLinkOnly = LinkOnlySources.isLinkOnlyUrl(url) ||
         LinkOnlySources.isLinkOnlyUrl(logoUrl) ||
@@ -64,12 +64,20 @@ fun PublisherAvatar(
                 contentDescription = sourceName,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
+                // Loading and error both show the initial (centred explicitly: slots lay out top-start by default),
+                // so a slow or failed favicon never leaves a blank circle.
+                loading = {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(
+                            text = initial,
+                            fontSize = (size.value * 0.42f).sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                },
                 error = {
-                    // The error slot is laid out top-start by default, so centre the initial explicitly.
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
                             text = initial,
                             fontSize = (size.value * 0.42f).sp,

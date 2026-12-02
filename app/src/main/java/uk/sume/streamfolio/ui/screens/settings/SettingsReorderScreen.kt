@@ -1,4 +1,4 @@
-﻿package uk.sume.streamfolio.ui.screens.settings
+package uk.sume.streamfolio.ui.screens.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -106,36 +106,31 @@ fun SettingsReorderScreen(navController: NavController, viewModel: NewsViewModel
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     categoryList.forEachIndexed { idx, cat ->
+                        // Mirrors the Home category row: the first (selected) tab is the squarer, filled one.
+                        val tabShape = if (idx == 0) RoundedCornerShape(14.dp) else CircleShape
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(20.dp))
+                                .heightIn(min = 40.dp)
+                                .clip(tabShape)
                                 .background(
                                     if (idx == 0) MaterialTheme.colorScheme.primary
                                     else MaterialTheme.colorScheme.surface.copy(alpha = 0.75f)
                                 )
                                 .border(
                                     1.dp,
-                                    if (idx == 0) MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f),
-                                    RoundedCornerShape(20.dp)
+                                    if (idx == 0) Color.Transparent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+                                    tabShape
                                 )
-                                .padding(horizontal = 16.dp, vertical = 8.dp)
+                                .padding(horizontal = 18.dp, vertical = 8.dp),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = getCategoryIcon(cat),
-                                    contentDescription = null,
-                                    tint = if (idx == 0) Color.White else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = cat,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (idx == 0) Color.White else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
-                                )
-                            }
+                            Text(
+                                text = cat,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1,
+                                color = if (idx == 0) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                            )
                         }
                     }
                 }

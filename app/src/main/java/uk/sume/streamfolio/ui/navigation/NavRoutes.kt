@@ -16,6 +16,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavType
@@ -26,7 +27,11 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.compose.runtime.LaunchedEffect
 import uk.sume.streamfolio.ui.components.BottomTab
+import uk.sume.streamfolio.ui.components.AppNavRail
 import uk.sume.streamfolio.ui.components.GlassmorphicNavBar
+import androidx.compose.foundation.background
+import androidx.compose.ui.platform.LocalConfiguration
+import uk.sume.streamfolio.ui.theme.getThemeBackgroundBrush
 import uk.sume.streamfolio.ui.components.TtsMiniPlayer
 import uk.sume.streamfolio.ui.components.TtsLyricsVisualizer
 import uk.sume.streamfolio.ui.components.BookmarkToastBanner
@@ -60,7 +65,13 @@ fun AppNavigation(viewModel: NewsViewModel) {
         "bookmark_collection_detail/{listId}"
     )
 
-    val showBottomBar = currentRoute in bottomBarRoutes
+    val showNavChrome = currentRoute in bottomBarRoutes
+
+    // Wide windows (tablet, landscape phone, large split-screen): navigation rail on the start edge and a
+    // capped content column instead of a stretched phone layout.
+    val isWide = LocalConfiguration.current.screenWidthDp >= 600
+    val showBottomBar = showNavChrome && !isWide
+    val showRail = showNavChrome && isWide
 
     val startDestination = if (viewModel.prefs.isCompletedOnboarding) {
         BottomTab.HOME.route
@@ -73,10 +84,16 @@ fun AppNavigation(viewModel: NewsViewModel) {
         contentWindowInsets = WindowInsets(0.dp, 0.dp, 0.dp, 0.dp)
     ) { innerPadding ->
         Box(
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize().background(getThemeBackgroundBrush())
         ) {
             @OptIn(ExperimentalSharedTransitionApi::class)
-            SharedTransitionLayout {
+            SharedTransitionLayout(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(start = if (showRail) 80.dp else 0.dp)
+                    .wrapContentWidth(Alignment.CenterHorizontally)
+                    .widthIn(max = if (isWide) 720.dp else Dp.Unspecified)
+            ) {
                 NavHost(
                     navController = navController,
                     startDestination = startDestination,
@@ -417,37 +434,40 @@ fun AppNavigation(viewModel: NewsViewModel) {
         }
     }
 
-        if (showBottomBar) {
+        if (showNavChrome) {
             val selectedTab = when (currentRoute) {
                 BottomTab.SEARCH.route -> BottomTab.SEARCH
                 BottomTab.BOOKMARKS.route, "bookmark_collection_detail/{listId}" -> BottomTab.BOOKMARKS
                 BottomTab.SETTINGS.route -> BottomTab.SETTINGS
                 else -> BottomTab.HOME
             }
-            Box(
-                modifier = Modifier.align(Alignment.BottomCenter)
-            ) {
-                GlassmorphicNavBar(
-                    selectedTab = selectedTab,
-                    onTabSelected = { tab ->
-                        if (tab == BottomTab.BOOKMARKS && (currentRoute?.startsWith("bookmark_collection_detail") == true)) {
-                            navController.popBackStack(BottomTab.BOOKMARKS.route, inclusive = false)
-                        } else if (currentRoute != tab.route) {
-                            navController.navigate(tab.route) {
-                                popUpTo(BottomTab.HOME.route) {
-                                    saveState = true
-                                }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        } else {
-                            viewModel.triggerTabReset(tab.route)
+            val onTabSelected: (BottomTab) -> Unit = { tab ->
+                if (tab == BottomTab.BOOKMARKS && (currentRoute?.startsWith("bookmark_collection_detail") == true)) {
+                    navController.popBackStack(BottomTab.BOOKMARKS.route, inclusive = false)
+                } else if (currentRoute != tab.route) {
+                    navController.navigate(tab.route) {
+                        popUpTo(BottomTab.HOME.route) {
+                            saveState = true
                         }
+                        launchSingleTop = true
+                        restoreState = true
                     }
+                } else {
+                    viewModel.triggerTabReset(tab.route)
+                }
+            }
+            if (isWide) {
+                AppNavRail(
+                    selectedTab = selectedTab,
+                    onTabSelected = onTabSelected,
+                    modifier = Modifier.align(Alignment.CenterStart).fillMaxHeight()
                 )
+            } else {
+                Box(modifier = Modifier.align(Alignment.BottomCenter)) {
+                    GlassmorphicNavBar(selectedTab = selectedTab, onTabSelected = onTabSelected)
+                }
             }
         }
-
         val ttsPlaylist by viewModel.ttsPlaylist.collectAsState()
         val currentTtsArticleIndex by viewModel.currentTtsArticleIndex.collectAsState()
         val showMiniPlayer = currentRoute != null && 
@@ -477,7 +497,7 @@ fun AppNavigation(viewModel: NewsViewModel) {
                 targetOffsetY = { it / 2 },
                 animationSpec = spring(stiffness = Spring.StiffnessLow)
             ),
-            modifier = Modifier.align(Alignment.BottomCenter)
+            modifier = Modifier.align(Alignment.BottomCenter).padding(start = if (showRail) 80.dp else 0.dp).widthIn(max = if (isWide) 720.dp else Dp.Unspecified)
         ) {
             TtsMiniPlayer(
                 viewModel = viewModel,
@@ -513,6 +533,7 @@ fun AppNavigation(viewModel: NewsViewModel) {
             viewModel = viewModel,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                .padding(start = if (showRail) 80.dp else 0.dp)
                 .windowInsetsPadding(WindowInsets.navigationBars)
                 .padding(bottom = if (showBottomBar) 88.dp else 24.dp)
         )

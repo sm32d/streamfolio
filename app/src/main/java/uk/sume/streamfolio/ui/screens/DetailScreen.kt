@@ -195,12 +195,13 @@ fun DetailScreen(
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             // Top Navigation Header
-            Box(
+            // A Row (not an overlaid Box) so the Reader/Web toggle can never collide with the icons at large font scales.
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .windowInsetsPadding(WindowInsets.statusBars)
                     .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
-                contentAlignment = Alignment.Center
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 // Back Button (Start aligned)
                 IconButton(
@@ -208,7 +209,6 @@ fun DetailScreen(
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         navController.popBackStack()
                     },
-                    modifier = Modifier.align(Alignment.CenterStart)
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -217,6 +217,8 @@ fun DetailScreen(
                     )
                 }
                 
+                Spacer(modifier = Modifier.weight(1f))
+
                 // Reader / Web Switcher Tabs (Center aligned). Hidden for link-only sources.
                 if (!isLinkOnly) Row(
                     modifier = Modifier
@@ -234,11 +236,12 @@ fun DetailScreen(
                                 .clip(RoundedCornerShape(16.dp))
                                 .background(tabBg)
                                 .clickable { currentTab = if (tab == "Reader") "Reader" else "Web" }
-                                .padding(horizontal = 16.dp, vertical = 6.dp),
+                                .padding(horizontal = 12.dp, vertical = 6.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = tab,
+                                maxLines = 1,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = tabColor
@@ -247,9 +250,10 @@ fun DetailScreen(
                     }
                 }
                 
+                Spacer(modifier = Modifier.weight(1f))
+
                 // Action Buttons Row (End aligned)
                 Row(
-                    modifier = Modifier.align(Alignment.CenterEnd),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (currentTab == "Web" && article != null) {

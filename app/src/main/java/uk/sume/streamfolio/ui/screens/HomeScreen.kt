@@ -465,7 +465,7 @@ fun HomeScreen(
                                     )
                                     LazyRow(
                                         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 8.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
                                         items(
                                             items = currentPublishers,
@@ -481,7 +481,7 @@ fun HomeScreen(
                                                     .clickable {
                                                         viewModel.selectPublisher(if (isPubSelected) null else name)
                                                     }
-                                                    .width(64.dp)
+                                                    .width(88.dp)
                                             ) {
                                                 Box(
                                                     modifier = Modifier
@@ -508,8 +508,10 @@ fun HomeScreen(
                                                 Text(
                                                     text = name,
                                                     fontSize = 11.sp,
+                                                    lineHeight = 14.sp,
                                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                                                    maxLines = 1,
+                                                    textAlign = TextAlign.Center,
+                                                    maxLines = 2,
                                                     overflow = TextOverflow.Ellipsis
                                                 )
                                             }

@@ -1,4 +1,4 @@
-﻿package uk.sume.streamfolio.ui.screens.settings
+package uk.sume.streamfolio.ui.screens.settings
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -31,6 +31,7 @@ import uk.sume.streamfolio.data.network.DefaultFeedsConfig
 import uk.sume.streamfolio.data.network.LinkOnlyStateStore
 import uk.sume.streamfolio.ui.components.HapticSwitch
 import uk.sume.streamfolio.ui.components.PublisherAvatar
+import uk.sume.streamfolio.ui.components.RegionCodeBadge
 import uk.sume.streamfolio.ui.components.RegionUtils
 import uk.sume.streamfolio.ui.components.SubPageTopBar
 import uk.sume.streamfolio.ui.theme.getThemeBackgroundBrush
@@ -168,7 +169,7 @@ fun SettingsProvidersScreen(navController: NavController, viewModel: NewsViewMod
                         modifier = Modifier.clickable { regionFilter = null }
                     ) {
                         Text(
-                            text = "ALL REGIONS",
+                            text = "All regions",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = if (isAllSelected) Color.White else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
@@ -266,12 +267,16 @@ fun SettingsProvidersScreen(navController: NavController, viewModel: NewsViewMod
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(
-                                        text = regionName,
-                                        fontSize = 16.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        RegionCodeBadge(code = regionCode, size = 28.dp)
+                                        Spacer(modifier = Modifier.width(10.dp))
+                                        Text(
+                                            text = regionName,
+                                            fontSize = 16.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
                                     
                                     Surface(
                                         shape = RoundedCornerShape(8.dp),
