@@ -2,7 +2,7 @@
 
 > **Last verified commit:** `aaac96970daf81cd5d75cf5fa56dfebf2ecb6b48`  
 > **Analysis Date:** 2026-08-25  
-> **UI Toolkit:** Jetpack Compose (BOM `2025.05.00`), Material Design 3, Navigation Compose `2.8.2`
+> **UI Toolkit:** Jetpack Compose (BOM `2025.10.01`), Material 3 `1.5.0-alpha08` (pinned in `gradle/libs.versions.toml` for Expressive `ToggleButton`; experimental API, may change), Navigation Compose `2.8.2`
 
 ---
 
@@ -64,7 +64,7 @@ graph TD
 
 ### 1. `HomeScreen` ([HomeScreen.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/ui/screens/HomeScreen.kt))
 - **Header & Branding:** StreamFolio brand typography with quick region selector modal.
-- **Horizontal Category Pills:** Scrollable chip row displaying user-selected categories (`CategoryPill.kt`) with a trailing-edge fade (`ui/components/EdgeFade.kt`, `Modifier.fadingEndEdge`). The header date uses 65% `onSurface` for contrast.
+- **Horizontal Category Pills:** Home shows a scrollable `LazyRow` of Material 3 Expressive `ToggleButton`s (`HomeScreen.kt`; the selected category morphs to a squarer shape and is scrolled into view). Other screens still use `CategoryPill.kt`. The row has a trailing-edge fade (`ui/components/EdgeFade.kt`, `Modifier.fadingEndEdge`). The header date uses 65% `onSurface` for contrast.
 - **Hero Trending Card:** High-prominence card showcasing the lead story with image thumbnail and publisher badge.
 - **Listen now:** the audio shortcut on article cards is a headphones icon, not a play triangle (critique N1: a ▶ on every photo read as video). In the feed, Search and Saved lists it is a 26 dp dark badge in the thumbnail's bottom-right corner inside a 48 dp touch target (content description "Listen now"); on the Trending card it is the filled primary button. It starts the article in the audio player.
 - **Read state:** a read article keeps full-strength thumbnail and metadata; only the headline is softened (65% opacity, medium weight) and a small check mark follows the reading time. Date and reading time use 60% opacity so they stay legible.

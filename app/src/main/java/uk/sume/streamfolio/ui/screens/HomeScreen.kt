@@ -21,6 +21,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -98,7 +101,7 @@ import uk.sume.streamfolio.ui.components.fadingEndEdge
 import java.util.Date
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class, androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun HomeScreen(
     navController: NavController,
@@ -227,49 +230,45 @@ fun HomeScreen(
 
             OfflineIndicator(isOffline = isOffline)
 
-            // Scrollable Categories Tabs
-            ScrollableTabRow(
-                selectedTabIndex = categories.indexOf(selectedCategory).coerceAtLeast(0),
-                edgePadding = 24.dp,
-                divider = {},
-                indicator = {},
-                containerColor = Color.Transparent,
+            // Category filter row: Material 3 Expressive toggle buttons. The selected one morphs to a
+            // squarer shape; the row scrolls the selection into view and fades at the trailing edge.
+            val categoryListState = rememberLazyListState()
+            val categoryHaptic = LocalHapticFeedback.current
+            val selectedCategoryIndex = categories.indexOf(selectedCategory).coerceAtLeast(0)
+            LaunchedEffect(selectedCategoryIndex) {
+                categoryListState.animateScrollToItem((selectedCategoryIndex - 1).coerceAtLeast(0))
+            }
+            LazyRow(
+                state = categoryListState,
+                contentPadding = PaddingValues(horizontal = 24.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier
                     .padding(bottom = 12.dp)
                     .fadingEndEdge(24.dp)
             ) {
-                categories.forEach { category ->
+                items(categories, key = { it }) { category ->
                     val isSelected = category == selectedCategory
-                    Tab(
-                        selected = isSelected,
-                        onClick = {
-                            if (category.startsWith("#")) {
-                                viewModel.setDynamicTagFilter(category)
-                                viewModel.selectCategory(category)
-                            } else {
-                                viewModel.setDynamicTagFilter(null)
-                                viewModel.selectCategory(category)
-                            }
+                    ToggleButton(
+                        checked = isSelected,
+                        onCheckedChange = {
+                            categoryHaptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            viewModel.setDynamicTagFilter(if (category.startsWith("#")) category else null)
+                            viewModel.selectCategory(category)
                         },
-                        modifier = Modifier.padding(end = 8.dp)
+                        shapes = ToggleButtonDefaults.shapes(),
+                        colors = ToggleButtonDefaults.toggleButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.75f),
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                            checkedContainerColor = MaterialTheme.colorScheme.primary,
+                            checkedContentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        border = if (isSelected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)),
+                        modifier = Modifier.semantics { role = Role.Tab }
                     ) {
-                        CategoryPill(
-                            text = category,
-                            isSelected = isSelected,
-                            onClick = {
-                                if (category.startsWith("#")) {
-                                    viewModel.setDynamicTagFilter(category)
-                                    viewModel.selectCategory(category)
-                                } else {
-                                    viewModel.setDynamicTagFilter(null)
-                                    viewModel.selectCategory(category)
-                                }
-                            }
-                        )
+                        Text(text = category, fontWeight = FontWeight.Medium, maxLines = 1)
                     }
                 }
             }
-
             // Refresh indicator or Shimmer Loader or content
             Box(modifier = Modifier.weight(1f)) {
                 val targetCategory = selectedCategory

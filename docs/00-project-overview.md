@@ -121,7 +121,7 @@ graph TB
 | **Language** | Kotlin | `2.0.21` | [libs.versions.toml](file:///d:/News/gradle/libs.versions.toml#L3) |
 | **Android Gradle Plugin** | AGP | `8.13.2` | [libs.versions.toml](file:///d:/News/gradle/libs.versions.toml#L2) |
 | **SDK Levels** | Compile: 36, Target: 36, Min: 26 | Android 8.0+ | [app/build.gradle.kts](file:///d:/News/app/build.gradle.kts#L17-L22) |
-| **UI Framework** | Jetpack Compose BOM | `2025.05.00` | [libs.versions.toml](file:///d:/News/gradle/libs.versions.toml#L10) |
+| **UI Framework** | Jetpack Compose BOM | `2025.10.01` (Material 3 pinned to `1.5.0-alpha08` for Expressive components) | [libs.versions.toml](file:///d:/News/gradle/libs.versions.toml#L10) |
 | **Design System** | Material Design 3 | Compose M3 | [libs.versions.toml](file:///d:/News/gradle/libs.versions.toml#L35) |
 | **Local Database** | AndroidX Room | `2.6.1` (KAPT) | [libs.versions.toml](file:///d:/News/gradle/libs.versions.toml#L11) |
 | **HTTP Client** | Square OkHttp | `4.12.0` | [libs.versions.toml](file:///d:/News/gradle/libs.versions.toml#L15) |
