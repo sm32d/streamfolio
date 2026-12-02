@@ -56,6 +56,9 @@ sealed class AiSummaryException(message: String, cause: Throwable? = null) : Exc
 interface IAiTranslateHelper {
     suspend fun identifyLanguage(text: String): String
     suspend fun translateText(text: String, sourceLangCode: String, targetLangCode: String): String
+
+    /** True when the offline language pack for [langCode] is already on this device. */
+    suspend fun isLanguagePackDownloaded(langCode: String): Boolean
 }
 
 object AiHelperFactory {

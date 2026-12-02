@@ -3,6 +3,8 @@ package uk.sume.streamfolio.data.network
 import android.content.Context
 import com.google.android.gms.tasks.Task
 import com.google.mlkit.common.model.DownloadConditions
+import com.google.mlkit.common.model.RemoteModelManager
+import com.google.mlkit.nl.translate.TranslateRemoteModel
 import com.google.mlkit.nl.languageid.LanguageIdentification
 import com.google.mlkit.nl.translate.TranslateLanguage
 import com.google.mlkit.nl.translate.Translation
@@ -50,6 +52,17 @@ class AiTranslateHelperImpl(private val context: Context) : IAiTranslateHelper {
             translator.translate(text).await()
         } finally {
             translator.close()
+        }
+    }
+
+    override suspend fun isLanguagePackDownloaded(langCode: String): Boolean {
+        val tag = TranslateLanguage.fromLanguageTag(langCode) ?: return false
+        return try {
+            RemoteModelManager.getInstance()
+                .isModelDownloaded(TranslateRemoteModel.Builder(tag).build())
+                .await()
+        } catch (e: Exception) {
+            false
         }
     }
 

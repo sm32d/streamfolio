@@ -1283,7 +1283,7 @@ private fun AiFeaturesStep(
 
                 // Sub-Toggle 1: Translation
                 SubToggleRow(
-                    title = "Offline AI Translation",
+                    title = "Offline Translation",
                     subtitle = "Translate foreign feeds entirely offline",
                     checked = isTranslationEnabled,
                     onCheckedChange = onTranslationToggle
@@ -1292,7 +1292,7 @@ private fun AiFeaturesStep(
                 // Sub-Toggle 2: Summaries
                 val isGeminiOk = isGeminiSupported != false
                 SubToggleRow(
-                    title = "Key Insights Generator",
+                    title = "AI Key Insights",
                     subtitle = if (isGeminiOk) {
                         "Generate 3-bullet point summaries"
                     } else {
@@ -1306,7 +1306,7 @@ private fun AiFeaturesStep(
 
                 // Sub-Toggle 3: Smart Tags
                 SubToggleRow(
-                    title = "Smart Categories & Tags",
+                    title = "Smart Tags",
                     subtitle = if (isGeminiOk) {
                         "Automatically suggest tags dynamically with Gemini enhancement"
                     } else {

@@ -33,6 +33,15 @@ sealed class ToastEvent {
 
 typealias BookmarkToastEvent = ToastEvent.Bookmark
 
+/** Where the offline translation language pack stands for the current target language. */
+sealed class LanguagePackState {
+    object Unknown : LanguagePackState()
+    data class WaitingForWifi(val lang: String) : LanguagePackState()
+    data class Downloading(val lang: String) : LanguagePackState()
+    data class Ready(val lang: String) : LanguagePackState()
+    data class Failed(val lang: String) : LanguagePackState()
+}
+
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class NewsViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -59,6 +68,9 @@ class NewsViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _translationError = MutableStateFlow<String?>(null)
     val translationError: StateFlow<String?> = _translationError.asStateFlow()
+
+    private val _languagePackState = MutableStateFlow<LanguagePackState>(LanguagePackState.Unknown)
+    val languagePackState: StateFlow<LanguagePackState> = _languagePackState.asStateFlow()
 
     // On-Device AI Summarization
     private val aiSummaryHelper by lazy { uk.sume.streamfolio.data.network.AiHelperFactory.createSummaryHelper(getApplication()) }
@@ -1068,6 +1080,7 @@ class NewsViewModel(application: Application) : AndroidViewModel(application) {
     fun setTranslationTargetLanguage(lang: String) {
         prefs.translationTargetLanguage = lang
         _translationTargetLanguage.value = lang
+        _languagePackState.value = LanguagePackState.Unknown
     }
 
     fun setHasSeenAiSpotlight(seen: Boolean) {
@@ -1121,18 +1134,36 @@ class NewsViewModel(application: Application) : AndroidViewModel(application) {
         _translationError.value = null
     }
 
-    fun triggerBackgroundAiPreDownload() {
+    /**
+     * Pre-downloads the offline translation pack for the target language and the Gemini Nano feature.
+     * On a metered connection (mobile data, hotspot) nothing is downloaded until the user confirms
+     * with [userConfirmed] = true; [languagePackState] then reports WaitingForWifi so the UI can offer "Download now".
+     */
+    fun triggerBackgroundAiPreDownload(userConfirmed: Boolean = false) {
         viewModelScope.launch {
-            try {
-                val helper = aiTranslateHelper
-                if (helper != null) {
-                    val target = _translationTargetLanguage.value
-                    helper.translateText("Hello", "en", target)
+            val target = _translationTargetLanguage.value
+            val translateHelper = aiTranslateHelper
+            val metered = uk.sume.streamfolio.util.NetworkMonitor.isMetered(getApplication())
+
+            if (translateHelper != null) {
+                try {
+                    val alreadyThere = translateHelper.isLanguagePackDownloaded(target)
+                    if (alreadyThere) {
+                        _languagePackState.value = LanguagePackState.Ready(target)
+                    } else if (metered && !userConfirmed) {
+                        _languagePackState.value = LanguagePackState.WaitingForWifi(target)
+                    } else {
+                        _languagePackState.value = LanguagePackState.Downloading(target)
+                        translateHelper.translateText("Hello", "en", target)
+                        _languagePackState.value = LanguagePackState.Ready(target)
+                    }
+                } catch (e: Throwable) {
+                    _languagePackState.value = LanguagePackState.Failed(target)
+                    android.util.Log.d("NewsViewModel", "Background AI translation pre-download failed/skipped: ${e.message}")
                 }
-            } catch (e: Throwable) {
-                android.util.Log.d("NewsViewModel", "Background AI translation pre-download failed/skipped: ${e.message}")
             }
 
+            if (metered && !userConfirmed) return@launch
             try {
                 val helper = aiSummaryHelper
                 if (helper != null) {
@@ -1146,7 +1177,6 @@ class NewsViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
     }
-
 
 
     fun checkGeminiSupport() {

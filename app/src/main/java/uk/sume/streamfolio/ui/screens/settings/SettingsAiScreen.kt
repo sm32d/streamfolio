@@ -1,14 +1,11 @@
 package uk.sume.streamfolio.ui.screens.settings
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -17,9 +14,18 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -30,8 +36,10 @@ import uk.sume.streamfolio.ui.components.HapticSwitch
 import uk.sume.streamfolio.ui.components.SettingsCard
 import uk.sume.streamfolio.ui.components.SubPageTopBar
 import uk.sume.streamfolio.ui.theme.getThemeBackgroundBrush
+import uk.sume.streamfolio.ui.viewmodel.LanguagePackState
 import uk.sume.streamfolio.ui.viewmodel.NewsViewModel
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsAiScreen(navController: NavController, viewModel: NewsViewModel) {
     val isAiEnabled by viewModel.isAiEnabled.collectAsState()
@@ -39,6 +47,7 @@ fun SettingsAiScreen(navController: NavController, viewModel: NewsViewModel) {
     val isSummaryEnabled by viewModel.isSummaryEnabled.collectAsState()
     val isSmartTagsEnabled by viewModel.isSmartTagsEnabled.collectAsState()
     val isGeminiSupported by viewModel.isGeminiSupported.collectAsState()
+    val packState by viewModel.languagePackState.collectAsState()
 
     val targetLang by viewModel.translationTargetLanguage.collectAsState()
     var showLangDropdown by remember { mutableStateOf(false) }
@@ -51,9 +60,17 @@ fun SettingsAiScreen(navController: NavController, viewModel: NewsViewModel) {
         "hi" to "हिन्दी",
         "zh" to "中文"
     )
+    val targetLangName = languagesMap[targetLang] ?: "English"
 
     val bgBrush = getThemeBackgroundBrush()
     val isGeminiAvail = isGeminiSupported != false
+
+    // Learn whether the language pack is already here (or waiting for Wi-Fi) when the page opens.
+    LaunchedEffect(isAiEnabled, isTranslationEnabled, targetLang) {
+        if (isAiEnabled && isTranslationEnabled && packState is LanguagePackState.Unknown) {
+            viewModel.triggerBackgroundAiPreDownload()
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -72,7 +89,7 @@ fun SettingsAiScreen(navController: NavController, viewModel: NewsViewModel) {
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // 1. HERO MASTER CARD: Enable On-Device AI
+            // Master switch
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -90,31 +107,26 @@ fun SettingsAiScreen(navController: NavController, viewModel: NewsViewModel) {
                         MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
                         RoundedCornerShape(24.dp)
                     )
+                    .toggleable(
+                        value = isAiEnabled,
+                        role = Role.Switch,
+                        onValueChange = { viewModel.setAiEnabled(it) }
+                    )
                     .padding(20.dp)
             ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                            Box(
-                                modifier = Modifier
-                                    .size(46.dp)
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.AutoAwesome,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(24.dp)
-                                )
-                            }
+                            FeatureChip(
+                                icon = Icons.Default.AutoAwesome,
+                                color = MaterialTheme.colorScheme.primary,
+                                enabled = true,
+                                size = 46.dp
+                            )
                             Spacer(modifier = Modifier.width(14.dp))
                             Column {
                                 Text(
@@ -129,193 +141,80 @@ fun SettingsAiScreen(navController: NavController, viewModel: NewsViewModel) {
                                     modifier = Modifier.padding(top = 4.dp)
                                 ) {
                                     Text(
-                                        text = "100% PRIVATE & OFFLINE",
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight.ExtraBold,
+                                        text = "Nothing leaves your phone",
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                                     )
                                 }
                             }
                         }
+                        Spacer(modifier = Modifier.width(12.dp))
                         HapticSwitch(
                             checked = isAiEnabled,
                             onCheckedChange = { viewModel.setAiEnabled(it) },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
-                                checkedTrackColor = MaterialTheme.colorScheme.primary
-                            )
+                            modifier = Modifier.clearAndSetSemantics { }
                         )
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Text(
-                        text = "Run machine learning models locally on this device without sending your reading activity to cloud servers.",
+                        text = "Translation, key insights and tags run on this phone. Your reading activity is never sent to a cloud service.",
                         fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f),
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                         lineHeight = 18.sp
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // 2. DEDICATED GEMINI NANO HARDWARE STATUS CARD
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                color = when (isGeminiSupported) {
-                    true -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.3f)
-                    false -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.2f)
-                    else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-                },
-                border = BorderStroke(
-                    1.dp,
-                    when (isGeminiSupported) {
-                        true -> MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f)
-                        false -> MaterialTheme.colorScheme.error.copy(alpha = 0.3f)
-                        else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
-                    }
+            if (!isAiEnabled) {
+                Spacer(modifier = Modifier.height(14.dp))
+                Text(
+                    text = "Turn on On-device AI to use the features below.",
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                 )
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(34.dp)
-                            .clip(CircleShape)
-                            .background(
-                                when (isGeminiSupported) {
-                                    true -> MaterialTheme.colorScheme.secondary.copy(alpha = 0.18f)
-                                    false -> MaterialTheme.colorScheme.error.copy(alpha = 0.15f)
-                                    else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
-                                }
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = when (isGeminiSupported) {
-                                true -> Icons.Default.Check
-                                false -> Icons.Default.Info
-                                else -> Icons.Default.AutoAwesome
-                            },
-                            contentDescription = null,
-                            tint = when (isGeminiSupported) {
-                                true -> MaterialTheme.colorScheme.secondary
-                                false -> MaterialTheme.colorScheme.error
-                                else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                            },
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = when (isGeminiSupported) {
-                                true -> "Gemini Nano Supported"
-                                false -> "Gemini Nano Unavailable"
-                                else -> "Checking Device Hardware Support..."
-                            },
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = when (isGeminiSupported) {
-                                true -> "Your hardware supports on-device LLM key takeaways and smart tags."
-                                false -> "Key takeaways require Gemini Nano; offline translation remains fully functional."
-                                else -> "Detecting local System AI foundation model capabilities..."
-                            },
-                            fontSize = 11.sp,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                            lineHeight = 15.sp
-                        )
-                    }
-                }
             }
 
-            // 3. CATEGORIZED FEATURE CARDS (Visible when master AI is enabled)
-            AnimatedVisibility(visible = isAiEnabled) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Spacer(modifier = Modifier.height(28.dp))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .alpha(if (isAiEnabled) 1f else 0.5f)
+            ) {
+                Spacer(modifier = Modifier.height(28.dp))
 
-                    // SECTION 1: MACHINE TRANSLATION
-                    Text(
-                        text = "MACHINE TRANSLATION",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 1.sp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
+                // TRANSLATION
+                SectionLabel("TRANSLATION")
+                Spacer(modifier = Modifier.height(10.dp))
+
+                SettingsCard {
+                    AiToggleRow(
+                        icon = Icons.Default.Translate,
+                        chipColor = MaterialTheme.colorScheme.primary,
+                        title = "Offline Translation",
+                        subtitle = "Translate foreign-language articles on this phone",
+                        checked = isTranslationEnabled,
+                        enabled = isAiEnabled,
+                        onCheckedChange = { viewModel.setTranslationEnabled(it) }
                     )
-                    Spacer(modifier = Modifier.height(10.dp))
 
-                    SettingsCard {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 18.dp, vertical = 16.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(40.dp)
-                                            .clip(RoundedCornerShape(12.dp))
-                                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Translate,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.width(14.dp))
-                                    Column {
-                                        Text(
-                                            text = "Offline AI Translation",
-                                            fontSize = 15.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                        Text(
-                                            text = "Translate foreign news feeds automatically",
-                                            fontSize = 12.sp,
-                                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                                        )
-                                    }
-                                }
-                                HapticSwitch(
-                                    checked = isTranslationEnabled,
-                                    onCheckedChange = { viewModel.setTranslationEnabled(it) },
-                                    colors = SwitchDefaults.colors(
-                                        checkedThumbColor = Color.White,
-                                        checkedTrackColor = MaterialTheme.colorScheme.primary
-                                    )
-                                )
-                            }
-
-                            if (isTranslationEnabled) {
-                                Spacer(modifier = Modifier.height(14.dp))
-
-                                // Language Selector Dropdown Row
+                    if (isTranslationEnabled) {
+                        Column(modifier = Modifier.padding(start = 18.dp, end = 18.dp, bottom = 16.dp)) {
+                            Box {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(14.dp))
                                         .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                                        .clickable { showLangDropdown = true }
-                                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                                        .clickable(
+                                            enabled = isAiEnabled,
+                                            role = Role.Button,
+                                            onClickLabel = "Choose target language"
+                                        ) { showLangDropdown = true }
+                                        .semantics { stateDescription = targetLangName }
+                                        .padding(horizontal = 14.dp, vertical = 14.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
@@ -326,21 +225,8 @@ fun SettingsAiScreen(navController: NavController, viewModel: NewsViewModel) {
                                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                                     )
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Surface(
-                                            shape = RoundedCornerShape(8.dp),
-                                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
-                                            modifier = Modifier.padding(end = 6.dp)
-                                        ) {
-                                            Text(
-                                                text = targetLang.uppercase(),
-                                                fontSize = 10.sp,
-                                                fontWeight = FontWeight.ExtraBold,
-                                                color = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                            )
-                                        }
                                         Text(
-                                            text = languagesMap[targetLang] ?: "English",
+                                            text = targetLangName,
                                             fontSize = 14.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.primary
@@ -355,214 +241,271 @@ fun SettingsAiScreen(navController: NavController, viewModel: NewsViewModel) {
 
                                 AppDropdownMenu(
                                     expanded = showLangDropdown,
-                                    onDismissRequest = { showLangDropdown = false },
-                                    modifier = Modifier.fillMaxWidth(0.85f)
+                                    onDismissRequest = { showLangDropdown = false }
                                 ) {
                                     languagesMap.forEach { (code, label) ->
                                         DropdownMenuItem(
                                             text = {
-                                                Row(
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                                    verticalAlignment = Alignment.CenterVertically
-                                                ) {
-                                                    Text(label, fontWeight = if (code == targetLang) FontWeight.Bold else FontWeight.Normal)
-                                                    Surface(
-                                                        shape = RoundedCornerShape(6.dp),
-                                                        color = MaterialTheme.colorScheme.surfaceVariant
-                                                    ) {
-                                                        Text(
-                                                            text = code.uppercase(),
-                                                            fontSize = 10.sp,
-                                                            fontWeight = FontWeight.Bold,
-                                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                                        )
-                                                    }
+                                                Text(
+                                                    label,
+                                                    fontWeight = if (code == targetLang) FontWeight.Bold else FontWeight.Normal
+                                                )
+                                            },
+                                            trailingIcon = {
+                                                if (code == targetLang) {
+                                                    Icon(
+                                                        imageVector = Icons.Default.Check,
+                                                        contentDescription = "Selected",
+                                                        tint = MaterialTheme.colorScheme.primary
+                                                    )
                                                 }
                                             },
                                             onClick = {
-                                                viewModel.setTranslationTargetLanguage(code)
-                                                viewModel.triggerBackgroundAiPreDownload()
                                                 showLangDropdown = false
+                                                if (code != targetLang) {
+                                                    viewModel.setTranslationTargetLanguage(code)
+                                                    viewModel.triggerBackgroundAiPreDownload()
+                                                }
                                             }
                                         )
                                     }
                                 }
-
-                                Spacer(modifier = Modifier.height(10.dp))
-
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                                        verticalAlignment = Alignment.Top
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Info,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier
-                                                .size(16.dp)
-                                                .padding(top = 1.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = "Initial setup downloads a language pack (~30MB). Once downloaded, all translation processes execute 100% offline on-device.",
-                                            fontSize = 11.sp,
-                                            lineHeight = 16.sp,
-                                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f)
-                                        )
-                                    }
-                                }
                             }
+
+                            Spacer(modifier = Modifier.height(10.dp))
+
+                            LanguagePackStatus(
+                                state = packState,
+                                langName = targetLangName,
+                                onDownload = { viewModel.triggerBackgroundAiPreDownload(userConfirmed = true) }
+                            )
                         }
                     }
+                }
 
-                    Spacer(modifier = Modifier.height(28.dp))
+                Spacer(modifier = Modifier.height(28.dp))
 
-                    // SECTION 2: GEMINI INTELLIGENCE
-                    Text(
-                        text = "GEMINI INTELLIGENCE",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 1.sp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
+                // SUMMARIES & TAGS
+                SectionLabel("SUMMARIES & TAGS")
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = when (isGeminiSupported) {
+                        true -> "Gemini Nano is available on this device."
+                        false -> "Gemini Nano isn't available on this device, so key insights are off and tags use keywords."
+                        else -> "Checking whether this device supports Gemini Nano…"
+                    },
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+
+                SettingsCard {
+                    AiToggleRow(
+                        icon = Icons.Default.AutoAwesome,
+                        chipColor = MaterialTheme.colorScheme.secondary,
+                        title = "AI Key Insights",
+                        subtitle = if (isGeminiAvail) "Summarise an article in a few bullet points" else "Needs Gemini Nano",
+                        checked = isSummaryEnabled && isGeminiAvail,
+                        enabled = isAiEnabled && isGeminiAvail,
+                        onCheckedChange = { viewModel.setSummaryEnabled(it) }
                     )
-                    Spacer(modifier = Modifier.height(10.dp))
 
-                    SettingsCard {
-                        // AI Key Takeaways
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 18.dp, vertical = 14.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                    CardDivider()
+
+                    AiToggleRow(
+                        icon = Icons.Default.Category,
+                        chipColor = MaterialTheme.colorScheme.tertiary,
+                        title = "Smart Tags",
+                        subtitle = if (isGeminiAvail) "Topic tags on articles" else "Keyword tags (no Gemini Nano)",
+                        checked = isSmartTagsEnabled,
+                        enabled = isAiEnabled,
+                        onCheckedChange = { viewModel.setSmartTagsEnabled(it) },
+                        badge = "BETA"
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionLabel(text: String) {
+    Text(
+        text = text,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = 1.sp,
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+    )
+}
+
+/** Solid tonal chip, same treatment as the Settings list icons. */
+@Composable
+private fun FeatureChip(
+    icon: ImageVector,
+    color: androidx.compose.ui.graphics.Color,
+    enabled: Boolean,
+    size: androidx.compose.ui.unit.Dp = 40.dp
+) {
+    Box(
+        modifier = Modifier
+            .size(size)
+            .clip(RoundedCornerShape(size * 0.3f))
+            .background(if (enabled) color else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = if (enabled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+            modifier = Modifier.size(size * 0.5f)
+        )
+    }
+}
+
+/** A whole row is the switch's hit target, announced as one switch with its title and subtitle. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AiToggleRow(
+    icon: ImageVector,
+    chipColor: androidx.compose.ui.graphics.Color,
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    enabled: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    badge: String? = null
+) {
+    val haptic = LocalHapticFeedback.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(
+                value = checked,
+                enabled = enabled,
+                role = Role.Switch,
+                onValueChange = {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onCheckedChange(it)
+                }
+            )
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+            FeatureChip(icon = icon, color = chipColor, enabled = enabled)
+            Spacer(modifier = Modifier.width(14.dp))
+            Column {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.Center,
+                    itemVerticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = title,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    )
+                    if (badge != null) {
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.15f)
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(
-                                            if (isGeminiAvail) MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f)
-                                            else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
-                                        ),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.AutoAwesome,
-                                        contentDescription = null,
-                                        tint = if (isGeminiAvail) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(14.dp))
-                                Column {
-                                    Text(
-                                        text = "AI Key Takeaways Generator",
-                                        fontSize = 15.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = if (isGeminiAvail) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                                    )
-                                    Text(
-                                        text = if (isGeminiAvail) {
-                                            "Generate 3 key bullet takeaway summaries"
-                                        } else {
-                                            "Requires Gemini Nano device support"
-                                        },
-                                        fontSize = 12.sp,
-                                        color = if (isGeminiAvail) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                                               else MaterialTheme.colorScheme.error.copy(alpha = 0.7f)
-                                    )
-                                }
-                            }
-                            HapticSwitch(
-                                checked = isSummaryEnabled && isGeminiAvail,
-                                onCheckedChange = { if (isGeminiAvail) viewModel.setSummaryEnabled(it) },
-                                enabled = isGeminiAvail,
-                                colors = SwitchDefaults.colors(
-                                    checkedThumbColor = Color.White,
-                                    checkedTrackColor = MaterialTheme.colorScheme.primary
-                                )
-                            )
-                        }
-
-                        CardDivider()
-
-                        // Smart Categories & Tags
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 18.dp, vertical = 14.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(
-                                            if (isGeminiAvail) MaterialTheme.colorScheme.tertiary.copy(alpha = 0.15f)
-                                            else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
-                                        ),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Category,
-                                        contentDescription = null,
-                                        tint = if (isGeminiAvail) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(14.dp))
-                                Column {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(
-                                            text = "Smart Categories & Tags",
-                                            fontSize = 15.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                        Surface(
-                                            shape = RoundedCornerShape(6.dp),
-                                            color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.15f),
-                                            modifier = Modifier.padding(start = 6.dp)
-                                        ) {
-                                            Text(
-                                                text = "BETA",
-                                                fontSize = 9.sp,
-                                                fontWeight = FontWeight.ExtraBold,
-                                                color = MaterialTheme.colorScheme.tertiary,
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                            )
-                                        }
-                                    }
-                                    Text(
-                                        text = if (isGeminiAvail) {
-                                            "Dynamic hashtag categorization via Gemini"
-                                        } else {
-                                            "Keyword tagging (Gemini Nano unavailable)"
-                                        },
-                                        fontSize = 12.sp,
-                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                                    )
-                                }
-                            }
-                            HapticSwitch(
-                                checked = isSmartTagsEnabled,
-                                onCheckedChange = { viewModel.setSmartTagsEnabled(it) },
-                                colors = SwitchDefaults.colors(
-                                    checkedThumbColor = Color.White,
-                                    checkedTrackColor = MaterialTheme.colorScheme.primary
-                                )
+                            Text(
+                                text = badge,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                softWrap = false,
+                                color = MaterialTheme.colorScheme.tertiary,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
                             )
                         }
                     }
+                }
+                Text(
+                    text = subtitle,
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+        HapticSwitch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            enabled = enabled,
+            modifier = Modifier.clearAndSetSemantics { }
+        )
+    }
+}
+
+/** Says where the offline language pack stands, and offers the one action that fits. */
+@Composable
+private fun LanguagePackStatus(
+    state: LanguagePackState,
+    langName: String,
+    onDownload: () -> Unit
+) {
+    val message = when (state) {
+        is LanguagePackState.Unknown -> "Language packs are about 30 MB each. They download once; after that translation works offline."
+        is LanguagePackState.WaitingForWifi -> "You're on mobile data, so the ~30 MB $langName pack hasn't downloaded. It downloads on Wi-Fi, or you can start it now."
+        is LanguagePackState.Downloading -> "Downloading the $langName pack (~30 MB)…"
+        is LanguagePackState.Ready -> "The $langName pack is on this device. Translation works offline."
+        is LanguagePackState.Failed -> "Couldn't download the $langName pack. Check your connection and try again."
+    }
+    val actionLabel = when (state) {
+        is LanguagePackState.WaitingForWifi -> "Download now"
+        is LanguagePackState.Failed -> "Retry"
+        else -> null
+    }
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+            Row(verticalAlignment = Alignment.Top) {
+                Box(modifier = Modifier.size(16.dp).padding(top = 1.dp), contentAlignment = Alignment.Center) {
+                    when (state) {
+                        is LanguagePackState.Downloading -> CircularProgressIndicator(
+                            modifier = Modifier.size(14.dp),
+                            strokeWidth = 2.dp,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        is LanguagePackState.Ready -> Icon(
+                            imageVector = Icons.Default.Check,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        else -> Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = message,
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                )
+            }
+            if (actionLabel != null) {
+                TextButton(
+                    onClick = onDownload,
+                    modifier = Modifier.align(Alignment.End)
+                ) {
+                    Text(actionLabel, fontWeight = FontWeight.Bold)
                 }
             }
         }
