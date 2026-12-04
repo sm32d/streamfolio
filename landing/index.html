@@ -4,41 +4,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StreamFolio — Smart, Private News Reader for Android</title>
+    <title>StreamFolio: a private news reader for Android</title>
     <meta name="description"
-        content="StreamFolio is a private, clutter-free news reader for Android. Add custom RSS & Atom feeds, get instant AI summaries on your phone, listen to audio articles, Material You theming, and read global news with zero tracking.">
+        content="StreamFolio is an Android RSS and Atom news reader with no ads, no accounts and no tracking. Summaries, translation and audio all run on your phone.">
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="canonical" href="https://streamfolio.sume.uk/">
 
-    <!-- Open Graph / Facebook SEO Meta -->
-    <meta property="og:title" content="StreamFolio — Smart, Private News Reader for Android">
+    <meta property="og:title" content="StreamFolio: a private news reader for Android">
     <meta property="og:description"
-        content="StreamFolio v1.2.0-beta.9 is live! Enjoy custom RSS/Atom feeds, instant AI summaries, audio listening, Material You theming, and zero ad tracking on Android.">
+        content="An RSS and Atom news reader that runs on your phone, not in the cloud. No ads, no accounts, no tracking.">
     <meta property="og:image" content="https://streamfolio.sume.uk/logo.png">
     <meta property="og:url" content="https://streamfolio.sume.uk/">
     <meta property="og:type" content="website">
 
-    <!-- Twitter SEO Meta -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="StreamFolio — Smart, Private News Reader for Android">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="StreamFolio: a private news reader for Android">
     <meta name="twitter:description"
-        content="StreamFolio v1.2.0-beta.9 is live! Enjoy custom RSS/Atom feeds, instant AI summaries, audio listening, Material You theming, and zero ad tracking on Android.">
+        content="An RSS and Atom news reader that runs on your phone, not in the cloud. No ads, no accounts, no tracking.">
     <meta name="twitter:image" content="https://streamfolio.sume.uk/logo.png">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800&display=swap"
-        rel="stylesheet">
+    <link rel="preload" href="fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="home.css">
 
-    <!-- Instant Theme Persistence Script -->
     <script>
         (function () {
             var params = new URLSearchParams(window.location.search);
-            var urlTheme = params.get('theme');
-            var savedTheme = localStorage.getItem('streamfolio_landing_theme');
-            var theme = urlTheme || savedTheme;
+            var theme = params.get('theme');
+            try { theme = theme || localStorage.getItem('streamfolio_landing_theme'); } catch (e) {}
+            if (!theme) {
+                theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+            }
             if (theme === 'light') {
                 document.documentElement.setAttribute('data-theme', 'light');
             }
@@ -47,41 +43,27 @@
 </head>
 
 <body>
-    <!-- Navbar -->
+    <a class="skip-link" href="#main">Skip to content</a>
+
     <header class="navbar" id="navbar">
         <div class="container navbar-container">
             <a href="#" class="logo" id="logo-link">
-                <img src="logo.png" alt="StreamFolio Logo" class="logo-img">
+                <img src="logo.png" alt="" width="36" height="36" class="logo-img">
                 <span>StreamFolio</span>
             </a>
-            <nav class="nav-links">
+            <nav class="nav-links" aria-label="Primary">
+                <a href="#private">Privacy</a>
+                <a href="#features">Features</a>
                 <a href="changelog.html">Changelog</a>
-                <a href="https://play.google.com/store/apps/details?id=uk.sume.streamfolio&pli=1" class="btn-primary btn-sm nav-cta-btn" id="nav-cta-btn" target="_blank"
-                    rel="noopener">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M4.5 3.3a1.5 1.5 0 0 0-1.5 1.5v14.4a1.5 1.5 0 0 0 2.25 1.3l13.5-7.2a1.5 1.5 0 0 0 0-2.6L5.25 2a1.5 1.5 0 0 0-.75 1.3z"/>
-                    </svg>
-                    <span>Get on Google Play</span>
-                </a>
-                <button class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Switch Theme" title="Switch Theme">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="5"></circle>
-                        <line x1="12" y1="1" x2="12" y2="3"></line>
-                        <line x1="12" y1="21" x2="12" y2="23"></line>
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                        <line x1="1" y1="12" x2="3" y2="12"></line>
-                        <line x1="21" y1="12" x2="23" y2="12"></line>
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                    </svg>
-                </button>
+                <a href="https://play.google.com/store/apps/details?id=uk.sume.streamfolio&pli=1"
+                    class="btn-primary btn-sm" target="_blank" rel="noopener">Get on Google Play</a>
+                <button class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Switch theme" title="Switch theme"></button>
             </nav>
             <div class="nav-mobile-actions">
-                <button class="hamburger-btn" id="hamburger-btn" aria-label="Open Navigation Menu">
+                <button class="hamburger-btn" id="hamburger-btn" aria-label="Open menu" aria-expanded="false"
+                    aria-controls="mobile-drawer">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round">
+                        stroke-linecap="round" aria-hidden="true">
                         <line x1="3" y1="12" x2="21" y2="12"></line>
                         <line x1="3" y1="6" x2="21" y2="6"></line>
                         <line x1="3" y1="18" x2="21" y2="18"></line>
@@ -91,800 +73,267 @@
         </div>
     </header>
 
-    <!-- Mobile Slide-Out Drawer Overlay -->
-    <div class="mobile-drawer-overlay" id="mobile-drawer">
+    <div class="mobile-drawer-overlay" id="mobile-drawer" role="dialog" aria-modal="true" aria-label="Menu">
         <div class="mobile-drawer">
-            <div class="mobile-drawer-header">
-                <a href="#" class="logo">
-                    <img src="logo.png" alt="StreamFolio Logo" class="logo-img">
-                    <span>StreamFolio</span>
-                </a>
-                <button class="drawer-close-btn" id="drawer-close-btn"
-                    aria-label="Close Navigation Menu">&times;</button>
-            </div>
-            <div class="mobile-drawer-body">
-                <a href="#features" class="drawer-link">Features</a>
-                <a href="#showcase" class="drawer-link">Screenshots</a>
-                <a href="#how-it-works" class="drawer-link">How It Works</a>
-                <a href="#testimonials" class="drawer-link">Reviews</a>
-                <a href="changelog.html" class="drawer-link">Changelog</a>
-                <a href="privacy.html" class="drawer-link">Privacy Policy</a>
-                <a href="terms.html" class="drawer-link">Terms of Service</a>
-
-                <button class="drawer-theme-btn theme-toggle-btn" id="drawer-theme-btn">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="5"></circle>
-                    </svg>
-                    <span>Toggle Light / Dark Theme</span>
-                </button>
+            <div>
+                <div class="mobile-drawer-header">
+                    <a href="#" class="logo">
+                        <img src="logo.png" alt="" width="36" height="36" class="logo-img">
+                        <span>StreamFolio</span>
+                    </a>
+                    <button class="drawer-close-btn" id="drawer-close-btn" aria-label="Close menu">&times;</button>
+                </div>
+                <div class="mobile-drawer-body">
+                    <a href="#private" class="drawer-link">Privacy</a>
+                    <a href="#features" class="drawer-link">Features</a>
+                    <a href="#how-it-works" class="drawer-link">How it works</a>
+                    <a href="changelog.html" class="drawer-link">Changelog</a>
+                    <a href="privacy.html" class="drawer-link">Privacy policy</a>
+                    <a href="terms.html" class="drawer-link">Terms of service</a>
+                    <button class="drawer-theme-btn theme-toggle-btn" id="drawer-theme-btn">Switch light / dark</button>
+                </div>
             </div>
             <div class="mobile-drawer-footer">
-                <a href="https://play.google.com/store/apps/details?id=uk.sume.streamfolio&pli=1" class="btn-primary btn-full" target="_blank"
-                    rel="noopener">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M4.5 3.3a1.5 1.5 0 0 0-1.5 1.5v14.4a1.5 1.5 0 0 0 2.25 1.3l13.5-7.2a1.5 1.5 0 0 0 0-2.6L5.25 2a1.5 1.5 0 0 0-.75 1.3z"/>
-                    </svg>
-                    <span>Get on Google Play</span>
-                </a>
-                <a href="https://github.com/sm32d/streamfolio/releases" class="btn-secondary btn-full" style="margin-top: 10px;" target="_blank"
-                    rel="noopener">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                        <path
-                            d="M17.523 15.3414C17.06 15.3414 16.687 14.9684 16.687 14.507C16.687 14.0456 17.06 13.6726 17.523 13.6726C17.984 13.6726 18.357 14.0456 18.357 14.507C18.357 14.9684 17.984 15.3414 17.523 15.3414ZM6.477 15.3414C6.015 15.3414 5.642 14.9684 5.642 14.507C5.642 14.0456 6.015 13.6726 6.477 13.6726C6.938 13.6726 7.311 14.0456 7.311 14.507C7.311 14.9684 6.938 15.3414 6.477 15.3414ZM17.886 10.457L19.467 7.719C19.605 7.48 19.525 7.174 19.286 7.036C19.047 6.898 18.74 6.978 18.603 7.217L17.001 9.992C15.525 9.317 13.84 8.932 12 8.932C10.16 8.932 8.475 9.317 6.999 9.992L5.397 7.217C5.259 6.978 4.953 6.898 4.714 7.036C4.475 7.174 4.395 7.48 4.533 7.719L6.114 10.457C2.695 12.316 0.358 15.807 0 19.932H24C23.642 15.807 21.305 12.316 17.886 10.457Z" />
-                    </svg>
-                    <span>Download APK (GitHub)</span>
-                </a>
+                <a href="https://play.google.com/store/apps/details?id=uk.sume.streamfolio&pli=1"
+                    class="btn-primary btn-full" target="_blank" rel="noopener">Get on Google Play</a>
             </div>
         </div>
     </div>
 
-    <!-- Hero Section -->
-    <section class="hero" id="hero">
-        <div class="hero-glow hero-glow-1"></div>
-        <div class="hero-glow hero-glow-2"></div>
-        <div class="container hero-container">
-            <div class="hero-content">
-                <h1 id="hero-title">The RSS reader that runs on your phone, <span class="gradient-text">not in the
-                        cloud.</span></h1>
-                <p class="hero-description">StreamFolio combines local news curation, on-device Gemini AI
-                    summaries<sup>*</sup>, and background audio listening into a clean, ad-free Android app. Zero
-                    tracking, zero accounts, zero ads.</p>
+    <main id="main">
+        <section class="hero" id="hero">
+            <div class="container hero-container">
+                <div class="hero-content">
+                    <h1 id="hero-title">The RSS reader that runs on your phone, <em>not in the cloud.</em></h1>
+                    <p class="hero-description">StreamFolio is an Android news reader with no ads, no accounts and no
+                        tracking. Summaries<sup><a href="#fn-ai" aria-label="Footnote 1">1</a></sup>, translation and
+                        listening all happen on your phone.</p>
+                    <div class="hero-actions">
+                        <a href="https://play.google.com/store/apps/details?id=uk.sume.streamfolio&pli=1"
+                            class="btn-primary" target="_blank" rel="noopener">Get it on Google Play</a>
+                        <span class="hero-alt">Or <a href="https://github.com/sm32d/streamfolio/releases"
+                                target="_blank" rel="noopener">download the APK from GitHub</a></span>
+                    </div>
+                </div>
+                <div class="hero-preview">
+                    <div class="phone">
+                        <img src="feed_screenshot.png" width="1256" height="2760" fetchpriority="high"
+                            alt="StreamFolio home feed: a list of headlines grouped under category tabs, in the dark theme.">
+                    </div>
+                </div>
+            </div>
+        </section>
 
-                <!-- Live Feature Micro-Badges Row -->
-                <div class="hero-ticker-group">
-                    <span class="ticker-badge">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2">
-                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                        </svg>
-                        100% On-Device AI
-                    </span>
-                    <span class="ticker-badge">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                        </svg>
-                        Zero Ads
-                    </span>
-                    <span class="ticker-badge">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <line x1="2" y1="12" x2="22" y2="12"></line>
-                        </svg>
-                        7 Global Regions
-                    </span>
-                    <span class="ticker-badge">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2">
-                            <path d="M9 18V5l12-2v13"></path>
-                            <circle cx="6" cy="18" r="3"></circle>
-                            <circle cx="18" cy="16" r="3"></circle>
-                        </svg>
-                        Audio TTS Player
-                    </span>
+        <section class="section" id="private" aria-labelledby="private-title">
+            <div class="container">
+                <div class="section-head">
+                    <h2 id="private-title">What stays on your phone, and what doesn&rsquo;t</h2>
+                    <p>There is no StreamFolio server. Here is where your reading actually goes.</p>
+                </div>
+                <dl class="ledger">
+                    <div class="ledger-row">
+                        <dt>Stays on your phone</dt>
+                        <dd><strong>Your feeds, bookmarks and settings.</strong> Summaries and translations are
+                            generated on the device, and backups are files you keep yourself.</dd>
+                    </div>
+                    <div class="ledger-row">
+                        <dt>Goes to publishers</dt>
+                        <dd>Requests for the feeds you subscribe to, sent directly to those sites. That is how any RSS
+                            reader works.</dd>
+                    </div>
+                    <div class="ledger-row is-none">
+                        <dt>Goes to us</dt>
+                        <dd><strong>Nothing at all.</strong> There is no account, analytics, ad network or backend, and this page
+                            loads no third-party fonts or scripts either.</dd>
+                    </div>
+                </dl>
+                <p class="section-note">AI summaries<sup><a href="#fn-ai" aria-label="Footnote 1">1</a></sup> and
+                    translation<sup><a href="#fn-translate" aria-label="Footnote 2">2</a></sup> need a one-time model
+                    download. After that they run offline. Read the full <a href="privacy.html">privacy policy</a>.
+                </p>
+            </div>
+        </section>
+
+        <section class="section" id="features" aria-labelledby="features-title">
+            <div class="container">
+                <div class="section-head">
+                    <h2 id="features-title">Built around reading</h2>
+                    <p>Three things you will use every day, then everything else.</p>
                 </div>
 
-                <!-- Primary CTAs -->
+                <article class="story">
+                    <div class="story-copy">
+                        <h3>Summaries that never leave your phone<sup><a href="#fn-ai"
+                                    aria-label="Footnote 1">1</a></sup></h3>
+                        <p>Tap summarise on a long story and get a short bulleted version. Gemini Nano runs on the
+                            device, so the article is never uploaded to a cloud AI service.</p>
+                    </div>
+                    <div class="story-fig">
+                        <div class="phone">
+                            <img src="material_you_ai_summary.jpg" width="1256" height="2760" loading="lazy"
+                                alt="An article open in StreamFolio with a short bulleted AI summary at the top, in a Material You dark palette.">
+                        </div>
+                    </div>
+                </article>
+
+                <article class="story">
+                    <div class="story-copy">
+                        <h3>Search as you type</h3>
+                        <p>Filter through saved articles and topics in real time, in a light theme built for daytime
+                            reading.</p>
+                    </div>
+                    <div class="story-fig">
+                        <div class="phone">
+                            <img src="light_search.jpg" width="1256" height="2760" loading="lazy"
+                                alt="StreamFolio search screen in the light theme, with matching stories listed under the search field.">
+                        </div>
+                    </div>
+                </article>
+
+                <article class="story">
+                    <div class="story-copy">
+                        <h3>Save it for the train</h3>
+                        <p>Bookmarks are stored on your phone, so saved stories open without a connection. Sort them
+                            into collections.</p>
+                    </div>
+                    <div class="story-fig">
+                        <div class="phone">
+                            <img src="light_bookmarks.jpg" width="1256" height="2760" loading="lazy"
+                                alt="StreamFolio bookmarks screen in a Material You light palette, listing saved stories.">
+                        </div>
+                    </div>
+                </article>
+
+                <ul class="also" style="margin-top: 48px;">
+                    <li>
+                        <h3>Your own feeds</h3>
+                        <p>Paste any RSS or Atom address, group feeds into categories and drag them into the order you
+                            want.</p>
+                    </li>
+                    <li>
+                        <h3>14 curated regions</h3>
+                        <p>US, UK, Singapore, India, Canada, Australia, France, Germany, Hong Kong, South Korea, Japan,
+                            Brazil, South Africa and the UAE.</p>
+                    </li>
+                    <li>
+                        <h3>Listen instead</h3>
+                        <p>Text-to-speech keeps reading in the background, with lock screen controls.</p>
+                    </li>
+                    <li>
+                        <h3>Translate offline<sup><a href="#fn-translate" aria-label="Footnote 2">2</a></sup></h3>
+                        <p>Read foreign-language stories in your own language using on-device models.</p>
+                    </li>
+                    <li>
+                        <h3>Yours to take with you</h3>
+                        <p>Import and export OPML, and back up or restore everything as a JSON file.</p>
+                    </li>
+                    <li>
+                        <h3>Dark, light and Material You</h3>
+                        <p>On Android 12 and up, accent colours follow your wallpaper.</p>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="section" id="how-it-works" aria-labelledby="how-title">
+            <div class="container">
+                <div class="section-head">
+                    <h2 id="how-title">How it works</h2>
+                </div>
+                <ol class="steps">
+                    <li>
+                        <h3>Install</h3>
+                        <p>Get StreamFolio from <a href="https://play.google.com/store/apps/details?id=uk.sume.streamfolio&pli=1"
+                                target="_blank" rel="noopener" class="text-link">Google Play</a>. Android 8.0 or newer.
+                        </p>
+                    </li>
+                    <li>
+                        <h3>Choose what to read</h3>
+                        <p>Pick a region and categories, or add your own feeds.</p>
+                    </li>
+                    <li>
+                        <h3>Read, listen, save</h3>
+                        <p>Skim headlines, summarise the long ones, or have them read aloud.</p>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="section" id="beta-feedback" aria-labelledby="beta-title">
+            <div class="container">
+                <div class="section-head">
+                    <h2 id="beta-title">From the closed beta</h2>
+                </div>
+                <div class="quotes">
+                    <figure class="quote">
+                        <blockquote>
+                            <p>&ldquo;The multi-region news coverage is awesome! And having the AI summary run directly
+                                on my phone without sending data to cloud servers gives me complete peace of
+                                mind.&rdquo;</p>
+                        </blockquote>
+                        <figcaption>Closed beta tester</figcaption>
+                    </figure>
+                    <figure class="quote">
+                        <blockquote>
+                            <p>&ldquo;The audio playlist feature is a game-changer for my commute. I can queue up 5
+                                articles, get on the subway, and listen hands-free even when I lose signal!&rdquo;</p>
+                        </blockquote>
+                        <figcaption>Closed beta tester</figcaption>
+                    </figure>
+                </div>
+            </div>
+        </section>
+
+        <section class="closing" aria-labelledby="closing-title">
+            <div class="container">
+                <h2 id="closing-title">News that stays between you and the publisher.</h2>
+                <p>Free on Google Play. No account to create.</p>
                 <div class="hero-actions">
-                    <div class="cta-group">
-                        <a href="https://play.google.com/store/apps/details?id=uk.sume.streamfolio&pli=1" class="btn-primary" target="_blank"
-                            rel="noopener">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M4.5 3.3a1.5 1.5 0 0 0-1.5 1.5v14.4a1.5 1.5 0 0 0 2.25 1.3l13.5-7.2a1.5 1.5 0 0 0 0-2.6L5.25 2a1.5 1.5 0 0 0-.75 1.3z"/>
-                            </svg>
-                            <span>Get it on Google Play</span>
-                        </a>
-                        <a href="https://github.com/sm32d/streamfolio/releases" class="btn-secondary" target="_blank"
-                            rel="noopener">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                                <path
-                                    d="M17.523 15.3414C17.06 15.3414 16.687 14.9684 16.687 14.507C16.687 14.0456 17.06 13.6726 17.523 13.6726C17.984 13.6726 18.357 14.0456 18.357 14.507C18.357 14.9684 17.984 15.3414 17.523 15.3414ZM6.477 15.3414C6.015 15.3414 5.642 14.9684 5.642 14.507C5.642 14.0456 6.015 13.6726 6.477 13.6726C6.938 13.6726 7.311 14.0456 7.311 14.507C7.311 14.9684 6.938 15.3414 6.477 15.3414ZM17.886 10.457L19.467 7.719C19.605 7.48 19.525 7.174 19.286 7.036C19.047 6.898 18.74 6.978 18.603 7.217L17.001 9.992C15.525 9.317 13.84 8.932 12 8.932C10.16 8.932 8.475 9.317 6.999 9.992L5.397 7.217C5.259 6.978 4.953 6.898 4.714 7.036C4.475 7.174 4.395 7.48 4.533 7.719L6.114 10.457C2.695 12.316 0.358 15.807 0 19.932H24C23.642 15.807 21.305 12.316 17.886 10.457Z" />
-                            </svg>
-                            <span>Download APK</span>
-                        </a>
-                    </div>
+                    <a href="https://play.google.com/store/apps/details?id=uk.sume.streamfolio&pli=1"
+                        class="btn-primary" target="_blank" rel="noopener">Get it on Google Play</a>
+                    <span class="hero-alt">Or <a href="https://github.com/sm32d/streamfolio/releases" target="_blank"
+                            rel="noopener">download the APK from GitHub</a></span>
                 </div>
             </div>
+        </section>
+    </main>
 
-            <!-- Hero Phone Visual -->
-            <div class="hero-preview">
-                <div class="showcase-phone-frame frame-dark hero-phone-showcase">
-                    <div class="phone-top-bar">
-                        <div class="phone-speaker"></div>
-                        <div class="phone-camera"></div>
-                    </div>
-                    <div class="showcase-phone-screen">
-                        <img src="feed_screenshot.png" alt="StreamFolio Android Home Feed Screenshot"
-                            class="showcase-img">
-                    </div>
-                    <div class="phone-glare"></div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Features Section (Harmonized Alternating Bento Grid) -->
-    <section class="features" id="features">
-        <div class="container">
-            <div class="section-header">
-                <span class="badge">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polygon
-                            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
-                        </polygon>
-                    </svg>
-                    Features You'll Love
-                </span>
-                <h2 class="section-title">Designed for Effortless Daily Reading</h2>
-                <p class="section-subtitle">Custom RSS feeds, smart AI summarisation<sup>*</sup>, audio listening,
-                    Material You theming, and zero vendor lock-in.</p>
-            </div>
-
-            <div class="bento-grid">
-                <!-- GROUPED AI FEATURES ROW 1: Card 1 (Spans 2 cols) + Card 2 (Spans 1 col) -->
-                <div class="bento-card bento-span-2 bento-hero-card">
-                    <div class="bento-card-bg"></div>
-                    <div class="bento-card-content">
-                        <div class="feature-header">
-                            <div class="feature-icon ai-icon">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path
-                                        d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z">
-                                    </path>
-                                </svg>
-                            </div>
-                            <span class="feature-tag ai-tag">Active in v1.2</span>
-                        </div>
-                        <h3>Smart AI Summaries (On Your Phone)<sup>*</sup></h3>
-                        <p>Get quick bullet-point takeaways for long stories in seconds. Powered by AI that runs
-                            directly on your phone, so your reading habits remain 100% private, work offline, and cost
-                            nothing.</p>
-
-                        <div class="bento-preview-box ai-demo-box">
-                            <div class="ai-demo-header">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2" class="ai-sparkle">
-                                    <polygon
-                                        points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
-                                    </polygon>
-                                </svg>
-                                <span class="ai-demo-title">Key Insight Preview</span>
-                            </div>
-                            <ul class="ai-demo-list">
-                                <li><strong>Runs On Your Phone:</strong> Summaries are processed right inside your
-                                    device.</li>
-                                <li><strong>Total Privacy:</strong> Your articles are never uploaded to company servers
-                                    or cloud AI.</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bento-card">
-                    <div class="bento-card-content">
-                        <div class="feature-header">
-                            <div class="feature-icon">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path d="m5 8 6 6"></path>
-                                    <path d="m4 14 6-6 2-3"></path>
-                                    <path d="M2 5h12"></path>
-                                    <path d="M7 2h1"></path>
-                                    <path d="m22 22-5-10-5 10"></path>
-                                    <path d="M14 18h6"></path>
-                                </svg>
-                            </div>
-                            <span class="feature-tag active">Offline ML Kit</span>
-                        </div>
-                        <h3>Offline Translation<sup>**</sup></h3>
-                        <p>Translate articles into 50+ languages with zero latency. Processes 100% locally on your phone
-                            using Google's on-device translation model.</p>
-
-                        <div class="bento-preview-box translation-demo-box">
-                            <div class="translation-langs">
-                                <span class="translation-lang">English</span>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path d="M5 12h14"></path>
-                                    <path d="m12 5 7 7-7 7"></path>
-                                </svg>
-                                <span class="translation-lang">日本語</span>
-                            </div>
-                            <span class="translation-status">6 Languages Supported</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- GROUPED AI FEATURES ROW 2: Card 3 (Spans 1 col) + Remaining Customisation Cards -->
-                <div class="bento-card">
-                    <div class="bento-card-content">
-                        <div class="feature-header">
-                            <div class="feature-icon">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path
-                                        d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7h.01">
-                                    </path>
-                                </svg>
-                            </div>
-                            <span class="feature-tag tag-beta">Beta</span>
-                        </div>
-                        <h3>Smart Categories & Tags</h3>
-                        <p>Let local processing automatically tag and categorise incoming news by topics, keywords, and
-                            relevance without sending reading behaviour to cloud metrics.</p>
-
-                        <div class="bento-preview-box tags-demo-box">
-                            <span class="tag-chip">Technology</span>
-                            <span class="tag-chip">Science</span>
-                            <span class="tag-chip">Business</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bento-card">
-                    <div class="bento-card-content">
-                        <div class="feature-header">
-                            <div class="feature-icon">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path d="M4 11a9 9 0 0 1 9 9"></path>
-                                    <path d="M4 4a16 16 0 0 1 16 16"></path>
-                                    <circle cx="5" cy="19" r="1"></circle>
-                                </svg>
-                            </div>
-                            <span class="feature-tag active">Any Website</span>
-                        </div>
-                        <h3>Custom RSS & Atom Curation</h3>
-                        <p>Paste any custom blog or news RSS/Atom URL. Organise custom channels into personalised
-                            categories and reorder feeds without limits.</p>
-
-                        <div class="bento-preview-box rss-demo-box">
-                            <div class="rss-demo-input">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path d="M4 11a9 9 0 0 1 9 9"></path>
-                                    <path d="M4 4a16 16 0 0 1 16 16"></path>
-                                    <circle cx="5" cy="19" r="1"></circle>
-                                </svg>
-                                <span class="rss-url">https://techcrunch.com/feed/</span>
-                            </div>
-                            <span class="rss-status-tag">Status: Added to Tech</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bento-card">
-                    <div class="bento-card-content">
-                        <div class="feature-header">
-                            <div class="feature-icon">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <circle cx="12" cy="12" r="10"></circle>
-                                    <line x1="2" y1="12" x2="22" y2="12"></line>
-                                    <path
-                                        d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z">
-                                    </path>
-                                </svg>
-                            </div>
-                            <span class="feature-tag active">Global News</span>
-                        </div>
-                        <h3>Global & Local News</h3>
-                        <p>Switch seamlessly between top publishers across the US, UK, Hong Kong, Singapore, India,
-                            Canada, and Australia with a single tap.</p>
-
-                        <div class="bento-preview-box region-chips">
-                            <span class="chip">US</span>
-                            <span class="chip">UK</span>
-                            <span class="chip chip-new">HK</span>
-                            <span class="chip">SG</span>
-                            <span class="chip">IN</span>
-                            <span class="chip">CA</span>
-                            <span class="chip">AU</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bento-card">
-                    <div class="bento-card-content">
-                        <div class="feature-header">
-                            <div class="feature-icon">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path d="M9 18V5l12-2v13"></path>
-                                    <circle cx="6" cy="18" r="3"></circle>
-                                    <circle cx="18" cy="16" r="3"></circle>
-                                </svg>
-                            </div>
-                            <span class="feature-tag active">Audio Player</span>
-                        </div>
-                        <h3>Listen to Articles Anywhere</h3>
-                        <p>Turn your news into a podcast! Listen to articles with clear Text-to-Speech audio that saves
-                            automatically.</p>
-
-                        <div class="bento-preview-box audio-demo-box">
-                            <div class="audio-track-info">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                                </svg>
-                                <span class="audio-title">Reading: Tech Digest #42</span>
-                            </div>
-                            <div class="audio-progress-bar">
-                                <div class="audio-progress"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bento-card">
-                    <div class="bento-card-content">
-                        <div class="feature-header">
-                            <div class="feature-icon">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <circle cx="13.5" cy="6.5" r="2.5"></circle>
-                                    <circle cx="17.5" cy="10.5" r="2.5"></circle>
-                                    <circle cx="8.5" cy="7.5" r="2.5"></circle>
-                                    <path
-                                        d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.92 0 1.76-.24 2.5-.66 1.07-.61 1.5-1.92 1-3.04-.33-.75-.12-1.63.5-2.14.74-.6 1.76-.55 2.45.1.75.7 1.8 1.14 2.95.84C22.4 15.9 23 14.04 23 12c0-5.5-5-10-11-10z">
-                                    </path>
-                                </svg>
-                            </div>
-                            <span class="feature-tag active">Dynamic Colours</span>
-                        </div>
-                        <h3>Material You Design</h3>
-                        <p>StreamFolio dynamically adapts its accent colours to match your Android wallpaper on Android
-                            12+ devices.</p>
-
-                        <div class="bento-preview-box theme-demo-box">
-                            <div class="color-dot c-1"></div>
-                            <div class="color-dot c-2"></div>
-                            <div class="color-dot c-3"></div>
-                            <div class="color-dot c-4"></div>
-                            <span class="theme-text">System Palette Sync</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ROW 4: OPML & Zero Tracking -->
-                <div class="bento-card">
-                    <div class="bento-card-content">
-                        <div class="feature-header">
-                            <div class="feature-icon">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
-                                </svg>
-                            </div>
-                            <span class="feature-tag active">Offline Ready</span>
-                        </div>
-                        <h3>Offline Bookmarks</h3>
-                        <p>Save articles directly to your phone for later. Read anytime, even without an internet
-                            connection — perfect for commutes and travel.</p>
-
-                        <div class="bento-preview-box bookmark-demo-box">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor"
-                                stroke-width="2">
-                                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
-                            </svg>
-                            <span class="bookmark-status">12 Articles Saved</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bento-card">
-                    <div class="bento-card-content">
-                        <div class="feature-header">
-                            <div class="feature-icon">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                    <polyline points="17 8 12 3 7 8"></polyline>
-                                    <line x1="12" y1="3" x2="12" y2="15"></line>
-                                </svg>
-                            </div>
-                            <span class="feature-tag active">Zero Lock-In</span>
-                        </div>
-                        <h3>OPML Import & Backup</h3>
-                        <p>You own your news feeds. Import your existing feed collection or back up your subscriptions
-                            anytime in a universal format.</p>
-
-                        <div class="bento-preview-box opml-demo-box">
-                            <span class="opml-file-icon">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2" style="display:inline; vertical-align:middle; margin-right:4px;">
-                                    <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
-                                    <polyline points="13 2 13 9 20 9"></polyline>
-                                </svg>
-                                feeds_backup.opml
-                            </span>
-                            <span class="opml-badge">100% Portable</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bento-card bento-span-2 bento-hero-card">
-                    <div class="bento-card-content">
-                        <div class="feature-header">
-                            <div class="feature-icon">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                                </svg>
-                            </div>
-                            <span class="feature-tag active">100% Private</span>
-                        </div>
-                        <h3>Zero Tracking & Offline Ready</h3>
-                        <p>No account or signup needed. Your bookmarks and news feeds stay strictly on your phone —
-                            nothing
-                            leaves your device. Read ad-free with zero interruptions.</p>
-
-                        <div class="bento-preview-box privacy-demo-box">
-                            <span class="privacy-lock-icon">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2" style="display:inline; vertical-align:middle; margin-right:6px;">
-                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                                </svg>
-                                No Tracking &bull; No Ads &bull; Works Offline
-                            </span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- App Interface Showcase Section -->
-    <section class="showcase-section" id="showcase">
-        <div class="container">
-            <div class="section-header">
-                <span class="badge">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="13.5" cy="6.5" r="2.5"></circle>
-                        <circle cx="17.5" cy="10.5" r="2.5"></circle>
-                        <circle cx="8.5" cy="7.5" r="2.5"></circle>
-                        <path
-                            d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.92 0 1.76-.24 2.5-.66 1.07-.61 1.5-1.92 1-3.04-.33-.75-.12-1.63.5-2.14.74-.6 1.76-.55 2.45.1.75.7 1.8 1.14 2.95.84C22.4 15.9 23 14.04 23 12c0-5.5-5-10-11-10z">
-                        </path>
-                    </svg>
-                    4 Flexible Theme Styles
-                </span>
-                <h2 class="section-title">Designed for Every Reading Style</h2>
-                <p class="section-subtitle">StreamFolio adapts to your preference. Switch seamlessly between dark mode,
-                    light mode, and dynamic Material You theme matching.</p>
-            </div>
-
-            <div class="showcase-grid">
-                <!-- Phone 1: Default Dark Theme & Daily News Feed -->
-                <div class="showcase-card theme-card-dark">
-                    <div class="theme-pill-badge pill-dark">
-                        <span class="pill-dot"></span> Default Dark Theme
-                    </div>
-                    <div class="showcase-phone-frame frame-dark">
-                        <div class="phone-top-bar">
-                            <div class="phone-speaker"></div>
-                            <div class="phone-camera"></div>
-                        </div>
-                        <div class="showcase-phone-screen">
-                            <img src="feed_screenshot.png" alt="StreamFolio Dark Feed Screenshot" class="showcase-img">
-                        </div>
-                        <div class="phone-glare"></div>
-                    </div>
-                    <h3 class="showcase-caption">Daily News Feed</h3>
-                    <p class="showcase-subcaption">High-contrast dark theme for comfortable night reading. Browse
-                        curated multi-region feeds with zero ad clutter.</p>
-                </div>
-
-                <!-- Phone 2: Material You Dark & On-Device AI Summaries -->
-                <div class="showcase-card theme-card-ai">
-                    <div class="theme-pill-badge pill-ai">
-                        <span class="pill-dot"></span> Material You Dark<sup>#</sup>
-                    </div>
-                    <div class="showcase-phone-frame frame-ai">
-                        <div class="phone-top-bar">
-                            <div class="phone-speaker"></div>
-                            <div class="phone-camera"></div>
-                        </div>
-                        <div class="showcase-phone-screen">
-                            <img src="material_you_ai_summary.jpg" alt="StreamFolio Gemini AI Summary Screenshot"
-                                class="showcase-img">
-                        </div>
-                        <div class="phone-glare"></div>
-                    </div>
-                    <h3 class="showcase-caption">On-Device AI Summaries<sup>*</sup></h3>
-                    <p class="showcase-subcaption">Dynamic dark palette auto-synced to your wallpaper<sup>#</sup>.
-                        Generate instant 3-bullet takeaways processed 100% on your phone.</p>
-                </div>
-
-                <!-- Phone 3: Default Light Theme & Instant Search -->
-                <div class="showcase-card theme-card-light">
-                    <div class="theme-pill-badge pill-light">
-                        <span class="pill-dot"></span> Default Light Theme
-                    </div>
-                    <div class="showcase-phone-frame frame-light">
-                        <div class="phone-top-bar">
-                            <div class="phone-speaker"></div>
-                            <div class="phone-camera"></div>
-                        </div>
-                        <div class="showcase-phone-screen">
-                            <img src="light_search.jpg" alt="StreamFolio Light Search Screenshot" class="showcase-img">
-                        </div>
-                        <div class="phone-glare"></div>
-                    </div>
-                    <h3 class="showcase-caption">Instant Keyword Search</h3>
-                    <p class="showcase-subcaption">Crisp daytime light theme with high contrast typography. Filter
-                        through saved articles and topics in real time.</p>
-                </div>
-
-                <!-- Phone 4: Material You Light & Offline Bookmarks -->
-                <div class="showcase-card theme-card-my-light">
-                    <div class="theme-pill-badge pill-my-light">
-                        <span class="pill-dot"></span> Material You Light<sup>#</sup>
-                    </div>
-                    <div class="showcase-phone-frame frame-my-light">
-                        <div class="phone-top-bar">
-                            <div class="phone-speaker"></div>
-                            <div class="phone-camera"></div>
-                        </div>
-                        <div class="showcase-phone-screen">
-                            <img src="light_bookmarks.jpg" alt="StreamFolio Light Theme Bookmarks Screenshot"
-                                class="showcase-img">
-                        </div>
-                        <div class="phone-glare"></div>
-                    </div>
-                    <h3 class="showcase-caption">Offline Bookmarks</h3>
-                    <p class="showcase-subcaption">Warm daytime theme adapted to system accent colours<sup>#</sup>. Save
-                        important stories to Android SQLite for offline reading.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- How It Works Section -->
-    <section class="how-it-works" id="how-it-works">
-        <div class="container">
-            <div class="section-header">
-                <span class="badge">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <polyline points="12 6 12 12 16 14"></polyline>
-                    </svg>
-                    Simplicity First
-                </span>
-                <h2 class="section-title">How It Works</h2>
-                <p class="section-subtitle">Get started with private news reading in 3 simple steps.</p>
-            </div>
-
-            <div class="steps-grid">
-                <div class="step-card">
-                    <div class="step-number">01</div>
-                    <h3>Download the App</h3>
-                    <p>Install directly from <a href="https://play.google.com/store/apps/details?id=uk.sume.streamfolio&pli=1" target="_blank" rel="noopener" class="text-link">Google Play Store</a> or get the latest APK release from GitHub.</p>
-                </div>
-                <div class="step-card">
-                    <div class="step-number">02</div>
-                    <h3>Pick Your Topics</h3>
-                    <p>Select news regions (like US, UK, or HK) or add your favourite blog links. Easily drag and drop
-                        tabs to reorder your feeds.</p>
-                </div>
-                <div class="step-card">
-                    <div class="step-number">03</div>
-                    <h3>Read & Listen Worry-Free</h3>
-                    <p>Enjoy clean, ad-free news with instant AI bullet summaries<sup>*</sup>, offline saved articles,
-                        and background audio listening.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Testimonials Section -->
-    <section class="testimonials" id="testimonials">
-        <div class="container">
-            <div class="section-header">
-                <span class="badge">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path
-                            d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z">
-                        </path>
-                    </svg>
-                    Community Reviews
-                </span>
-                <h2 class="section-title">Loved by Readers</h2>
-                <p class="section-subtitle">See what daily readers love about StreamFolio.</p>
-            </div>
-
-            <div class="testimonials-grid">
-                <div class="testimonial-card">
-                    <div class="rating-stars">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="#F59E0B" stroke="#F59E0B">
-                            <polygon
-                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
-                            </polygon>
-                        </svg>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="#F59E0B" stroke="#F59E0B">
-                            <polygon
-                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
-                            </polygon>
-                        </svg>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="#F59E0B" stroke="#F59E0B">
-                            <polygon
-                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
-                            </polygon>
-                        </svg>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="#F59E0B" stroke="#F59E0B">
-                            <polygon
-                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
-                            </polygon>
-                        </svg>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="#F59E0B" stroke="#F59E0B">
-                            <polygon
-                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
-                            </polygon>
-                        </svg>
-                    </div>
-                    <p class="testimonial-quote">"The multi-region news coverage is awesome! And having the AI summary
-                        run directly on my phone without sending data to cloud servers gives me complete peace of mind."
-                    </p>
-                    <div class="testimonial-author">
-                        <div class="author-avatar">AC</div>
-                        <div>
-                            <h4>Alex Chen</h4>
-                            <p>Daily News Reader & Tech Blogger</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="testimonial-card">
-                    <div class="rating-stars">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="#F59E0B" stroke="#F59E0B">
-                            <polygon
-                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
-                            </polygon>
-                        </svg>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="#F59E0B" stroke="#F59E0B">
-                            <polygon
-                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
-                            </polygon>
-                        </svg>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="#F59E0B" stroke="#F59E0B">
-                            <polygon
-                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
-                            </polygon>
-                        </svg>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="#F59E0B" stroke="#F59E0B">
-                            <polygon
-                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
-                            </polygon>
-                        </svg>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="#F59E0B" stroke="#F59E0B">
-                            <polygon
-                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
-                            </polygon>
-                        </svg>
-                    </div>
-                    <p class="testimonial-quote">"The audio playlist feature is a game-changer for my commute. I can
-                        queue up 5 articles, get on the subway, and listen hands-free even when I lose signal!"</p>
-                    <div class="testimonial-author">
-                        <div class="author-avatar">ER</div>
-                        <div>
-                            <h4>Elena Rostova</h4>
-                            <p>Digital Journalist & Podcast Listener</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Waitlist CTA Callout Banner -->
-    <section class="cta-banner-section">
-        <div class="container">
-            <div class="cta-banner">
-                <div class="cta-banner-content">
-                    <h2>Ready for Better News Reading?</h2>
-                    <p>Get StreamFolio on Google Play today or download the latest release from GitHub.</p>
-                </div>
-                <div class="cta-banner-actions">
-                    <a href="https://play.google.com/store/apps/details?id=uk.sume.streamfolio&pli=1" class="btn-primary" target="_blank"
-                        rel="noopener">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M4.5 3.3a1.5 1.5 0 0 0-1.5 1.5v14.4a1.5 1.5 0 0 0 2.25 1.3l13.5-7.2a1.5 1.5 0 0 0 0-2.6L5.25 2a1.5 1.5 0 0 0-.75 1.3z"/>
-                        </svg>
-                        <span>Get it on Google Play</span>
-                    </a>
-                    <a href="https://github.com/sm32d/streamfolio/releases" class="btn-secondary" target="_blank"
-                        rel="noopener">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                            <path
-                                d="M17.523 15.3414C17.06 15.3414 16.687 14.9684 16.687 14.507C16.687 14.0456 17.06 13.6726 17.523 13.6726C17.984 13.6726 18.357 14.0456 18.357 14.507C18.357 14.9684 17.984 15.3414 17.523 15.3414ZM6.477 15.3414C6.015 15.3414 5.642 14.9684 5.642 14.507C5.642 14.0456 6.015 13.6726 6.477 13.6726C6.938 13.6726 7.311 14.0456 7.311 14.507C7.311 14.9684 6.938 15.3414 6.477 15.3414ZM17.886 10.457L19.467 7.719C19.605 7.48 19.525 7.174 19.286 7.036C19.047 6.898 18.74 6.978 18.603 7.217L17.001 9.992C15.525 9.317 13.84 8.932 12 8.932C10.16 8.932 8.475 9.317 6.999 9.992L5.397 7.217C5.259 6.978 4.953 6.898 4.714 7.036C4.475 7.174 4.395 7.48 4.533 7.719L6.114 10.457C2.695 12.316 0.358 15.807 0 19.932H24C23.642 15.807 21.305 12.316 17.886 10.457Z" />
-                        </svg>
-                        <span>Download APK</span>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Mobile Floating Sticky CTA Bar -->
     <div class="mobile-sticky-bar" id="mobile-sticky-bar">
         <div class="mobile-sticky-container">
-            <a href="https://play.google.com/store/apps/details?id=uk.sume.streamfolio&pli=1" class="btn-primary btn-sticky" target="_blank"
-                rel="noopener">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M4.5 3.3a1.5 1.5 0 0 0-1.5 1.5v14.4a1.5 1.5 0 0 0 2.25 1.3l13.5-7.2a1.5 1.5 0 0 0 0-2.6L5.25 2a1.5 1.5 0 0 0-.75 1.3z"/>
-                </svg>
-                <span>Google Play</span>
-            </a>
-            <a href="https://github.com/sm32d/streamfolio/releases" class="btn-secondary btn-sticky" target="_blank"
-                rel="noopener">
-                <span>Download APK</span>
-            </a>
+            <a href="https://play.google.com/store/apps/details?id=uk.sume.streamfolio&pli=1"
+                class="btn-primary btn-full" target="_blank" rel="noopener">Get it on Google Play</a>
         </div>
     </div>
 
-    <!-- Toast Notification Container -->
-    <div class="toast-container" id="toast-container"></div>
-
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container footer-disclaimers-container">
-            <div class="footer-disclaimers">
-                <p class="disclaimer-item"><sup>*</sup> On-device AI summaries require a compatible Android device
-                    supporting Google AICore / Gemini Nano or NPU hardware acceleration (see <a
-                        href="https://developer.android.com/ai/gemini-nano" target="_blank" rel="noopener"
-                        class="disclaimer-link">Google Gemini Nano documentation</a>). Initial on-device model file
-                    download required.</p>
-                <p class="disclaimer-item"><sup>**</sup> Offline language translation requires a one-time download of
-                    local language translation model files (see <a
-                        href="https://developers.google.com/ml-kit/language/translation/android" target="_blank"
-                        rel="noopener" class="disclaimer-link">Google ML Kit Translation documentation</a>).</p>
-                <p class="disclaimer-item"><sup>#</sup> Material You theme colours dynamically adapt to match each user's
-                    individual Android system wallpaper palette (see <a
-                        href="https://source.android.com/docs/core/display/material" target="_blank" rel="noopener"
-                        class="disclaimer-link">Android Material Dynamic Color documentation</a>).</p>
-            </div>
+    <aside class="footnotes" aria-label="Footnotes">
+        <div class="container">
+            <ol>
+                <li id="fn-ai">1. On-device AI summaries need a phone that supports Gemini Nano through Google AICore,
+                    and a one-time model download (see the <a
+                        href="https://developer.android.com/ai/gemini-nano" target="_blank" rel="noopener">Gemini Nano
+                        documentation</a>).</li>
+                <li id="fn-translate">2. Offline translation needs a one-time download of each language model (see the
+                    <a href="https://developers.google.com/ml-kit/language/translation/android" target="_blank"
+                        rel="noopener">ML Kit translation documentation</a>).</li>
+            </ol>
         </div>
+    </aside>
+
+    <footer class="footer">
         <div class="container footer-container">
             <div class="footer-brand">
                 <a href="#" class="logo">
-                    <img src="logo.png" alt="StreamFolio Logo" class="logo-img">
+                    <img src="logo.png" alt="" width="36" height="36" class="logo-img">
                     <span>StreamFolio</span>
                 </a>
-                <p>&copy; 2026 StreamFolio. All rights reserved. Built for absolute privacy.</p>
+                <p>&copy; 2026 StreamFolio. No ads, no accounts, no tracking.</p>
             </div>
             <div class="footer-links">
-                <a href="https://play.google.com/store/apps/details?id=uk.sume.streamfolio&pli=1" target="_blank" rel="noopener"
-                    class="footer-link">Google Play Store</a>
-                <span>&bull;</span>
+                <a href="https://play.google.com/store/apps/details?id=uk.sume.streamfolio&pli=1" target="_blank"
+                    rel="noopener" class="footer-link">Google Play</a>
                 <a href="changelog.html" class="footer-link">Changelog</a>
-                <span>&bull;</span>
-                <a href="privacy.html" class="footer-link">Privacy Policy</a>
-                <span>&bull;</span>
-                <a href="terms.html" class="footer-link">Terms of Service</a>
-                <span>&bull;</span>
+                <a href="privacy.html" class="footer-link">Privacy policy</a>
+                <a href="terms.html" class="footer-link">Terms of service</a>
                 <a href="https://github.com/sm32d/streamfolio" target="_blank" rel="noopener"
                     class="footer-link">GitHub</a>
             </div>

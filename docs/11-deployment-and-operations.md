@@ -63,9 +63,13 @@ landing/
 ├── open.html               # Share-link landing page (open in app / download / open in browser); same navbar, drawer, footer and card styling as privacy.html
 ├── 404.html                # Custom not-found page, same shell as open.html (Vercel serves it automatically; uses absolute asset paths so it renders at any URL)
 ├── vercel.json             # Rewrites /open to /open.html
-├── index.css               # Dark/light themed styling system (incl. `.action-card` styles for open/404)
-└── app.js                  # Theme toggle & responsive mobile navbar scripts
+├── index.css               # Shared styles for every page: tokens (light/dark), self-hosted @font-face, buttons, navbar, drawer, legal/changelog, footer, `.action-card` (open/404)
+├── home.css                # Home-page-only styles (hero, privacy ledger, feature stories, steps, quotes, footnotes); loaded by index.html after index.css
+├── app.js                  # Theme toggle (URL param > saved choice > OS setting), accessible mobile drawer (Esc, focus trap, aria-expanded), sticky install bar
+└── fonts/                  # Self-hosted WOFF2: Newsreader (display) and Public Sans (body). No third-party font requests
 ```
+
+Design notes (verified against the code, 2026-12-04): the site uses a calm editorial system (warm paper/ink palette, one blue accent, flat surfaces, no gradients, glows or glass). The home page has no waitlist, hero tabs or toast code. The "From the closed beta" quotes on `index.html` are attributed to "Closed beta tester" (no names). Per the project owner they are closed-beta feedback; they are not recorded elsewhere in the repo.
 
 ### Static Hosting Guide
 The `landing/` directory can be deployed directly to any static web host:
