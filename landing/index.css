@@ -257,6 +257,20 @@ a { color: inherit; }
 .action-buttons { display: flex; flex-direction: column; gap: 12px; }
 .action-buttons .btn-primary, .action-buttons .btn-secondary { width: 100%; }
 .action-buttons [hidden] { display: none; }
+.publisher-mark { display: none; }
+.publisher-mark.has-initial {
+    display: flex; align-items: center; justify-content: center;
+    width: 72px; height: 72px; margin: 0 auto 16px; border-radius: 18px;
+    background: var(--surface-2); border: 1px solid var(--rule);
+    font-family: var(--font-display); font-weight: 600; font-size: 36px; line-height: 1; color: var(--accent-text);
+}
+/* the serif's ascent is taller than its descent; this centres the ink, not the em box */
+.publisher-mark.has-initial span { padding-top: 0.25em; }
+.publisher-mark.has-icon { background: #FFFFFF; }
+.publisher-mark.has-icon img { width: 44px; height: 44px; object-fit: contain; border-radius: 8px; }
+.open-source { color: var(--ink-muted); font-size: 19px; line-height: 1.4; margin-bottom: 12px; overflow-wrap: anywhere; }
+.open-source strong { color: var(--accent-text); font-weight: 600; }
+.action-card h1.is-article { font-size: clamp(2rem, 5vw, 2.75rem); line-height: 1.2; margin-bottom: 16px; overflow-wrap: anywhere; }
 .action-host { margin-top: 20px; font-size: 14px; color: var(--ink-subtle); word-break: break-all; }
 
 /* Footer */

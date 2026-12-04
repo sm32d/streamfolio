@@ -88,9 +88,9 @@
         <div class="container">
             <div class="legal-card action-card">
                 <div class="legal-header">
-                    <img src="/logo.png" alt="" class="action-logo">
-                    <span class="badge">Shared Article</span>
-                    <h1>Read this article</h1>
+                    <div class="publisher-mark" id="publisher-mark" aria-hidden="true"></div>
+                    <p class="open-source" id="open-source" hidden>Shared from <strong id="open-publisher"></strong></p>
+                    <h1 id="open-title">Read this article</h1>
                     <p id="open-msg">Open it in StreamFolio, or read it in your browser.</p>
                 </div>
                 <div class="action-buttons">
@@ -98,7 +98,6 @@
                     <a id="open-install" class="btn-primary" href="https://play.google.com/store/apps/details?id=uk.sume.streamfolio" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 3.3a1.5 1.5 0 0 0-1.5 1.5v14.4a1.5 1.5 0 0 0 2.25 1.3l13.5-7.2a1.5 1.5 0 0 0 0-2.6L5.25 2a1.5 1.5 0 0 0-.75 1.3z"/></svg><span>Download StreamFolio</span></a>
                     <a id="open-browser" class="btn-secondary" href="#" rel="noopener noreferrer" hidden>Open in browser</a>
                 </div>
-                <div id="open-host" class="action-host"></div>
             </div>
         </div>
     </main>
@@ -121,7 +120,49 @@
             var browserBtn = document.getElementById('open-browser');
             browserBtn.href = target.href;
             browserBtn.hidden = false;
-            document.getElementById('open-host').textContent = target.hostname;
+
+            // Publisher: the article's domain, without a leading "www."
+            var publisher = target.hostname.replace(/^www\./i, '');
+            document.getElementById('open-publisher').textContent = publisher;
+            document.getElementById('open-source').hidden = false;
+            // Publisher mark: the site's icon (same Google favicon service the app uses), with the initial as fallback.
+            var mark = document.getElementById('publisher-mark');
+            var initial = document.createElement('span');
+            initial.textContent = (publisher.charAt(0) || '?').toUpperCase();
+            mark.appendChild(initial);
+            mark.classList.add('has-initial');
+            var icon = new Image();
+            icon.referrerPolicy = 'no-referrer';
+            icon.alt = '';
+            icon.onload = function () {
+                // Google serves a 16px globe for unknown sites; keep the initial in that case.
+                if (icon.naturalWidth > 16) {
+                    mark.textContent = '';
+                    mark.appendChild(icon);
+                    mark.classList.add('has-icon');
+                }
+            };
+            icon.src = 'https://www.google.com/s2/favicons?sz=128&domain=' + encodeURIComponent(target.hostname);
+
+            // Headline: the shared title if the link carries one, else a readable guess from the URL slug.
+            // Always set with textContent; never parsed as HTML.
+            var title = (new URLSearchParams(window.location.search).get('title') || '').trim().slice(0, 200);
+            if (!title) {
+                var segs = target.pathname.split('/').filter(Boolean);
+                var slug = segs.length ? decodeURIComponent(segs[segs.length - 1]) : '';
+                slug = slug.replace(/\.(html?|php|aspx?)$/i, '').replace(/[-_]+\d{5,}$/, '').replace(/^\d{5,}[-_]+/, '');
+                var words = slug.split(/[-_+\s]+/).filter(Boolean);
+                if (words.length >= 3 && /[a-z]/i.test(slug)) {
+                    title = words.join(' ');
+                    title = title.charAt(0).toUpperCase() + title.slice(1);
+                }
+            }
+            if (title) {
+                var h = document.getElementById('open-title');
+                h.textContent = title;
+                h.classList.add('is-article');
+                document.title = title + ' — StreamFolio';
+            }
 
             // Android only: this page is reached when the app isn't set to open the link itself,
             // so launch the app explicitly by package, falling back to the Play Store.

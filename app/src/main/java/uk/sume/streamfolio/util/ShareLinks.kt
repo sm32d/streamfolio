@@ -5,13 +5,14 @@ import android.net.Uri
 /**
  * Builds and parses StreamFolio share links.
  *
- * A shared article looks like `https://streamfolio.sume.uk/open?url=<encoded article url>`.
+ * A shared article looks like `https://streamfolio.sume.uk/open?url=<encoded article url>&title=<encoded title>`.
  * Devices with the app installed open it in StreamFolio (Android App Links); everyone else
  * lands on `landing/open.html`, which offers "Open in StreamFolio" / "Open in browser".
  */
 object ShareLinks {
     const val HOST = "streamfolio.sume.uk"
     const val OPEN_PATH = "/open"
+    private const val MAX_TITLE_CHARS = 200
     private const val PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=uk.sume.streamfolio"
 
     fun buildShareText(title: String, articleLink: String): String {
@@ -21,6 +22,8 @@ object ShareLinks {
             .authority(HOST)
             .path(OPEN_PATH)
             .appendQueryParameter("url", articleUrl)
+            // Lets the web fallback page (landing/open.html) show which article was shared.
+            .appendQueryParameter("title", title.take(MAX_TITLE_CHARS))
             .build()
         return "$title\n\nRead more: $shareLink\n\nGet StreamFolio: $PLAY_STORE_URL"
     }
