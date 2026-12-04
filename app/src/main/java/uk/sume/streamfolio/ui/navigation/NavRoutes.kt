@@ -1,4 +1,4 @@
-package uk.sume.streamfolio.ui.navigation
+﻿package uk.sume.streamfolio.ui.navigation
 
 import androidx.compose.animation.*
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -49,11 +49,17 @@ fun AppNavigation(viewModel: NewsViewModel) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
-    // Two-pane layout: from 840dp wide, Home, Search and Saved show the list beside the article.
+    // Two-pane layout: from 840dp wide, Home, Search and Saved show the list beside the article, and
+    // Settings shows its list beside the chosen screen.
     // (Plain Saved only: a collection's own screen stays single-pane.)
     val screenWidthDp = LocalConfiguration.current.screenWidthDp
     val showSplit = screenWidthDp >= SPLIT_PANE_MIN_WIDTH_DP && currentRoute in splitPaneRoutes
-    SideEffect { viewModel.isSplitLayoutActive = showSplit }
+    val showSettingsSplit = showSplit && currentRoute == BottomTab.SETTINGS.route
+    SideEffect {
+        // Article opening is only redirected into the pane on Home, Search and Saved.
+        viewModel.isSplitLayoutActive = showSplit && !showSettingsSplit
+        viewModel.isSplitSettingsActive = showSettingsSplit
+    }
 
     val pendingUrl by viewModel.pendingArticleUrl.collectAsState()
     LaunchedEffect(pendingUrl) {
@@ -455,13 +461,14 @@ fun AppNavigation(viewModel: NewsViewModel) {
     }
 
         if (showSplit) {
-            ArticlePane(
-                navController = navController,
-                viewModel = viewModel,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(start = 80.dp + SPLIT_LIST_PANE_WIDTH_DP.dp)
-            )
+            val paneModifier = Modifier
+                .fillMaxSize()
+                .padding(start = 80.dp + SPLIT_LIST_PANE_WIDTH_DP.dp)
+            if (showSettingsSplit) {
+                SettingsPane(viewModel = viewModel, modifier = paneModifier)
+            } else {
+                ArticlePane(navController = navController, viewModel = viewModel, modifier = paneModifier)
+            }
         }
 
         if (showNavChrome) {
@@ -577,7 +584,8 @@ fun AppNavigation(viewModel: NewsViewModel) {
 private val splitPaneRoutes = setOf(
     BottomTab.HOME.route,
     BottomTab.SEARCH.route,
-    BottomTab.BOOKMARKS.route
+    BottomTab.BOOKMARKS.route,
+    BottomTab.SETTINGS.route
 )
 
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.tabEnterTransition(): EnterTransition {

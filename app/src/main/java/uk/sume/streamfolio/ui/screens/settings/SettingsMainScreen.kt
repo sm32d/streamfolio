@@ -88,6 +88,14 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
     val context = LocalContext.current
     val bgBrush = getThemeBackgroundBrush()
 
+    // Two-pane layout: rows select their screen into the pane beside the list instead of navigating.
+    val splitSettingsRoute by viewModel.splitSettingsRoute.collectAsState()
+    val inSplit = viewModel.isSplitSettingsActive
+    fun openSettings(route: String) {
+        if (inSplit) viewModel.selectSplitSettings(route) else navController.navigate(route)
+    }
+    fun isOpen(vararg routes: String) = inSplit && splitSettingsRoute in routes
+
     var searchQuery by remember { mutableStateOf("") }
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     var versionTapCount by remember { mutableIntStateOf(0) }
@@ -255,9 +263,10 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                                 iconBg = MaterialTheme.colorScheme.primary,
                                 title = entry.title,
                                 subtitle = "${entry.screen} · ${entry.subtitle}",
+                                selected = isOpen(entry.route),
                                 onClick = {
                                     focusManager.clearFocus()
-                                    navController.navigate(entry.route)
+                                    openSettings(entry.route)
                                 }
                             )
                         }
@@ -273,7 +282,8 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                     iconBg = MaterialTheme.colorScheme.primary,
                     title = "Preferences",
                     subtitle = "Language & region for your news feed",
-                    onClick = { navController.navigate("settings_preferences") }
+                    selected = isOpen("settings_preferences"),
+                    onClick = { openSettings("settings_preferences") }
                 )
                 CardDivider()
                 SettingsRow(
@@ -281,7 +291,8 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                     iconBg = MaterialTheme.colorScheme.secondary,
                     title = "Swipe Gestures",
                     subtitle = "Customize left & right swipe actions",
-                    onClick = { navController.navigate("settings_gestures") }
+                    selected = isOpen("settings_gestures"),
+                    onClick = { openSettings("settings_gestures") }
                 )
             }
 
@@ -296,7 +307,8 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                     iconBg = MaterialTheme.colorScheme.tertiary,
                     title = "Manage Content & Sources",
                     subtitle = "Choose topics, publishers and tab order",
-                    onClick = { navController.navigate("settings_categories") }
+                    selected = isOpen("settings_categories", "settings_reorder", "settings_providers"),
+                    onClick = { openSettings("settings_categories") }
                 )
                 CardDivider()
                 SettingsRow(
@@ -304,7 +316,8 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                     iconBg = MaterialTheme.colorScheme.primary,
                     title = "Custom RSS Feeds",
                     subtitle = "Add and manage private RSS publishers",
-                    onClick = { navController.navigate("settings_feeds") }
+                    selected = isOpen("settings_feeds"),
+                    onClick = { openSettings("settings_feeds") }
                 )
                 CardDivider()
                 SettingsRow(
@@ -312,7 +325,8 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                     iconBg = MaterialTheme.colorScheme.secondary,
                     title = "Backup & Restore",
                     subtitle = "Import/export feeds and settings backup",
-                    onClick = { navController.navigate("settings_backup") }
+                    selected = isOpen("settings_backup"),
+                    onClick = { openSettings("settings_backup") }
                 )
             }
 
@@ -327,7 +341,8 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                     iconBg = MaterialTheme.colorScheme.tertiary,
                     title = "AI Services & Preferences",
                     subtitle = "Translation, summaries and tags, all on-device",
-                    onClick = { navController.navigate("settings_ai") }
+                    selected = isOpen("settings_ai"),
+                    onClick = { openSettings("settings_ai") }
                 )
             }
 

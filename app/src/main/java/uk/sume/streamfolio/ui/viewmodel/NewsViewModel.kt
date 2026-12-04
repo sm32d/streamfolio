@@ -478,6 +478,17 @@ class NewsViewModel(application: Application) : AndroidViewModel(application) {
         _splitSelectedUrl.value = url
     }
 
+    // Two-pane Settings: the list stays on the left and the chosen screen opens on the right. The
+    // first screen is preselected so the pane is never empty.
+    private val _splitSettingsRoute = MutableStateFlow("settings_preferences")
+    val splitSettingsRoute: StateFlow<String> = _splitSettingsRoute.asStateFlow()
+
+    var isSplitSettingsActive: Boolean by androidx.compose.runtime.mutableStateOf(false)
+
+    fun selectSplitSettings(route: String) {
+        _splitSettingsRoute.value = route
+    }
+
     fun selectCategory(category: String) {
         _selectedCategory.value = category
         _selectedPublisher.value = null
