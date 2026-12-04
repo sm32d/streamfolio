@@ -76,7 +76,10 @@ fun DetailScreen(
     viewModel: NewsViewModel,
     url: String,
     sharedTransitionScope: SharedTransitionScope,
-    animatedVisibilityScope: AnimatedVisibilityScope
+    animatedVisibilityScope: AnimatedVisibilityScope,
+    // True when shown in the article pane of the two-pane layout: there is no screen to go back
+    // to, so the back arrow is hidden and in-article navigation (related stories) swaps the pane.
+    embedded: Boolean = false
 ) {
     val rawArticleState = viewModel.currentArticleDetail.collectAsState()
     val article = remember(rawArticleState.value, url) {
@@ -191,9 +194,16 @@ fun DetailScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(bgBrush)
+            // The article pane sits on the app's own background; a second gradient would seam.
+            .then(if (embedded) Modifier else Modifier.background(bgBrush))
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                // In the article pane the reading column keeps a comfortable measure however wide
+                // the pane gets, centred in it.
+                .then(if (embedded) Modifier.align(Alignment.TopCenter).widthIn(max = 760.dp) else Modifier)
+                .fillMaxSize()
+        ) {
             // Top Navigation Header
             // A Row (not an overlaid Box) so the Reader/Web toggle can never collide with the icons at large font scales.
             Row(
@@ -203,18 +213,23 @@ fun DetailScreen(
                     .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Back Button (Start aligned)
-                IconButton(
-                    onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        navController.popBackStack()
-                    },
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
+                // Back Button (Start aligned). In the article pane a same-size spacer keeps the
+                // Reader/Web switcher centred.
+                if (embedded) {
+                    Spacer(modifier = Modifier.size(48.dp))
+                } else {
+                    IconButton(
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            navController.popBackStack()
+                        },
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 }
                 
                 Spacer(modifier = Modifier.weight(1f))
@@ -462,9 +477,13 @@ fun DetailScreen(
                                             .clickable {
                                                 isExpanded = false
                                                 viewModel.selectArticleForDetail(secArticle)
-                                                val encodedUrl = java.net.URLEncoder.encode(secArticle.link, "UTF-8")
-                                                navController.navigate("detail_screen/$encodedUrl") {
-                                                    popUpTo("detail_screen/{url}") { inclusive = true }
+                                                if (embedded) {
+                                                    viewModel.selectSplitArticle(secArticle.link)
+                                                } else {
+                                                    val encodedUrl = java.net.URLEncoder.encode(secArticle.link, "UTF-8")
+                                                    navController.navigate("detail_screen/$encodedUrl") {
+                                                        popUpTo("detail_screen/{url}") { inclusive = true }
+                                                    }
                                                 }
                                             }
                                             .padding(horizontal = 16.dp, vertical = 10.dp),
@@ -635,7 +654,8 @@ fun DetailScreen(
                                                 .clickable {
                                                     viewModel.setDynamicTagFilter(tag)
                                                     viewModel.selectCategory(tag)
-                                                    navController.popBackStack()
+                                                    // In the article pane the filtered list is already beside it.
+                                                    if (!embedded) navController.popBackStack()
                                                 }
                                                 .padding(horizontal = 10.dp, vertical = 4.dp)
                                         )
@@ -1248,7 +1268,8 @@ fun DetailScreen(
                                 Text("Share")
                             }
                         }
-                        val bottomSpacerHeight = if (hasActiveTrack) 120.dp else 32.dp
+                        // The mini player floats over the list pane in the two-pane layout.
+                        val bottomSpacerHeight = if (hasActiveTrack && !embedded) 120.dp else 32.dp
                         Spacer(modifier = Modifier.height(bottomSpacerHeight))
                     }
                 }

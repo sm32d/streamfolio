@@ -1,4 +1,6 @@
-package uk.sume.streamfolio.ui.screens
+﻿package uk.sume.streamfolio.ui.screens
+
+import uk.sume.streamfolio.ui.navigation.openArticle
 
 import android.net.Uri
 import androidx.compose.animation.*
@@ -587,9 +589,7 @@ fun HomeScreen(
                                                         viewModel.showInfoToast("Added to audio playlist", Icons.Default.PlaylistAdd)
                                                     },
                                                     onTap = {
-                                                        viewModel.selectArticleForDetail(article)
-                                                        val encodedUrl = URLEncoder.encode(article.link, "UTF-8")
-                                                        navController.navigate("detail_screen/$encodedUrl")
+                                                        navController.openArticle(viewModel, article)
                                                     }
                                                 )
                                             }
@@ -704,9 +704,7 @@ fun HomeScreen(
                                     val article = group.primary
                                     val onTap = remember(article.link) {
                                         {
-                                            viewModel.selectArticleForDetail(article)
-                                            val encodedUrl = URLEncoder.encode(article.link, "UTF-8")
-                                            navController.navigate("detail_screen/$encodedUrl")
+                                            navController.openArticle(viewModel, article)
                                         }
                                     }
                                     val articleState = rememberUpdatedState(article)
@@ -726,9 +724,7 @@ fun HomeScreen(
                                     }
                                     val onSecondaryTap = remember(navController) {
                                         { secArticle: Article ->
-                                            viewModel.selectArticleForDetail(secArticle)
-                                            val encodedUrl = URLEncoder.encode(secArticle.link, "UTF-8")
-                                            navController.navigate("detail_screen/$encodedUrl")
+                                            navController.openArticle(viewModel, secArticle)
                                         }
                                     }
 
@@ -1205,6 +1201,12 @@ fun ArticleListItem(
                 }
             }
 
+            // Two-pane layout: the story currently open in the article pane is marked in the list.
+            val splitSelectedUrl = viewModel?.splitSelectedUrl?.collectAsState()?.value
+            val isOpenInSplitPane = splitSelectedUrl != null &&
+                splitSelectedUrl == article.link &&
+                viewModel.isSplitLayoutActive
+
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1215,8 +1217,9 @@ fun ArticleListItem(
                         bottom = if (secondaryArticles.isNotEmpty()) 0.dp else 8.dp
                     )
                     .border(
-                        1.dp,
-                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
+                        if (isOpenInSplitPane) 1.5.dp else 1.dp,
+                        if (isOpenInSplitPane) MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+                        else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
                         cardShape
                     )
                     .combinedClickable(
@@ -1228,7 +1231,8 @@ fun ArticleListItem(
                     ),
                 shape = cardShape,
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)
+                    containerColor = if (isOpenInSplitPane) MaterialTheme.colorScheme.primaryContainer
+                    else MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)
                 )
             ) {
                 Row(
@@ -1365,10 +1369,17 @@ fun ArticleListItem(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            // weight(fill = false): in a narrow card (two-pane list) the meta text gives way
+                            // so the queue/bookmark buttons on the right never get squeezed.
+                            Row(
+                                modifier = Modifier.weight(1f, fill = false),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 Text(
                                     text = formatPubDate(article.pubDate),
                                     fontSize = 11.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
@@ -1381,6 +1392,8 @@ fun ArticleListItem(
                                 Text(
                                     text = calculateReadingTime(article),
                                     fontSize = 11.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                                 )
                                 if (article.isRead) {

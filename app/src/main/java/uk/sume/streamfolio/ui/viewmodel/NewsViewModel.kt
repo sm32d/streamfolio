@@ -1,4 +1,7 @@
-package uk.sume.streamfolio.ui.viewmodel
+﻿package uk.sume.streamfolio.ui.viewmodel
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
@@ -458,6 +461,21 @@ class NewsViewModel(application: Application) : AndroidViewModel(application) {
     fun setPendingArticleUrl(url: String?) {
         val safeUrl = url?.let { UrlSecurityValidator.normalizeToHttps(it) }
         _pendingArticleUrl.value = safeUrl
+    }
+
+    // Two-pane (list + article) layout on wide windows. While [isSplitLayoutActive] is true (set by
+    // AppNavigation: window >= 840dp and the current route is Home, Search or Saved), opening an
+    // article selects it here and the article pane shows it, instead of pushing the full-screen
+    // `detail_screen/<url>` route. Held in the ViewModel so the selection survives rotation and folding.
+    private val _splitSelectedUrl = MutableStateFlow<String?>(null)
+    val splitSelectedUrl: StateFlow<String?> = _splitSelectedUrl.asStateFlow()
+
+    // Snapshot state (not a plain field) so list cards that read it recompose when it flips, e.g. on the
+    // first frames after rotation, before the navigation route has resolved.
+    var isSplitLayoutActive: Boolean by androidx.compose.runtime.mutableStateOf(false)
+
+    fun selectSplitArticle(url: String?) {
+        _splitSelectedUrl.value = url
     }
 
     fun selectCategory(category: String) {

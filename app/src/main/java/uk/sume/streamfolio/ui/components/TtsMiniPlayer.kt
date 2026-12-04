@@ -1,4 +1,6 @@
-package uk.sume.streamfolio.ui.components
+﻿package uk.sume.streamfolio.ui.components
+
+import uk.sume.streamfolio.ui.navigation.openArticle
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
@@ -383,9 +385,7 @@ fun TtsLyricsVisualizer(
                         .weight(1f)
                         .clickable {
                             onDismiss()
-                            viewModel.selectArticleForDetail(article)
-                            val encodedUrl = java.net.URLEncoder.encode(article.link, "UTF-8")
-                            navController.navigate("detail_screen/$encodedUrl")
+                            navController.openArticle(viewModel, article)
                         }
                         .padding(horizontal = 12.dp)
                 ) {

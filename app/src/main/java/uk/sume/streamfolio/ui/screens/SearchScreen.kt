@@ -1,4 +1,6 @@
-package uk.sume.streamfolio.ui.screens
+﻿package uk.sume.streamfolio.ui.screens
+
+import uk.sume.streamfolio.ui.navigation.openArticle
 
 import android.widget.Toast
 import androidx.compose.animation.*
@@ -357,9 +359,7 @@ fun SearchScreen(
                             ) { article ->
                                 val onTap = remember(article.link) {
                                     {
-                                        viewModel.selectArticleForDetail(article)
-                                        val encodedUrl = URLEncoder.encode(article.link, "UTF-8")
-                                        navController.navigate("detail_screen/$encodedUrl")
+                                        navController.openArticle(viewModel, article)
                                     }
                                 }
                                 val articleState = rememberUpdatedState(article)

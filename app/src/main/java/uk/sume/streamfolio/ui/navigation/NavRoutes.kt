@@ -26,6 +26,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import uk.sume.streamfolio.ui.components.BottomTab
 import uk.sume.streamfolio.ui.components.AppNavRail
 import uk.sume.streamfolio.ui.components.GlassmorphicNavBar
@@ -45,17 +46,27 @@ import java.net.URLEncoder
 fun AppNavigation(viewModel: NewsViewModel) {
     val navController = rememberNavController()
 
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+
+    // Two-pane layout: from 840dp wide, Home, Search and Saved show the list beside the article.
+    // (Plain Saved only: a collection's own screen stays single-pane.)
+    val screenWidthDp = LocalConfiguration.current.screenWidthDp
+    val showSplit = screenWidthDp >= SPLIT_PANE_MIN_WIDTH_DP && currentRoute in splitPaneRoutes
+    SideEffect { viewModel.isSplitLayoutActive = showSplit }
+
     val pendingUrl by viewModel.pendingArticleUrl.collectAsState()
     LaunchedEffect(pendingUrl) {
         pendingUrl?.let { url ->
             viewModel.setPendingArticleUrl(null)
-            val encodedUrl = URLEncoder.encode(url, "UTF-8")
-            navController.navigate("detail_screen/$encodedUrl")
+            if (viewModel.isSplitLayoutActive) {
+                viewModel.selectSplitArticle(url)
+            } else {
+                val encodedUrl = URLEncoder.encode(url, "UTF-8")
+                navController.navigate("detail_screen/$encodedUrl")
+            }
         }
     }
-
-    val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = navBackStackEntry?.destination?.route
 
     val bottomBarRoutes = listOf(
         BottomTab.HOME.route,
@@ -91,8 +102,17 @@ fun AppNavigation(viewModel: NewsViewModel) {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(start = if (showRail) 80.dp else 0.dp)
-                    .wrapContentWidth(Alignment.CenterHorizontally)
-                    .widthIn(max = if (isWide) 720.dp else Dp.Unspecified)
+                    .then(
+                        if (showSplit) {
+                            Modifier
+                                .wrapContentWidth(Alignment.Start)
+                                .width(SPLIT_LIST_PANE_WIDTH_DP.dp)
+                        } else {
+                            Modifier
+                                .wrapContentWidth(Alignment.CenterHorizontally)
+                                .widthIn(max = if (isWide) 720.dp else Dp.Unspecified)
+                        }
+                    )
             ) {
                 NavHost(
                     navController = navController,
@@ -434,6 +454,16 @@ fun AppNavigation(viewModel: NewsViewModel) {
         }
     }
 
+        if (showSplit) {
+            ArticlePane(
+                navController = navController,
+                viewModel = viewModel,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(start = 80.dp + SPLIT_LIST_PANE_WIDTH_DP.dp)
+            )
+        }
+
         if (showNavChrome) {
             val selectedTab = when (currentRoute) {
                 BottomTab.SEARCH.route -> BottomTab.SEARCH
@@ -497,7 +527,10 @@ fun AppNavigation(viewModel: NewsViewModel) {
                 targetOffsetY = { it / 2 },
                 animationSpec = spring(stiffness = Spring.StiffnessLow)
             ),
-            modifier = Modifier.align(Alignment.BottomCenter).padding(start = if (showRail) 80.dp else 0.dp).widthIn(max = if (isWide) 720.dp else Dp.Unspecified)
+            modifier = Modifier
+                .align(if (showSplit) Alignment.BottomStart else Alignment.BottomCenter)
+                .padding(start = if (showRail) 80.dp else 0.dp)
+                .widthIn(max = if (showSplit) SPLIT_LIST_PANE_WIDTH_DP.dp else if (isWide) 720.dp else Dp.Unspecified)
         ) {
             TtsMiniPlayer(
                 viewModel = viewModel,
@@ -540,6 +573,12 @@ fun AppNavigation(viewModel: NewsViewModel) {
     }
 }
 }
+
+private val splitPaneRoutes = setOf(
+    BottomTab.HOME.route,
+    BottomTab.SEARCH.route,
+    BottomTab.BOOKMARKS.route
+)
 
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.tabEnterTransition(): EnterTransition {
     val bottomTabs = listOf(
