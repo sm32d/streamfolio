@@ -13,7 +13,6 @@ object ShareLinks {
     const val HOST = "streamfolio.sume.uk"
     const val OPEN_PATH = "/open"
     private const val MAX_TITLE_CHARS = 200
-    private const val PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=uk.sume.streamfolio"
 
     fun buildShareText(title: String, articleLink: String): String {
         val articleUrl = UrlSecurityValidator.normalizeToHttps(articleLink) ?: articleLink
@@ -25,7 +24,7 @@ object ShareLinks {
             // Lets the web fallback page (landing/open.html) show which article was shared.
             .appendQueryParameter("title", title.take(MAX_TITLE_CHARS))
             .build()
-        return "$title\n\nRead more: $shareLink\n\nGet StreamFolio: $PLAY_STORE_URL"
+        return "$title\n\nRead more: $shareLink"
     }
 
     /** Returns the safe https article URL carried by a share link, or null if [data] isn't one. */

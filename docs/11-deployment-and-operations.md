@@ -60,7 +60,7 @@ landing/
 ├── changelog.html          # Release history and release notes
 ├── privacy.html            # Privacy policy (100% on-device data guarantee)
 ├── terms.html              # Terms of service
-├── open.html               # Share-link landing page (open in app / download / open in browser); same navbar, drawer, footer and card styling as privacy.html
+├── open.html               # Share-link landing page (open in app / download / open in browser); same navbar, drawer, footer and card styling as privacy.html; carries fixed (not per-article) Open Graph/Twitter tags with the StreamFolio logo, so chat apps show a branded link preview; the article title, publisher and icon are filled in by script and are not visible to preview bots
 ├── 404.html                # Custom not-found page, same shell as open.html (Vercel serves it automatically; uses absolute asset paths so it renders at any URL)
 ├── vercel.json             # Rewrites /open to /open.html
 ├── index.css               # Shared styles for every page: tokens (light/dark), self-hosted @font-face, buttons, navbar, drawer, legal/changelog, footer, `.action-card` (open/404)
