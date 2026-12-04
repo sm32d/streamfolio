@@ -2,6 +2,14 @@ package uk.sume.streamfolio.ui.theme
 
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+
+/**
+ * Legible glyph/text colour for content drawn on this colour. Material You can hand us very bright
+ * primary/secondary/tertiary roles, where a hard-coded white would be unreadable.
+ * The static brand blues stay below the threshold, so they keep white.
+ */
+fun Color.onContentColor(): Color = if (luminance() > 0.5f) Color(0xFF1B1B1F) else Color.White
 
 // StreamFolio Cobalt Blue Branding Palette (redefined to match the app icon gradient)
 val EmeraldPrimary = Color(0xFF1E88E5)    // Vibrant middle-blue from the icon

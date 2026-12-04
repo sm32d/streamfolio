@@ -1,5 +1,7 @@
 ﻿package uk.sume.streamfolio
 
+import uk.sume.streamfolio.ui.theme.onContentColor
+
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
@@ -384,7 +386,7 @@ fun WidgetConfigureScreen(
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text("Save Widget", fontWeight = FontWeight.Bold, color = Color.White)
+                    Text("Save Widget", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary.onContentColor())
                 }
             }
         }

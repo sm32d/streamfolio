@@ -1,4 +1,6 @@
-package uk.sume.streamfolio.ui.screens.settings
+﻿package uk.sume.streamfolio.ui.screens.settings
+
+import uk.sume.streamfolio.ui.theme.onContentColor
 
 import android.content.Intent
 import android.net.Uri
@@ -377,7 +379,7 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                         Icon(
                             imageVector = Icons.Default.Settings,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = MaterialTheme.colorScheme.primary.onContentColor(),
                             modifier = Modifier.size(22.dp)
                         )
                     }

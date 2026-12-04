@@ -1,4 +1,6 @@
-package uk.sume.streamfolio.ui.screens.settings
+﻿package uk.sume.streamfolio.ui.screens.settings
+
+import uk.sume.streamfolio.ui.theme.onContentColor
 
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
@@ -295,7 +297,7 @@ fun SettingsFeedsScreen(navController: NavController, viewModel: NewsViewModel) 
                                     Icon(
                                         imageVector = getCategoryIcon(category),
                                         contentDescription = null,
-                                        tint = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                                        tint = if (isSelected) MaterialTheme.colorScheme.primary.onContentColor() else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                                         modifier = Modifier.size(14.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
@@ -304,7 +306,7 @@ fun SettingsFeedsScreen(navController: NavController, viewModel: NewsViewModel) 
                                     text = category,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                                    color = if (isSelected) MaterialTheme.colorScheme.primary.onContentColor() else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                                 )
                             }
                         }

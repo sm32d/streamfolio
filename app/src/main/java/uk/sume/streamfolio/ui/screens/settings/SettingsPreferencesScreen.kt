@@ -1,4 +1,6 @@
-package uk.sume.streamfolio.ui.screens.settings
+﻿package uk.sume.streamfolio.ui.screens.settings
+
+import uk.sume.streamfolio.ui.theme.onContentColor
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -158,7 +160,7 @@ fun SettingsPreferencesScreen(navController: NavController, viewModel: NewsViewM
                                 Icon(
                                     imageVector = Icons.Default.Layers,
                                     contentDescription = null,
-                                    tint = Color.White,
+                                    tint = MaterialTheme.colorScheme.secondary.onContentColor(),
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -209,7 +211,7 @@ fun SettingsPreferencesScreen(navController: NavController, viewModel: NewsViewM
                                 Icon(
                                     imageVector = Icons.Default.Palette,
                                     contentDescription = null,
-                                    tint = Color.White,
+                                    tint = MaterialTheme.colorScheme.tertiary.onContentColor(),
                                     modifier = Modifier.size(20.dp)
                                 )
                             }

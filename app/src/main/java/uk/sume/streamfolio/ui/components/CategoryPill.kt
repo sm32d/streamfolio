@@ -1,4 +1,6 @@
-package uk.sume.streamfolio.ui.components
+﻿package uk.sume.streamfolio.ui.components
+
+import uk.sume.streamfolio.ui.theme.onContentColor
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -65,7 +67,7 @@ fun CategoryPill(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                    tint = if (isSelected) MaterialTheme.colorScheme.primary.onContentColor() else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
@@ -74,7 +76,7 @@ fun CategoryPill(
                 text = text,
                 fontSize = 13.sp,
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
+                color = if (isSelected) MaterialTheme.colorScheme.primary.onContentColor() else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
             )
             if (badgeCount != null && badgeCount > 0) {
                 Spacer(modifier = Modifier.width(6.dp))
@@ -82,7 +84,7 @@ fun CategoryPill(
                     modifier = Modifier
                         .clip(RoundedCornerShape(10.dp))
                         .background(
-                            if (isSelected) Color.White.copy(alpha = 0.25f)
+                            if (isSelected) MaterialTheme.colorScheme.primary.onContentColor().copy(alpha = 0.25f)
                             else MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
                         )
                         .padding(horizontal = 6.dp, vertical = 2.dp),
@@ -92,7 +94,7 @@ fun CategoryPill(
                         text = badgeCount.toString(),
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        color = if (isSelected) Color.White else MaterialTheme.colorScheme.primary
+                        color = if (isSelected) MaterialTheme.colorScheme.primary.onContentColor() else MaterialTheme.colorScheme.primary
                     )
                 }
             }

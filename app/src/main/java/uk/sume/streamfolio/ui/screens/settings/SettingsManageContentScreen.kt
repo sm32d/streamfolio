@@ -1,4 +1,6 @@
-package uk.sume.streamfolio.ui.screens.settings
+﻿package uk.sume.streamfolio.ui.screens.settings
+
+import uk.sume.streamfolio.ui.theme.onContentColor
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -120,7 +122,7 @@ fun SettingsManageContentScreen(navController: NavController, viewModel: NewsVie
                         Icon(
                             imageVector = Icons.Default.RssFeed,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = if (isDefaultFeedsEnabled) MaterialTheme.colorScheme.primary.onContentColor() else Color.White,
                             modifier = Modifier.size(20.dp)
                         )
                     }

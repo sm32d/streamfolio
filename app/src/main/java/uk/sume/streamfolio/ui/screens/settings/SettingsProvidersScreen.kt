@@ -1,4 +1,6 @@
-package uk.sume.streamfolio.ui.screens.settings
+﻿package uk.sume.streamfolio.ui.screens.settings
+
+import uk.sume.streamfolio.ui.theme.onContentColor
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -123,7 +125,7 @@ fun SettingsProvidersScreen(navController: NavController, viewModel: NewsViewMod
                         text = "Group by Region",
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
-                        color = if (!groupByCategory) Color.White else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                        color = if (!groupByCategory) MaterialTheme.colorScheme.primary.onContentColor() else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                     )
                 }
 
@@ -140,7 +142,7 @@ fun SettingsProvidersScreen(navController: NavController, viewModel: NewsViewMod
                         text = "Group by Category",
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
-                        color = if (groupByCategory) Color.White else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                        color = if (groupByCategory) MaterialTheme.colorScheme.primary.onContentColor() else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                     )
                 }
             }
@@ -172,7 +174,7 @@ fun SettingsProvidersScreen(navController: NavController, viewModel: NewsViewMod
                             text = "All regions",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (isAllSelected) Color.White else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                            color = if (isAllSelected) MaterialTheme.colorScheme.primary.onContentColor() else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                         )
                     }
@@ -190,7 +192,7 @@ fun SettingsProvidersScreen(navController: NavController, viewModel: NewsViewMod
                                 text = rName,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                                color = if (isSelected) MaterialTheme.colorScheme.primary.onContentColor() else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                             )
                         }
@@ -208,7 +210,7 @@ fun SettingsProvidersScreen(navController: NavController, viewModel: NewsViewMod
                             text = "All Categories",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (isAllSelected) Color.White else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                            color = if (isAllSelected) MaterialTheme.colorScheme.primary.onContentColor() else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                         )
                     }
@@ -228,7 +230,7 @@ fun SettingsProvidersScreen(navController: NavController, viewModel: NewsViewMod
                                 Icon(
                                     imageVector = getCategoryIcon(catName),
                                     contentDescription = null,
-                                    tint = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                                    tint = if (isSelected) MaterialTheme.colorScheme.primary.onContentColor() else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
@@ -236,7 +238,7 @@ fun SettingsProvidersScreen(navController: NavController, viewModel: NewsViewMod
                                     text = catName,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                                    color = if (isSelected) MaterialTheme.colorScheme.primary.onContentColor() else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                                 )
                             }
                         }

@@ -1,4 +1,6 @@
-package uk.sume.streamfolio.ui.screens
+﻿package uk.sume.streamfolio.ui.screens
+
+import uk.sume.streamfolio.ui.theme.onContentColor
 
 import uk.sume.streamfolio.ui.components.AppBottomSheet
 import uk.sume.streamfolio.ui.components.AppDropdownMenu
@@ -495,7 +497,7 @@ private fun ImportBackupStep(
             Icon(
                 imageVector = Icons.Default.Backup,
                 contentDescription = null,
-                tint = Color.White,
+                tint = MaterialTheme.colorScheme.primary.onContentColor(),
                 modifier = Modifier.size(36.dp)
             )
         }
@@ -655,7 +657,7 @@ private fun WelcomeStep(systemLocale: Locale) {
             Icon(
                 imageVector = Icons.Default.RssFeed,
                 contentDescription = null,
-                tint = Color.White,
+                tint = MaterialTheme.colorScheme.primary.onContentColor(),
                 modifier = Modifier.size(36.dp)
             )
         }
@@ -840,7 +842,7 @@ private fun DefaultFeedsAndCacheStep(
                     Icon(
                         imageVector = Icons.Default.RssFeed,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = MaterialTheme.colorScheme.primary.onContentColor(),
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -1237,7 +1239,7 @@ private fun AiFeaturesStep(
                     Icon(
                         imageVector = Icons.Default.AutoAwesome,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = MaterialTheme.colorScheme.primary.onContentColor(),
                         modifier = Modifier.size(20.dp)
                     )
                 }
