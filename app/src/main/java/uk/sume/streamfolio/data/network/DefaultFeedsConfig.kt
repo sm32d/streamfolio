@@ -83,8 +83,7 @@ object DefaultFeedsConfig {
             "Top Stories" to listOf(
                 "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=10416",
                 "https://www.straitstimes.com/news/singapore/rss.xml",
-                "https://mothership.sg/feed/",
-                "https://www.theindependent.sg/feed/"
+                "https://mothership.sg/feed/"
             ),
             "World" to listOf(
                 "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6311",
