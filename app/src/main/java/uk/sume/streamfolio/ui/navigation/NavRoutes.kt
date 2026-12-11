@@ -1,4 +1,4 @@
-﻿package uk.sume.streamfolio.ui.navigation
+package uk.sume.streamfolio.ui.navigation
 
 import androidx.compose.animation.*
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -14,6 +14,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
@@ -51,7 +53,6 @@ fun AppNavigation(viewModel: NewsViewModel) {
 
     // Two-pane layout: from 840dp wide, Home, Search and Saved show the list beside the article, and
     // Settings shows its list beside the chosen screen.
-    // (Plain Saved only: a collection's own screen stays single-pane.)
     val screenWidthDp = LocalConfiguration.current.screenWidthDp
     val showSplit = screenWidthDp >= SPLIT_PANE_MIN_WIDTH_DP && currentRoute in splitPaneRoutes
     val showSettingsSplit = showSplit && currentRoute == BottomTab.SETTINGS.route
@@ -87,6 +88,8 @@ fun AppNavigation(viewModel: NewsViewModel) {
     // Wide windows (tablet, landscape phone, large split-screen): navigation rail on the start edge and a
     // capped content column instead of a stretched phone layout.
     val isWide = LocalConfiguration.current.screenWidthDp >= 600
+    // Wide windows rebuild a larger Home/Saved tree on a tab switch; that first frame can take ~250 ms and would eat a 300 ms slide, so the slide runs longer there.
+    val tabSlideMs = if (isWide) 520 else 300
     val showBottomBar = showNavChrome && !isWide
     val showRail = showNavChrome && isWide
 
@@ -108,11 +111,16 @@ fun AppNavigation(viewModel: NewsViewModel) {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(start = if (showRail) 80.dp else 0.dp)
+                    // Every tab uses the same column width (start-aligned 380 dp list pane in split mode,
+                    // a centred capped column otherwise), so the tab slide transitions stay smooth.
                     .then(
                         if (showSplit) {
                             Modifier
                                 .wrapContentWidth(Alignment.Start)
                                 .width(SPLIT_LIST_PANE_WIDTH_DP.dp)
+                                // Slides stay inside the list column instead of sweeping over the
+                                // rail and the right pane.
+                                .then(Modifier.clipToBounds())
                         } else {
                             Modifier
                                 .wrapContentWidth(Alignment.CenterHorizontally)
@@ -132,8 +140,12 @@ fun AppNavigation(viewModel: NewsViewModel) {
                 }
                 composable(
                     route = BottomTab.HOME.route,
-                    enterTransition = { tabEnterTransition() },
-                    exitTransition = { tabExitTransition() }
+                    enterTransition = { tabEnterTransition(tabSlideMs) },
+                    exitTransition = { tabExitTransition(tabSlideMs) },
+                    // Going to Home pops the other tabs off the back stack, which uses the pop transitions;
+                    // without these it fell back to a plain fade while every other tab switch slides.
+                    popEnterTransition = { tabEnterTransition(tabSlideMs) },
+                    popExitTransition = { tabExitTransition(tabSlideMs) }
                 ) {
                     HomeScreen(
                         navController = navController,
@@ -144,8 +156,12 @@ fun AppNavigation(viewModel: NewsViewModel) {
                 }
                 composable(
                     route = BottomTab.SEARCH.route,
-                    enterTransition = { tabEnterTransition() },
-                    exitTransition = { tabExitTransition() }
+                    enterTransition = { tabEnterTransition(tabSlideMs) },
+                    exitTransition = { tabExitTransition(tabSlideMs) },
+                    // Going to Home pops the other tabs off the back stack, which uses the pop transitions;
+                    // without these it fell back to a plain fade while every other tab switch slides.
+                    popEnterTransition = { tabEnterTransition(tabSlideMs) },
+                    popExitTransition = { tabExitTransition(tabSlideMs) }
                 ) {
                     SearchScreen(
                         navController = navController,
@@ -156,8 +172,12 @@ fun AppNavigation(viewModel: NewsViewModel) {
                 }
                 composable(
                     route = BottomTab.BOOKMARKS.route,
-                    enterTransition = { tabEnterTransition() },
-                    exitTransition = { tabExitTransition() }
+                    enterTransition = { tabEnterTransition(tabSlideMs) },
+                    exitTransition = { tabExitTransition(tabSlideMs) },
+                    // Going to Home pops the other tabs off the back stack, which uses the pop transitions;
+                    // without these it fell back to a plain fade while every other tab switch slides.
+                    popEnterTransition = { tabEnterTransition(tabSlideMs) },
+                    popExitTransition = { tabExitTransition(tabSlideMs) }
                 ) {
                     BookmarkScreen(
                         navController = navController,
@@ -168,8 +188,12 @@ fun AppNavigation(viewModel: NewsViewModel) {
                 }
                 composable(
                     route = BottomTab.SETTINGS.route,
-                    enterTransition = { tabEnterTransition() },
-                    exitTransition = { tabExitTransition() }
+                    enterTransition = { tabEnterTransition(tabSlideMs) },
+                    exitTransition = { tabExitTransition(tabSlideMs) },
+                    // Going to Home pops the other tabs off the back stack, which uses the pop transitions;
+                    // without these it fell back to a plain fade while every other tab switch slides.
+                    popEnterTransition = { tabEnterTransition(tabSlideMs) },
+                    popExitTransition = { tabExitTransition(tabSlideMs) }
                 ) {
                     SettingsScreen(navController = navController, viewModel = viewModel)
                 }
@@ -464,10 +488,26 @@ fun AppNavigation(viewModel: NewsViewModel) {
             val paneModifier = Modifier
                 .fillMaxSize()
                 .padding(start = 80.dp + SPLIT_LIST_PANE_WIDTH_DP.dp)
-            if (showSettingsSplit) {
-                SettingsPane(viewModel = viewModel, modifier = paneModifier)
-            } else {
-                ArticlePane(navController = navController, viewModel = viewModel, modifier = paneModifier)
+            // Cross-fade between the Settings pane and the article pane so switching tabs does not swap
+            // the right side instantly while the list is still sliding.
+            AnimatedContent(
+                targetState = showSettingsSplit,
+                modifier = Modifier.fillMaxSize(),
+                transitionSpec = { fadeIn(tween(300)) togetherWith fadeOut(tween(300)) },
+                label = "splitPane"
+            ) { isSettingsPane ->
+                if (isSettingsPane) {
+                    SettingsPane(viewModel = viewModel, modifier = paneModifier)
+                } else {
+                    ArticlePane(
+                        navController = navController,
+                        viewModel = viewModel,
+                        modifier = paneModifier,
+                        emptyBody = if (currentRoute == BottomTab.BOOKMARKS.route) {
+                            "Open a collection on the left, then pick a story to read it here."
+                        } else null
+                    )
+                }
             }
         }
 
@@ -581,14 +621,17 @@ fun AppNavigation(viewModel: NewsViewModel) {
 }
 }
 
+// Saved is split on both the collection grid and a collection's article list, so every tab keeps the same
+// column width and the tab transitions can slide like on a phone.
 private val splitPaneRoutes = setOf(
     BottomTab.HOME.route,
     BottomTab.SEARCH.route,
     BottomTab.BOOKMARKS.route,
+    "bookmark_collection_detail/{listId}",
     BottomTab.SETTINGS.route
 )
 
-private fun AnimatedContentTransitionScope<NavBackStackEntry>.tabEnterTransition(): EnterTransition {
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.tabEnterTransition(durationMs: Int): EnterTransition {
     val bottomTabs = listOf(
         BottomTab.HOME.route,
         BottomTab.SEARCH.route,
@@ -611,11 +654,11 @@ private fun AnimatedContentTransitionScope<NavBackStackEntry>.tabEnterTransition
     
     return slideIntoContainer(
         direction,
-        animationSpec = tween(300, easing = FastOutSlowInEasing)
-    ) + fadeIn(animationSpec = tween(300))
+        animationSpec = tween(durationMs, easing = FastOutSlowInEasing)
+    ) + fadeIn(animationSpec = tween(durationMs))
 }
 
-private fun AnimatedContentTransitionScope<NavBackStackEntry>.tabExitTransition(): ExitTransition {
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.tabExitTransition(durationMs: Int): ExitTransition {
     val bottomTabs = listOf(
         BottomTab.HOME.route,
         BottomTab.SEARCH.route,
@@ -638,7 +681,7 @@ private fun AnimatedContentTransitionScope<NavBackStackEntry>.tabExitTransition(
     
     return slideOutOfContainer(
         direction,
-        animationSpec = tween(300, easing = FastOutSlowInEasing)
-    ) + fadeOut(animationSpec = tween(300))
+        animationSpec = tween(durationMs, easing = FastOutSlowInEasing)
+    ) + fadeOut(animationSpec = tween(durationMs))
 }
 

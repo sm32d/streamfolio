@@ -47,9 +47,16 @@ import uk.sume.streamfolio.ui.viewmodel.NewsViewModel
 fun ArticlePane(
     navController: NavController,
     viewModel: NewsViewModel,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    // Replaces the default empty-state line, e.g. on the Saved collection grid.
+    emptyBody: String? = null
 ) {
     val selectedUrl by viewModel.splitSelectedUrl.collectAsState()
+
+    // System back closes the open story first, like the X button, before leaving the screen.
+    androidx.activity.compose.BackHandler(enabled = selectedUrl != null) {
+        viewModel.selectSplitArticle(null)
+    }
 
     Box(modifier = modifier) {
         // Hairline between the list and the reader.
@@ -68,7 +75,7 @@ fun ArticlePane(
                     label = "articlePane"
                 ) { url ->
                     if (url == null) {
-                        NoStorySelected()
+                        NoStorySelected(emptyBody)
                     } else {
                         DetailScreen(
                             navController = navController,
@@ -86,7 +93,7 @@ fun ArticlePane(
 }
 
 @Composable
-private fun NoStorySelected() {
+private fun NoStorySelected(body: String? = null) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -110,7 +117,7 @@ private fun NoStorySelected() {
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = "Pick a headline from the list to read it here.",
+            text = body ?: "Pick a headline from the list to read it here.",
             fontSize = 14.sp,
             lineHeight = 20.sp,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),

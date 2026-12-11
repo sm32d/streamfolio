@@ -213,10 +213,21 @@ fun DetailScreen(
                     .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Back Button (Start aligned). In the article pane a same-size spacer keeps the
-                // Reader/Web switcher centred.
+                // Back Button (Start aligned). In the article pane it becomes a Close button that
+                // returns the pane to its "Select a story" state.
                 if (embedded) {
-                    Spacer(modifier = Modifier.size(48.dp))
+                    IconButton(
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            viewModel.selectSplitArticle(null)
+                        },
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Close,
+                            contentDescription = "Close article",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 } else {
                     IconButton(
                         onClick = {

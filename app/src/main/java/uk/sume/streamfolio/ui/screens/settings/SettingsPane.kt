@@ -1,6 +1,8 @@
 package uk.sume.streamfolio.ui.screens.settings
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -20,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -29,6 +32,18 @@ import uk.sume.streamfolio.ui.components.LocalShowSubPageBack
 import uk.sume.streamfolio.ui.viewmodel.NewsViewModel
 
 private val nestedRoutes = setOf("settings_reorder", "settings_providers")
+
+/**
+ * Decides the back arrow per screen, not for the whole pane, so a screen that is animating out keeps
+ * the arrow state it had (otherwise the parent flashes an arrow while Reorder slides in).
+ */
+@Composable
+private fun PaneRoute(route: String, selectedRoute: String, content: @Composable () -> Unit) {
+    CompositionLocalProvider(
+        LocalShowSubPageBack provides (route in nestedRoutes && route != selectedRoute),
+        content = content
+    )
+}
 
 /**
  * The right-hand pane of the two-pane Settings layout (wide windows): the screen picked in the list
@@ -78,26 +93,45 @@ fun SettingsPane(
                 .padding(start = 1.dp),
             contentAlignment = Alignment.TopCenter
         ) {
-            CompositionLocalProvider(LocalShowSubPageBack provides isNested) {
+            run {
                 NavHost(
                     navController = paneNav,
                     startDestination = remember { selectedRoute },
                     modifier = Modifier
                         .fillMaxHeight()
-                        .widthIn(max = 720.dp),
-                    enterTransition = { fadeIn(tween(200)) },
-                    exitTransition = { fadeOut(tween(150)) },
-                    popEnterTransition = { fadeIn(tween(200)) },
-                    popExitTransition = { fadeOut(tween(150)) }
+                        .widthIn(max = 720.dp)
+                        .clipToBounds(),
+                    // Picking another screen in the list cross-fades; opening or leaving a nested
+                    // screen (Manage Content to Reorder / Providers) slides like the single-pane app.
+                    enterTransition = {
+                        if (targetState.destination.route in nestedRoutes) {
+                            slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(300, easing = FastOutSlowInEasing))
+                        } else fadeIn(tween(200))
+                    },
+                    exitTransition = {
+                        if (targetState.destination.route in nestedRoutes) {
+                            slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(300, easing = FastOutSlowInEasing))
+                        } else fadeOut(tween(150))
+                    },
+                    popEnterTransition = {
+                        if (initialState.destination.route in nestedRoutes) {
+                            slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Right, tween(300, easing = FastOutSlowInEasing))
+                        } else fadeIn(tween(200))
+                    },
+                    popExitTransition = {
+                        if (initialState.destination.route in nestedRoutes) {
+                            slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Right, tween(300, easing = FastOutSlowInEasing))
+                        } else fadeOut(tween(150))
+                    }
                 ) {
-                    composable("settings_preferences") { SettingsPreferencesScreen(paneNav, viewModel) }
-                    composable("settings_gestures") { SettingsGesturesScreen(paneNav, viewModel) }
-                    composable("settings_categories") { SettingsManageContentScreen(paneNav, viewModel) }
-                    composable("settings_reorder") { SettingsReorderScreen(paneNav, viewModel) }
-                    composable("settings_providers") { SettingsProvidersScreen(paneNav, viewModel) }
-                    composable("settings_feeds") { SettingsFeedsScreen(paneNav, viewModel) }
-                    composable("settings_backup") { SettingsBackupScreen(paneNav, viewModel) }
-                    composable("settings_ai") { SettingsAiScreen(paneNav, viewModel) }
+                    composable("settings_preferences") { PaneRoute("settings_preferences", selectedRoute) { SettingsPreferencesScreen(paneNav, viewModel) } }
+                    composable("settings_gestures") { PaneRoute("settings_gestures", selectedRoute) { SettingsGesturesScreen(paneNav, viewModel) } }
+                    composable("settings_categories") { PaneRoute("settings_categories", selectedRoute) { SettingsManageContentScreen(paneNav, viewModel) } }
+                    composable("settings_reorder") { PaneRoute("settings_reorder", selectedRoute) { SettingsReorderScreen(paneNav, viewModel) } }
+                    composable("settings_providers") { PaneRoute("settings_providers", selectedRoute) { SettingsProvidersScreen(paneNav, viewModel) } }
+                    composable("settings_feeds") { PaneRoute("settings_feeds", selectedRoute) { SettingsFeedsScreen(paneNav, viewModel) } }
+                    composable("settings_backup") { PaneRoute("settings_backup", selectedRoute) { SettingsBackupScreen(paneNav, viewModel) } }
+                    composable("settings_ai") { PaneRoute("settings_ai", selectedRoute) { SettingsAiScreen(paneNav, viewModel) } }
                 }
             }
         }
