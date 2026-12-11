@@ -17,3 +17,7 @@ local.properties
 # Per-machine tooling config
 .claude/settings.local.json
 .impeccable/config.local.json
+
+# Locally built APKs / outputs
+/app/release/
+/app/debug/
