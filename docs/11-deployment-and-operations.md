@@ -71,6 +71,8 @@ landing/
 
 Design notes (verified against the code, 2026-12-04): the site uses a calm editorial system (warm paper/ink palette, one blue accent, flat surfaces, no gradients, glows or glass). The home page has no waitlist, hero tabs or toast code. The "From the closed beta" quotes on `index.html` are attributed to "Closed beta tester" (no names). Per the project owner they are closed-beta feedback; they are not recorded elsewhere in the repo.
 
+Footer (verified 2026-12-12): every page footer shows "Made with [heart] in Singapore" (`.made-in` in `index.css`) under the copyright line. The heart is inline SVG labelled "heart" and coloured by the `--heart` token, which is used only for this mark. The footer markup is repeated in each HTML file, so change all six together.
+
 ### Static Hosting Guide
 The `landing/` directory can be deployed directly to any static web host:
 ```powershell

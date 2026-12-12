@@ -19,6 +19,7 @@
     --accent-ink: #0E1116;
     --accent-text: #6CB6F2;
     --footer-bg: #0A0D11;
+    --heart: #E5484D;
     --navbar-bg: rgba(14, 17, 22, 0.97);
 
     --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
@@ -40,6 +41,7 @@
     --accent-ink: #FFFFFF;
     --accent-text: #0B5CAD;
     --footer-bg: #ECE7DB;
+    --heart: #C8202F;
     --navbar-bg: rgba(246, 243, 236, 0.97);
     color-scheme: light;
 }
@@ -278,6 +280,8 @@ a { color: inherit; }
 .footer-container { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
 .footer-brand { display: flex; flex-direction: column; gap: 8px; }
 .footer-brand p { color: var(--ink-subtle); font-size: 14px; }
+.footer-brand .made-in { display: flex; align-items: center; gap: 0.4em; color: var(--ink-muted); }
+.made-in svg { flex: none; color: var(--heart); }
 .footer-links { display: flex; align-items: center; gap: 4px 20px; flex-wrap: wrap; }
 .footer-link { color: var(--ink-muted); text-decoration: none; padding: 10px 0; }
 .footer-link:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
