@@ -59,13 +59,15 @@ object UrlSecurityValidator {
     fun normalizeUrl(url: String): String? {
         val trimmed = url.trim()
         if (trimmed.isBlank()) return null
-        return if (trimmed.startsWith("http://", ignoreCase = true) ||
+        if (trimmed.startsWith("http://", ignoreCase = true) ||
             trimmed.startsWith("https://", ignoreCase = true)
         ) {
-            trimmed
-        } else {
-            "https://$trimmed"
+            return trimmed
         }
+        // Some other explicit scheme (ftp://, file://, ...): refuse rather than prefixing "https://",
+        // which would turn "ftp://host/x" into a request to a host literally named "ftp".
+        if (Regex("^[a-zA-Z][a-zA-Z0-9+.-]*://").containsMatchIn(trimmed)) return null
+        return "https://$trimmed"
     }
 
     /**
@@ -94,31 +96,56 @@ object UrlSecurityValidator {
      * Returns true if the resolved IP address is not loopback/link-local/site-local.
      */
     fun isResolvedAddressSafe(address: InetAddress): Boolean {
-        return !(address.isLoopbackAddress || address.isLinkLocalAddress || address.isSiteLocalAddress)
+        if (address.isAnyLocalAddress || address.isLoopbackAddress ||
+            address.isLinkLocalAddress || address.isSiteLocalAddress || address.isMulticastAddress
+        ) return false
+
+        val bytes = address.address
+        return when (bytes.size) {
+            // Same reserved IPv4 ranges as the literal-host check (covers 100.64.0.0/10, 240.0.0.0/4, ...).
+            4 -> !isBlockedIpv4(bytes[0].toInt() and 0xFF, bytes[1].toInt() and 0xFF, bytes[2].toInt() and 0xFF)
+            // IPv6 unique-local fc00::/7 (isSiteLocalAddress only covers the deprecated fec0::/10).
+            16 -> (bytes[0].toInt() and 0xFE) != 0xFC
+            else -> false
+        }
     }
 
+    private val NUMERIC_HOST = Regex("""^(0x[0-9a-f]+|\d+)(\.(0x[0-9a-f]+|\d+))*$""")
+    private val DOTTED_QUAD = Regex("""^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$""")
+
     private fun isLiteralPrivateOrLoopbackIp(host: String): Boolean {
-        if (!host.matches(Regex("""^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$"""))) return false
+        // IPv6 literal (OkHttp reports it without brackets). A ':' means no DNS lookup happens here.
+        if (host.contains(':')) {
+            val address = runCatching { InetAddress.getByName(host) }.getOrNull() ?: return true
+            return !isResolvedAddressSafe(address)
+        }
+
+        if (!DOTTED_QUAD.matches(host)) {
+            // Shorthand forms such as "2130706433", "0x7f.1" or "127.1" can be read as an IP address by
+            // the system resolver, so refuse anything numeric that is not a plain dotted quad.
+            return NUMERIC_HOST.matches(host)
+        }
 
         val octets = host.split(".").map { it.toIntOrNull() ?: return false }
         if (octets.any { it !in 0..255 }) return false
 
-        val (a, b, c, d) = octets
-        return when {
-            a == 127 -> true
-            a == 10 -> true
-            a == 172 && b in 16..31 -> true
-            a == 192 && b == 168 -> true
-            a == 169 && b == 254 -> true
-            a == 100 && b in 64..127 -> true
-            a == 0 -> true
-            a == 192 && b == 0 && c == 0 -> true
-            a == 192 && b == 0 && c == 2 -> true
-            a == 198 && (b == 18 || b == 19) -> true
-            a == 198 && b == 51 && c == 100 -> true
-            a == 203 && b == 0 && c == 113 -> true
-            a in 240..255 -> true
-            else -> false
-        }
+        return isBlockedIpv4(octets[0], octets[1], octets[2])
+    }
+
+    private fun isBlockedIpv4(a: Int, b: Int, c: Int): Boolean = when {
+        a == 127 -> true
+        a == 10 -> true
+        a == 172 && b in 16..31 -> true
+        a == 192 && b == 168 -> true
+        a == 169 && b == 254 -> true
+        a == 100 && b in 64..127 -> true
+        a == 0 -> true
+        a == 192 && b == 0 && c == 0 -> true
+        a == 192 && b == 0 && c == 2 -> true
+        a == 198 && (b == 18 || b == 19) -> true
+        a == 198 && b == 51 && c == 100 -> true
+        a == 203 && b == 0 && c == 113 -> true
+        a in 224..255 -> true
+        else -> false
     }
 }

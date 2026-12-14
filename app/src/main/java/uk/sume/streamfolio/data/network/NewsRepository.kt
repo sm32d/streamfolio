@@ -55,7 +55,16 @@ class NewsRepository(private val context: Context) {
         .readTimeout(10, TimeUnit.SECONDS)
         .followRedirects(true)
         .followSslRedirects(true)
-        .addInterceptor(SsrfProtectionInterceptor())
+        .addInterceptor(
+            UserAgentFallbackInterceptor(
+                UserAgentFallbackInterceptor.appUserAgent(
+                    runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
+                )
+            )
+        )
+        // Network interceptor + DNS filter so redirect targets and rebinding are checked too.
+        .dns(SsrfSafeDns())
+        .addNetworkInterceptor(SsrfProtectionInterceptor())
         .build()
 
     private val userAgent = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"

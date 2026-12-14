@@ -4,10 +4,13 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import android.graphics.Color
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.viewmodel.compose.viewModel
 import android.content.Intent
 import androidx.lifecycle.ViewModelProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.work.*
@@ -24,7 +27,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // Transparent on Android 8-9 too; the library default there is a tinted scrim.
+        enableEdgeToEdge(
+            navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
+        )
         requestHighestRefreshRate()
 
         viewModel = ViewModelProvider(this)[NewsViewModel::class.java]
@@ -35,6 +41,14 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val useDynamicColors by viewModel.useDynamicColors.collectAsState()
+            // The system draws the splash before this code runs, so record the matching one for next launch.
+            LaunchedEffect(useDynamicColors) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    splashScreen.setSplashScreenTheme(
+                        if (useDynamicColors) R.style.Theme_News_DynamicSplash else R.style.Theme_News
+                    )
+                }
+            }
             NewsTheme(dynamicColor = useDynamicColors) {
                 AppNavigation(viewModel = viewModel)
             }

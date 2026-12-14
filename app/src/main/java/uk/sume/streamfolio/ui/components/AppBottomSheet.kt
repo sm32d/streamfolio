@@ -1,6 +1,10 @@
 package uk.sume.streamfolio.ui.components
 
+import android.os.Build
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -87,6 +91,14 @@ fun AppBottomSheet(
         containerColor = MaterialTheme.colorScheme.surface,
         dragHandle = { BottomSheetDefaults.DragHandle() }
     ) {
+        // The sheet has its own window, which keeps Android's navigation-bar scrim unless told otherwise.
+        val view = LocalView.current
+        SideEffect {
+            val window = ((view as? DialogWindowProvider) ?: (view.parent as? DialogWindowProvider))?.window
+            if (window != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                window.isNavigationBarContrastEnforced = false
+            }
+        }
         var body = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()

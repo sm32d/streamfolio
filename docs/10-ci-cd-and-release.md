@@ -9,8 +9,8 @@
 ## 1. Pipeline Status & External Infrastructure
 
 > [!NOTE]
-> **Status: Unknown / Externally Managed**  
-> The repository does not currently contain committed CI/CD workflow definitions (e.g. `.github/workflows/` or `.gitlab-ci.yml`). Builds, version updates, and Google Play Store releases are executed locally via Gradle CLI and developer scripts.
+> **Status: PR validation in repo, releases manual.**  
+> [`.github/workflows/android-ci.yml`](file:///d:/News/.github/workflows/android-ci.yml) (added 2026-12-11) runs `lintDebug` and `testDebugUnitTest -PskipLiveFeedTests` on pushes and pull requests to `master`, and uploads the reports. A weekly schedule (Mondays 06:00 UTC) and manual dispatch run the live `DefaultFeedsTest` instead. The workflow has **not yet run on GitHub**; `lintDebug` passes locally against `app/lint-baseline.xml`, but the workflow itself is unverified on GitHub (`Unknown / Requires Confirmation`). `gradlew` is stored without the executable bit, so the workflow runs `chmod +x gradlew`. Version updates, signing, release bundles and Google Play uploads are still executed locally via Gradle CLI and `update-version.ps1`.
 
 ---
 
@@ -120,43 +120,13 @@ apksigner verify app-release-signed.apk
 
 ---
 
-## 6. Recommended GitHub Actions CI/CD Pipeline
+## 6. GitHub Actions CI
 
-To automate pull request validation and automated release builds, add the following workflow at `.github/workflows/android-ci.yml`:
+The committed workflow is [`.github/workflows/android-ci.yml`](file:///d:/News/.github/workflows/android-ci.yml). Jobs:
 
-```yaml
-name: Android CI / CD
+| Job | Trigger | Steps |
+| :--- | :--- | :--- |
+| `build-and-test` | push / PR to `master`, manual | `chmod +x gradlew`, `./gradlew lintDebug`, `./gradlew testDebugUnitTest -PskipLiveFeedTests`, upload reports |
+| `live-feed-check` | weekly (Mon 06:00 UTC), manual | `./gradlew testDebugUnitTest --tests "uk.sume.news.DefaultFeedsTest"` |
 
-on:
-  push:
-    branches: [ main ]
-    tags: [ 'v*' ]
-  pull_request:
-    branches: [ main ]
-
-jobs:
-  build-and-test:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-          cache: 'gradle'
-
-      - name: Grant Execute Permission to Gradlew
-        run: chmod +x gradlew
-
-      - name: Run Static Analysis & Lint
-        run: ./gradlew lintDebug
-
-      - name: Run Unit Tests
-        run: ./gradlew testDebugUnitTest
-
-      - name: Build Release Bundle
-        run: ./gradlew bundleRelease
-```
+`-PskipLiveFeedTests` is handled in `app/build.gradle.kts` (`tasks.withType<Test>` filter) and excludes the three live-network tests. There is no release build or signing in CI (signing keys are not stored in the repo); instrumented tests (`MigrationTest`) are not run in CI because they need an emulator.

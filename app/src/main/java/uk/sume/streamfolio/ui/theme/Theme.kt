@@ -99,9 +99,12 @@ fun NewsTheme(
         SideEffect {
             val window = (view.context as? Activity)?.window
             if (window != null) {
-                window.statusBarColor = android.graphics.Color.TRANSPARENT
-                window.navigationBarColor = android.graphics.Color.TRANSPARENT
-                
+                // enableEdgeToEdge() leaves Android's contrast scrim on, which greys the app colour
+                // behind 3-button navigation. NavRoutes protects screens that have no tab bar.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    window.isNavigationBarContrastEnforced = false
+                }
+
                 val windowInsetsController = WindowCompat.getInsetsController(window, view)
                 windowInsetsController.isAppearanceLightStatusBars = !darkTheme
                 windowInsetsController.isAppearanceLightNavigationBars = !darkTheme

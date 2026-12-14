@@ -16,8 +16,11 @@ app/src/
 │   ├── DefaultFeedsTest.kt             # Live network feed verification & cleartext redirect audit
 │   └── ExampleUnitTest.kt              # Baseline smoke test
 └── androidTest/java/uk/sume/news/      # Instrumented Device Tests (Requires physical device or AVD)
-    └── ExampleInstrumentedTest.kt      # Android context & package verification
+    ├── ExampleInstrumentedTest.kt      # Android context & package verification
+    └── MigrationTest.kt                # Room migrations 5→9 against exported schemas (app/schemas)
 ```
+
+Additional JVM test files (added 2026-12-11): `LinkOnlySourcesTest.kt` (see section 5), `UrlSecurityValidatorTest.kt` (SSRF URL/IP/DNS rules), `SsrfProtectionInterceptorTest.kt` (MockWebServer, `testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")`), `RssParserTest.kt` (RSS 2.0, Atom, malformed/empty/sitemap input, XXE, OPML, `sample_xml/` fixtures).
 
 ---
 
@@ -36,7 +39,30 @@ All test commands should be executed from the **project root directory** (`d:/Ne
 
 # Run curated feed validation test suite (Requires active internet connection)
 ./gradlew testDebugUnitTest --tests "uk.sume.news.DefaultFeedsTest"
+
+# Offline run, as CI does: skips the three live-network DefaultFeedsTest tests
+./gradlew testDebugUnitTest -PskipLiveFeedTests
 ```
+
+Last full offline run (2026-12-11, `-PskipLiveFeedTests`): 44 tests, 0 failures. On 2026-12-14, after the AGP 9.5.3 upgrade: 46 tests, 0 failures, `lintDebug` passed, and `MigrationTest` passed on a device (3 tests).
+
+### Running Migration Tests (device or emulator)
+
+```powershell
+./gradlew connectedDebugAndroidTest
+```
+
+`MigrationTest` passed on a CPH2651 device on 2026-12-14 (3 tests), on AGP 9.5.3 with Room 2.8.5. `room-testing` 2.8.5 needs `kotlinx-serialization` 1.8.1, so `app/build.gradle.kts` raises it with a `debugImplementation` constraint; without it the tests fail with `AbstractMethodError`.
+
+> `connectedDebugAndroidTest` uninstalls the app under test afterwards, which wipes the debug app's data. To keep it, install only the test APK and run it directly:
+>
+> ```powershell
+> ./gradlew assembleDebugAndroidTest
+> adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+> adb shell am instrument -w -e class uk.sume.news.MigrationTest uk.sume.streamfolio.debug.test/androidx.test.runner.AndroidJUnitRunner
+> ```
+
+Exported schemas are exposed to it through `sourceSets.androidTest.assets` in `app/build.gradle.kts`.
 
 ### Running Instrumented UI Tests
 
@@ -53,6 +79,8 @@ All test commands should be executed from the **project root directory** (`d:/Ne
 
 # Reports generated at: app/build/reports/lint-results-debug.html
 ```
+
+`app/lint-baseline.xml` (added 2026-12-11) records the findings that existed then (4 errors, 117 warnings, 8 hints, none fixed), so `lintDebug` and CI fail only on new issues. The recorded errors are in `SettingsProvidersScreen.kt:70` (StateFlow `.value` in composition), `NavRoutes.kt:105` (unused Scaffold padding) and `streamfolio_widget*.xml:49` (`android:tint` vs `app:tint`); they are real and still to fix. Regenerate with `./gradlew updateLintBaseline`.
 
 ---
 
@@ -82,9 +110,10 @@ The following critical application paths currently lack automated unit test cove
 
 | Target Component | Untested Behavior | Recommended Test Implementation | Priority |
 | :--- | :--- | :--- | :--- |
-| **`UrlSecurityValidator`** | SSRF blocking for private IP ranges, link-local addresses, and cloud metadata hostnames. | Unit tests asserting `isUrlSafe()` returns `false` for `127.0.0.1`, `10.0.0.1`, `192.168.1.1`, `169.254.169.254`, and `metadata.google.internal`. | **High** |
-| **`RssParser`** | Atom 1.0 vs RSS 2.0 XML parsing, OPML parsing, and XXE docdecl suppression. | Unit test suite with static XML fixtures under `sample_xml/`. | **High** |
-| **`Room Migrations`** | Schema migration integrity across database versions 5 $\rightarrow$ 6 $\rightarrow$ 7 $\rightarrow$ 8. | AndroidX `MigrationTestHelper` instrumented tests verifying data retention on real SQLite migrations. | **Medium** |
+| ~~`UrlSecurityValidator`~~ | **Covered** by `UrlSecurityValidatorTest` and `SsrfProtectionInterceptorTest` (IPv4/IPv6 literals, shorthand hosts, DNS filter, loopback block). Redirects from an allowed host to a blocked one are covered (2026-12-14) by injecting the address check and using `127.0.0.1` / `127.0.0.2` (needs `127.0.0.2` bindable: Linux and Windows, not default macOS). | — | Done |
+| ~~`RssParser`~~ | **Covered** by `RssParserTest` (RSS 2.0, Atom, truncated/empty/sitemap input, XXE, OPML, fixtures). `OpmlHelper` (uses `android.util.Xml`) is not covered. | — | Done |
+| **`Room Migrations`** | `MigrationTest` (instrumented) covers 5→6, 5→9 with data retention, and 8→9. Passed on a device 2026-12-14. Migrations 6→7 and 7→8 are only exercised as part of 5→9. | Add single-step tests for 6→7 and 7→8. | **Low** |
+| **Link-only withdrawal purge** | `purgeLinkOnlySource` / `refreshSourceConfigIfDue` have no automated test; not tested end to end against the live `sources.json` URL. | Inject the HTTP client and DAOs so the purge can be unit tested; manual test by flipping `enabled` on a throwaway branch URL. | **Medium** |
 | **`TtsPlaybackManager`** | Audio playlist queue restoration from Room DB across process death. | Unit test verifying queue indexing and links JSON deserialization. | **Medium** |
 | **`NewsViewModel`** | StateFlow emissions during category selection and pull-to-refresh. | Coroutine `Turbine` test asserting UI state flows. | **Low** |
 
@@ -104,4 +133,6 @@ The following critical application paths currently lack automated unit test cove
 
 JVM tests use the real `org.json` (`testImplementation("org.json:json:20231013")`) because `android.jar` only provides non-functional stubs. Not covered by automated tests: the network fetch path, the purge on withdrawal, and the Detail screen behavior (these need manual verification on a device).
 
-**Known failing test:** `BackupHelperTest.testSerializationDeserialization` fails at `BackupHelperTest.kt:114` (`is_ai_enabled` read back as `false`) when run with the real `org.json`. Before `org.json` was added to the test classpath it could not run at all on the stubbed `JSONObject`. Whether it passed in any earlier setup is `Unknown / Requires Confirmation`.
+**Backup test (fixed 2026-12-11):** `BackupHelperTest.testSerializationDeserialization` used to fail at `is_ai_enabled`. Cause was the test's `MockSharedPreferences`: `apply()` was a no-op and each `edit()` reset the editor to the last saved snapshot, so a second preference write discarded the first. `BackupHelper` itself was correct. The mock editor now writes through on `apply()`/`commit()`.
+
+**Live feed tests:** the three live `DefaultFeedsTest` tests depend on publisher sites. On 2026-12-14 the cause of most 403/406/302 responses turned out to be the browser User-Agent: the app and this test now retry as `StreamFolio/<version>` (`UserAgentFallbackInterceptor`, covered by `UserAgentFallbackInterceptorTest`). Daily Maverick refused both and was replaced by GroundUp (ZA). `mothership.sg/feed/` serves a sitemap, not RSS, and was removed from the SG list. Nine affected feeds, their first article page and images were checked on a device (Singapore network). Full run that day: 53 tests, 1 failure, a one-off empty response from Business Times that returned 54 items on three rechecks.

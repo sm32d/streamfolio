@@ -7,6 +7,7 @@ import org.junit.Test
 import uk.sume.streamfolio.data.network.DefaultFeedsConfig
 import uk.sume.streamfolio.data.network.LinkOnlySources
 import uk.sume.streamfolio.data.network.RssParser
+import uk.sume.streamfolio.data.network.UserAgentFallbackInterceptor
 import java.net.URI
 import java.util.concurrent.TimeUnit
 
@@ -17,6 +18,8 @@ class DefaultFeedsTest {
         .readTimeout(15, TimeUnit.SECONDS)
         .followRedirects(true)
         .followSslRedirects(true)
+        // Same retry the app applies, so publishers that refuse the browser identity are judged fairly.
+        .addInterceptor(UserAgentFallbackInterceptor(UserAgentFallbackInterceptor.appUserAgent("test")))
         .build()
 
     private val clientNoRedirect = OkHttpClient.Builder()
@@ -40,10 +43,9 @@ class DefaultFeedsTest {
     )
 
     // Feeds that work in the app but get blocked in unit tests (geo-blocking, bot detection, etc.)
-    private val knownFlakyFeeds = setOf(
-        "economictimes.indiatimes.com",  // 404 in unit test, works in app
-        "arabnews.com"                    // 403 in unit test, works in app
-    )
+    // Empty since 2026-12-14: the former entries pass with the User-Agent retry.
+    // Do not add a feed here unless it has been seen working in the app.
+    private val knownFlakyFeeds = emptySet<String>()
 
     private fun isKnownFlaky(url: String): Boolean = knownFlakyFeeds.any { url.contains(it) }
 

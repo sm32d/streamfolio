@@ -48,13 +48,27 @@ class BackupHelperTest {
             map.clear()
             return this
         }
-        override fun commit(): Boolean = true
-        override fun apply() {}
+        // Writes through to the owning preferences, like the real SharedPreferences editor.
+        // (Previously apply() was a no-op and every edit() reset the editor to the last saved
+        // snapshot, so a second preference write silently discarded the first one.)
+        var onCommit: (Map<String, Any>) -> Unit = {}
+        override fun commit(): Boolean {
+            onCommit(map)
+            return true
+        }
+        override fun apply() {
+            onCommit(map)
+        }
     }
 
     private class MockSharedPreferences : SharedPreferences {
         val map = HashMap<String, Any>()
-        val editor = MockEditor()
+        val editor = MockEditor().also { e ->
+            e.onCommit = { committed ->
+                map.clear()
+                map.putAll(committed)
+            }
+        }
 
         override fun getAll(): Map<String, *> = map
         override fun getString(key: String, defValue: String?): String? = (map[key] as? String) ?: defValue

@@ -3,9 +3,9 @@
 <div align="left">
 
 [![Android Platform](https://img.shields.io/badge/Platform-Android%208.0%2B%20(API%2026%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com/)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.2.10-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![Jetpack Compose](https://img.shields.io/badge/UI-Jetpack%20Compose%20M3-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)](https://developer.android.com/jetpack/compose)
-[![Room Database](https://img.shields.io/badge/Database-Room%202.6.1%20(SQLite%20v8)-F4511E?style=for-the-badge&logo=sqlite&logoColor=white)](https://developer.android.com/training/data-storage/room)
+[![Room Database](https://img.shields.io/badge/Database-Room%202.8.5%20(SQLite%20v9)-F4511E?style=for-the-badge&logo=sqlite&logoColor=white)](https://developer.android.com/training/data-storage/room)
 [![License](https://img.shields.io/badge/License-GPL--3.0-blue?style=for-the-badge)](LICENSE)
 [![Get it on Google Play](https://img.shields.io/badge/Google_Play-StreamFolio-green?style=for-the-badge&logo=google-play)](https://play.google.com/store/apps/details?id=uk.sume.streamfolio)
 
@@ -83,12 +83,12 @@ Comprehensive architectural, operational, security, and developer documentation 
 
 | Domain | Technology / Library | Version |
 | :--- | :--- | :--- |
-| **Language & Toolchain** | Kotlin | `2.0.21` (Java 11 target) |
-| **Android Gradle Plugin** | AGP | `8.13.2` |
+| **Language & Toolchain** | Kotlin | `2.2.10` (Java 11 target) |
+| **Android Gradle Plugin** | AGP | `9.5.3` (Gradle 9.6.0, built-in Kotlin) |
 | **SDK Levels** | Compile: 36, Target: 36, Min: 26 | Android 8.0 Oreo to Android 16 Preview |
-| **UI Toolkit** | Jetpack Compose BOM | `2025.05.00` |
+| **UI Toolkit** | Jetpack Compose BOM | `2025.10.01` |
 | **Design System** | Material Design 3 | Compose M3 (`androidx.compose.material3`) |
-| **Local Persistence** | AndroidX Room | `2.6.1` (SQLite Schema v8) |
+| **Local Persistence** | AndroidX Room | `2.8.5` (SQLite Schema v9) |
 | **Networking & Security** | Square OkHttp | `4.12.0` (with custom `SsrfProtectionInterceptor`) |
 | **HTML / XML Parsers** | Jsoup & XmlPullParser | `1.18.1` / Standard XML pull |
 | **Image Loading** | Coil Compose & GIF | `2.7.0` |
@@ -102,7 +102,7 @@ Comprehensive architectural, operational, security, and developer documentation 
 ## 🚀 Quick Start Guide
 
 ### Prerequisites
-- **JDK 17 or 21** installed and configured (`JAVA_HOME`).
+- **JDK 17 or 21** (AGP 9 minimum is 17) installed and configured (`JAVA_HOME`).
 - **Android Studio** (Ladybug 2024.2.1+ or Koala).
 - **Android API 36 SDK Platform** installed via Android Studio SDK Manager.
 

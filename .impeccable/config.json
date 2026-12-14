@@ -5,5 +5,20 @@
       "maxFindings": 5,
       "maxChars": 8000
     }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "marketing-buzzword",
+        "value": "*",
+        "files": [
+          "landing/index.html"
+        ],
+        "createdAt": "2026-12-12T15:26:27.940Z",
+        "reason": "Agent: the match is 'game-changer' inside a closed beta tester quote at landing/index.html:278; quoted feedback is not rewritten. docs/11 records these quotes as closed-beta feedback per the project owner."
+      }
+    ]
   }
 }

@@ -13,12 +13,12 @@ Before setting up the repository locally, ensure the following tools and SDK com
 | Tool / Dependency | Required Version | Purpose | Verification Command |
 | :--- | :--- | :--- | :--- |
 | **Operating System** | Windows 10/11, macOS (Apple Silicon/Intel), or Linux (x86_64) | Host OS | `cmd.exe /c ver` (Windows) or `uname -a` |
-| **Java Development Kit (JDK)** | JDK 11, 17, or 21 (Temurin / Oracle / Zulu) | Gradle build execution & Kotlin compilation | `java -version` |
+| **Java Development Kit (JDK)** | JDK 17 or 21 (Temurin / Oracle / Zulu) | Gradle build execution & Kotlin compilation | `java -version` |
 | **Android Studio** | Android Studio Ladybug (2024.2.1+) or Koala / Jellyfish | Primary IDE & Android SDK Manager | `Studio -> Help -> About` |
 | **Android SDK Platform** | **Android API 36** (Android 16 / Vanilla Ice Cream Preview) | Target & Compile SDK | Android Studio SDK Manager |
 | **Android SDK Build-Tools** | `36.0.0` or `34.0.0+` | DEX compilation & AAPT2 resource packing | Android Studio SDK Manager |
 | **Android NDK** | *Not Required* | Pure Kotlin/Java codebase (no C++ JNI) | N/A |
-| **Gradle Wrapper** | Included in repository (`gradle-8.x`) | Deterministic build automation | `./gradlew --version` |
+| **Gradle Wrapper** | Included in repository (`gradle-9.6.0`) | Deterministic build automation | `./gradlew --version` |
 
 ---
 
@@ -142,11 +142,11 @@ adb shell am start -n uk.sume.streamfolio.debug/uk.sume.streamfolio.MainActivity
 
 ### Issue 3: Unit Tests Blocked or Flaky in `DefaultFeedsTest`
 - **Cause:** `DefaultFeedsTest` makes live network calls to verify all curated RSS publisher feeds. Strict firewalls, proxies, or rate-limited endpoints (`economictimes.indiatimes.com`, `arabnews.com`) can cause network timeouts.
-- **Fix:** The test suite handles known flaky feeds gracefully via `knownFlakyFeeds` filtering. For offline testing, run isolated non-network tests:
+- **Fix:** The test client applies the app's User-Agent retry. `knownFlakyFeeds` is currently empty; add to it only feeds seen working in the app. For offline testing, run isolated non-network tests:
   ```powershell
   ./gradlew testDebugUnitTest --tests "uk.sume.news.BackupHelperTest"
   ```
 
 ### Issue 4: KAPT Schema Directory Warning
-- **Cause:** KAPT room schema export configured in `app/build.gradle.kts` (`room.schemaLocation = "$projectDir/schemas"`).
+- **Cause:** KAPT (the `com.android.legacy-kapt` plugin, needed with AGP 9 built-in Kotlin) room schema export configured in `app/build.gradle.kts` (`room.schemaLocation = "$projectDir/schemas"`).
 - **Fix:** Ensure `app/schemas` directory is preserved in git. Schemas are committed for Room schema migration validation.

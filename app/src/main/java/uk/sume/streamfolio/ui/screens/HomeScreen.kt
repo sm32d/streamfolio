@@ -1000,7 +1000,6 @@ fun TrendingCard(
         }
 
         // Floating actions button row at the top-right (secondary actions only)
-        var isBookmarked by remember(article.isBookmarked) { mutableStateOf(article.isBookmarked) }
         Row(
             modifier = Modifier
                 .align(Alignment.TopEnd)
@@ -1025,14 +1024,13 @@ fun TrendingCard(
             IconButton(
                 onClick = {
                     onBookmarkClick()
-                    isBookmarked = !isBookmarked
                 },
                 modifier = Modifier
                     .size(40.dp)
                     .background(Color.Black.copy(alpha = 0.4f), CircleShape)
             ) {
                 Icon(
-                    imageVector = if (isBookmarked) Icons.Filled.Bookmark else Icons.Outlined.BookmarkAdd,
+                    imageVector = if (article.isBookmarked) Icons.Filled.Bookmark else Icons.Outlined.BookmarkAdd,
                     contentDescription = "Bookmark",
                     tint = Color.White,
                     modifier = Modifier.size(20.dp)

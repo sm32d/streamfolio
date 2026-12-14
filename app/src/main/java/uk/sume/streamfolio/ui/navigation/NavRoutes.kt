@@ -10,6 +10,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -509,6 +510,18 @@ fun AppNavigation(viewModel: NewsViewModel) {
                     )
                 }
             }
+        }
+
+        // Without a tab bar, content scrolls behind 3-button navigation, so tint that strip with the
+        // app background to keep the buttons readable. Zero height with gesture navigation.
+        if (!showBottomBar) {
+            Spacer(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .windowInsetsBottomHeight(WindowInsets.tappableElement)
+                    .background(MaterialTheme.colorScheme.background.copy(alpha = 0.9f))
+            )
         }
 
         if (showNavChrome) {

@@ -1,9 +1,8 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.android.legacy.kapt)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.androidx.baselineprofile)
-    kotlin("kapt")
 
 }
 
@@ -46,11 +45,29 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-    kotlinOptions {
-        jvmTarget = "11"
-    }
     buildFeatures {
         compose = true
+    }
+    lint {
+        // Existing findings (4 errors on 2026-12-11) are recorded here so CI fails only on NEW issues.
+        // Regenerate with ./gradlew updateLintBaseline after fixing some of them.
+        baseline = file("lint-baseline.xml")
+    }
+    sourceSets {
+        // Exported Room schemas, so MigrationTestHelper can create old-version databases in androidTest.
+        getByName("androidTest").assets.directories.add("$projectDir/schemas")
+    }
+}
+
+// CI passes -PskipLiveFeedTests so the unit-test run never depends on third-party publisher sites.
+// These three tests fetch the real curated feeds; run them on demand (see docs/09-testing-and-quality.md).
+tasks.withType<Test>().configureEach {
+    if (project.hasProperty("skipLiveFeedTests")) {
+        filter {
+            excludeTestsMatching("uk.sume.news.DefaultFeedsTest.allDefaultFeedsShouldReturnArticles")
+            excludeTestsMatching("uk.sume.news.DefaultFeedsTest.noFeedShouldRedirectToCleartextHttp")
+            excludeTestsMatching("uk.sume.news.DefaultFeedsTest.noFeedShouldBeEmpty")
+        }
     }
 }
 
@@ -99,6 +116,10 @@ dependencies {
     testImplementation("xpp3:xpp3:1.1.4c")
     // Real org.json for JVM unit tests (android.jar only ships non-functional stubs).
     testImplementation("org.json:json:20231013")
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
+    androidTestImplementation(libs.androidx.room.testing)
+    // room-testing needs serialization 1.8.1, and androidTest is held to the version the debug app resolves.
+    constraints { debugImplementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.8.1") }
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))

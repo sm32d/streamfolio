@@ -20,6 +20,8 @@ StreamFolio contains **no proprietary backend REST API or server**. The applicat
 - **Headers Sent:**
   ```http
   User-Agent: Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36
+  # Retried once as below if refused with 302/403/404/406 (UserAgentFallbackInterceptor):
+  # User-Agent: StreamFolio/<versionName> (Android feed reader)
   Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8
   Accept-Language: en-US,en;q=0.9
   Connection: keep-alive

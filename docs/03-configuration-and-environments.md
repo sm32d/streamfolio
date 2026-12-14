@@ -18,7 +18,7 @@ StreamFolio is an Android application with no remote server components. Configur
 
 | Variable Name | Purpose | Required / Optional | Format / Example Value | Where Consumed |
 | :--- | :--- | :--- | :--- | :--- |
-| `JAVA_HOME` | Specifies path to JDK 11/17/21 runtime | **Required** for CLI builds | `C:\Program Files\Java\jdk-17` | Gradle build daemon |
+| `JAVA_HOME` | Specifies path to JDK 17/21 runtime | **Required** for CLI builds | `C:\Program Files\Java\jdk-17` | Gradle build daemon |
 | `ANDROID_HOME` / `ANDROID_SDK_ROOT` | Points to Android SDK directory | **Required** (or via `local.properties`) | `C:\Users\username\AppData\Local\Android\Sdk` | Android Gradle Plugin (AGP) |
 | `STREAMFOLIO_KEYSTORE_PATH` | Path to production release keystore (`.jks` / `.keystore`) | *Optional* (Release builds only) | `/path/to/release.keystore` | CI/CD Signing (Requires Confirmation) |
 | `STREAMFOLIO_KEYSTORE_PASSWORD` | Password for release keystore | *Optional* (Release builds only) | `SecretString` | CI/CD Signing (Requires Confirmation) |

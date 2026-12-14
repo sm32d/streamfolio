@@ -74,7 +74,7 @@ graph TB
 
         subgraph "Data Layer & Persistence"
             Repo["NewsRepository"]
-            AppDB[("Room Database<br/>(SQLite v8: articles, custom_feeds,<br/>tts_playlist_state, bookmark_lists)")]
+            AppDB[("Room Database<br/>(SQLite v9: articles, custom_feeds,<br/>tts_playlist_state, bookmark_lists)")]
             Prefs["PreferencesHelper<br/>(SharedPreferences)"]
         end
 
@@ -118,12 +118,12 @@ graph TB
 
 | Domain | Technology / Library | Version | Code Reference |
 | :--- | :--- | :--- | :--- |
-| **Language** | Kotlin | `2.0.21` | [libs.versions.toml](file:///d:/News/gradle/libs.versions.toml#L3) |
-| **Android Gradle Plugin** | AGP | `8.13.2` | [libs.versions.toml](file:///d:/News/gradle/libs.versions.toml#L2) |
+| **Language** | Kotlin | `2.2.10` | [libs.versions.toml](file:///d:/News/gradle/libs.versions.toml#L3) |
+| **Android Gradle Plugin** | AGP | `9.5.3` | [libs.versions.toml](file:///d:/News/gradle/libs.versions.toml#L2) |
 | **SDK Levels** | Compile: 36, Target: 36, Min: 26 | Android 8.0+ | [app/build.gradle.kts](file:///d:/News/app/build.gradle.kts#L17-L22) |
 | **UI Framework** | Jetpack Compose BOM | `2025.10.01` (Material 3 pinned to `1.5.0-alpha08` for Expressive components) | [libs.versions.toml](file:///d:/News/gradle/libs.versions.toml#L10) |
 | **Design System** | Material Design 3 | Compose M3 | [libs.versions.toml](file:///d:/News/gradle/libs.versions.toml#L35) |
-| **Local Database** | AndroidX Room | `2.6.1` (KAPT) | [libs.versions.toml](file:///d:/News/gradle/libs.versions.toml#L11) |
+| **Local Database** | AndroidX Room | `2.8.5` (KAPT via `com.android.legacy-kapt`) | [libs.versions.toml](file:///d:/News/gradle/libs.versions.toml#L11) |
 | **HTTP Client** | Square OkHttp | `4.12.0` | [libs.versions.toml](file:///d:/News/gradle/libs.versions.toml#L15) |
 | **HTML Parser** | Jsoup | `1.18.1` | [libs.versions.toml](file:///d:/News/gradle/libs.versions.toml#L14) |
 | **Image Loading** | Coil Compose & GIF | `2.7.0` | [libs.versions.toml](file:///d:/News/gradle/libs.versions.toml#L13) |
@@ -144,7 +144,8 @@ d:/News/
 │   │       ├── 5.json                  # Schema v5
 │   │       ├── 6.json                  # Schema v6 (TTS playlist state)
 │   │       ├── 7.json                  # Schema v7 (Article grouping)
-│   │       └── 8.json                  # Schema v8 (Custom bookmark collections)
+│   │       ├── 8.json                  # Schema v8 (Custom bookmark collections)
+│   │       └── 9.json                  # Schema v9 (articles.groupId index)
 │   ├── src/
 │   │   ├── main/
 │   │   │   ├── AndroidManifest.xml     # App manifest, permissions, exported components
@@ -200,6 +201,6 @@ d:/News/
 3. **Storage:** Local database size is bounded by automatic pruning rules (`pruneOldArticles` retains bookmarked articles permanently while expiring unbookmarked articles).
 
 ### Known Gaps & Items Requiring Confirmation
-- **CI/CD Workflows:** *Unknown / Requires Confirmation* — No `.github/workflows` or automated cloud build pipeline configuration exists in the repository. Builds and releases are currently executed manually via `./gradlew` and `update-version.ps1`.
+- **CI/CD Workflows:** `.github/workflows/android-ci.yml` runs `lintDebug` and offline unit tests on pushes and PRs to `master`, plus a weekly live curated-feed check. It has not yet run on GitHub (*Unknown / Requires Confirmation*); `lintDebug` passes locally against `app/lint-baseline.xml`. Release builds and Play uploads are still manual via `./gradlew` and `update-version.ps1`.
 - **Dependency Injection:** Dependencies (`NewsRepository`, `PreferencesHelper`) are instantiated directly or via Singletons rather than Hilt/Koin (documented in [14-decisions-and-known-limitations.md](file:///d:/News/docs/14-decisions-and-known-limitations.md)).
 - **Monolithic ViewModel:** `NewsViewModel.kt` coordinates multiple domains (Reader, Settings, Audio, Feeds) in a single class (~1,332 lines).

@@ -69,7 +69,11 @@ graph TD
 - **Defense:**
   - [UrlSecurityValidator.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/util/UrlSecurityValidator.kt#L100-L123) rejects reserved IPv4 blocks (`127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `169.254.0.0/16`, `100.64.0.0/10`, `192.0.0.0/24`, `192.0.2.0/24`, `198.18.0.0/15`, `198.51.100.0/24`, `203.0.113.0/24`, `240.0.0.0/4`).
   - Blocks well-known cloud metadata hostnames (`metadata.google.internal`, `metadata.azure.internal`, `metadata.aws.internal`, `instance-data`).
-  - [SsrfProtectionInterceptor.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/data/network/SsrfProtectionInterceptor.kt) performs DNS pre-resolution before OkHttp connection establishment, blocking DNS rebinding exploits.
+  - `UrlSecurityValidator` also rejects IPv6 literals that are loopback, unspecified, link-local, unique-local (`fc00::/7`), multicast or IPv4-mapped private addresses, and numeric shorthand hosts such as `2130706433`, `0x7f000001` or `127.1`.
+  - [SsrfProtectionInterceptor.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/data/network/SsrfProtectionInterceptor.kt) is installed with `addNetworkInterceptor` (not `addInterceptor`), so it runs for **every hop including redirects**. It checks the address OkHttp actually connected to (`chain.connection().route().socketAddress`), so there is no second DNS lookup to rebind. Before 2026-12-11 it was an application interceptor, which only saw the first URL: a public feed answering with a redirect to an internal address was not checked.
+  - `SsrfSafeDns` (same file) wraps `Dns.SYSTEM` and refuses hostnames where any resolved address is private or reserved, so no socket is opened to them. OkHttp skips DNS for IP-literal hosts; the interceptor covers those (a connection to a literal internal IP is opened and then refused before any request is sent).
+  - Both are applied to the `NewsRepository` client and to the Coil image loader in `StreamFolioApplication`. The Settings-screen image loader (fixed asset URL) is not covered.
+  - Tests: `UrlSecurityValidatorTest`, `SsrfProtectionInterceptorTest` (includes a redirect to a blocked address; the interceptor's address check is a constructor parameter for this reason only).
 
 ### 2. XML External Entity (XXE) & Billion Laughs Mitigation
 - **Issue:** Malicious RSS feeds containing `<!DOCTYPE>` declarations with external entities or nested entity expansions.
@@ -99,6 +103,7 @@ graph TD
 ### 4a. Remote Source List Trust
 - The remote source list is public static JSON fetched over HTTPS from the project repository. Anyone who can push to that branch can enable or withdraw link-only sources on installed apps. It carries no secrets and can only toggle sources the app already knows (`LinkOnlySources.all`); unknown ids are ignored. It is parsed defensively (`SourceConfig.parseEnabledIds`): invalid content is not validated, so link-only fetching stays suspended.
 - Link-only feed requests identify themselves honestly (`StreamFolio/<version> ...` User-Agent) instead of the browser User-Agent used for other feeds.
+- Other requests (feeds, article pages, images) are sent with a mobile-browser User-Agent. If a publisher refuses it (HTTP 302 without a redirect target, 403, 404 or 406), [UserAgentFallbackInterceptor.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/data/network/UserAgentFallbackInterceptor.kt) retries once as `StreamFolio/<version> (Android feed reader)`, so that publisher learns the request comes from StreamFolio. No user or device identifier is added.
 
 ### 5. Sensitive Data & Logcat Redaction
 - Log statements in [NewsRepository.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/data/network/NewsRepository.kt#L64-L66) use `safeHost(url)`, redacting query parameters, auth tokens, and URL paths, logging only the scheme and hostname.

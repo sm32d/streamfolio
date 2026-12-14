@@ -82,8 +82,9 @@ object DefaultFeedsConfig {
         "SG" to mapOf(
             "Top Stories" to listOf(
                 "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=10416",
-                "https://www.straitstimes.com/news/singapore/rss.xml",
-                "https://mothership.sg/feed/"
+                "https://www.straitstimes.com/news/singapore/rss.xml"
+                // mothership.sg/feed/ removed 2026-12-11: it now serves an XML sitemap, not RSS, so it
+                // produced zero articles. No replacement RSS URL was found on the site.
             ),
             "World" to listOf(
                 "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6311",
@@ -315,7 +316,8 @@ object DefaultFeedsConfig {
         ),
         "ZA" to mapOf(
             "Top Stories" to listOf(
-                "https://www.dailymaverick.co.za/rss/",
+                // dailymaverick.co.za/rss/ replaced 2026-12-14: HTTP 403 to every client identity tried.
+                "https://www.groundup.org.za/sitenews/rss/",
                 "https://www.iol.co.za/rss"
             ),
             "Technology" to listOf(
@@ -420,6 +422,7 @@ object DefaultFeedsConfig {
             url.contains("folha.uol.com.br") -> "Folha de S.Paulo"
             url.contains("dailymaverick.co.za") -> "Daily Maverick"
             url.contains("iol.co.za") -> "IOL News"
+            url.contains("groundup.org.za") -> "GroundUp"
             url.contains("arabnews.com") -> "Arab News"
             else -> "Unknown Source"
         }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Splash screen used while Material You colours are on; set from MainActivity. -->
+    <style name="Theme.News.DynamicSplash">
+        <item name="android:windowSplashScreenBackground">@color/launch_background_dynamic</item>
+    </style>
+</resources>

@@ -2,7 +2,7 @@
 
 > **Last verified commit:** `aaac96970daf81cd5d75cf5fa56dfebf2ecb6b48`  
 > **Analysis Date:** 2026-08-25  
-> **Database Engine:** SQLite via AndroidX Room `2.6.1`  
+> **Database Engine:** SQLite via AndroidX Room `2.8.5`  
 > **Database Name:** `news_database`  
 > **Current Schema Version:** `8`
 

@@ -73,7 +73,7 @@ graph TB
         subgraph "Data & Infrastructure Layer"
             Repository["NewsRepository<br/>([NewsRepository.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/data/network/NewsRepository.kt))"]
             Prefs["PreferencesHelper<br/>([PreferencesHelper.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/data/local/PreferencesHelper.kt))"]
-            Database[("AppDatabase (Room v8)<br/>([AppDatabase.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/data/local/AppDatabase.kt))")]
+            Database[("AppDatabase (Room v9)<br/>([AppDatabase.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/data/local/AppDatabase.kt))")]
             
             subgraph "Parsers & Network Engine"
                 OkHttpClient["OkHttpClient + SsrfProtectionInterceptor<br/>([SsrfProtectionInterceptor.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/data/network/SsrfProtectionInterceptor.kt))"]
@@ -244,8 +244,8 @@ sequenceDiagram
 - Database mutations in Room trigger reactive `Flow<List<Article>>` emissions that update the UI without manual state reloading.
 
 ### 2. Defensive Network & SSRF Mitigation
-- Network requests executed via [NewsRepository.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/data/network/NewsRepository.kt) pass through [SsrfProtectionInterceptor.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/data/network/SsrfProtectionInterceptor.kt).
-- Resolves host DNS prior to HTTP transport and blocks loopback (`127.0.0.1`), link-local (`169.254.169.254`), private RFC1918 subnets (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), carrier-grade NAT, and cloud metadata hostnames.
+- Network requests executed via [NewsRepository.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/data/network/NewsRepository.kt) use `SsrfSafeDns` plus [SsrfProtectionInterceptor.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/data/network/SsrfProtectionInterceptor.kt) installed as a **network** interceptor, so redirect hops are checked too.
+- Blocks loopback (`127.0.0.1`, `::1`), link-local (`169.254.169.254`), private RFC1918 subnets (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), IPv6 unique-local, carrier-grade NAT, multicast/reserved ranges, and cloud metadata hostnames. Details: [06-authentication-and-security.md](file:///d:/News/docs/06-authentication-and-security.md).
 
 ### 3. Story Grouping & Natural Language Clustering
 - Ingested articles within each category are clustered using text tokenization, stop-word removal, and cosine similarity heuristics.
@@ -263,6 +263,6 @@ sequenceDiagram
 | :--- | :--- | :--- |
 | **Privacy** | 100% on-device processing; zero cloud analytics; on-device Gemini Nano & ML Kit. | [privacy.html](file:///d:/News/landing/privacy.html) |
 | **Fault Tolerance** | Offline Room caching; Jsoup fallback scraping; graceful degradation if AICore is missing. | [AiHelperFactory.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/data/network/AiHelperFactory.kt#L61-L81) |
-| **Data Integrity** | Explicit Room migrations (v5 to v8); destructive migrations restricted to legacy v1-4. | [Migrations.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/data/local/Migrations.kt) |
+| **Data Integrity** | Explicit Room migrations (v5 to v9; instrumented `MigrationTest`); destructive migrations restricted to legacy v1-4. | [Migrations.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/data/local/Migrations.kt) |
 | **Security** | SSRF blocking interceptor; cleartext domain whitelist; input length clamping on backup restore. | [UrlSecurityValidator.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/util/UrlSecurityValidator.kt) |
 | **User Experience** | Material 3 navigation bar and Material You dynamic colour; shared element transitions; lockscreen media controls. | [NavRoutes.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/ui/navigation/NavRoutes.kt#L79-L86) |
