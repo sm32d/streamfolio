@@ -62,6 +62,10 @@ All commands below must be executed from the **repository root directory** (`d:/
 # Assemble Release APK (Minified with R8, unsigned)
 ./gradlew assembleRelease
 
+# Build and install the release candidate: minified like release, debug-signed, package
+# uk.sume.streamfolio.rc (see docs/10-ci-cd-and-release.md)
+./gradlew installRc
+
 # Assemble Release Android App Bundle (AAB for Play Store distribution)
 ./gradlew bundleRelease
 ```

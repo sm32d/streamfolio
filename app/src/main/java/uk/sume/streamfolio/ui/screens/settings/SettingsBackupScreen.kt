@@ -1,5 +1,7 @@
 package uk.sume.streamfolio.ui.screens.settings
 
+import uk.sume.streamfolio.util.MAX_BACKUP_BYTES
+import uk.sume.streamfolio.util.limitedTo
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -86,7 +88,7 @@ fun SettingsBackupScreen(navController: NavController, viewModel: NewsViewModel)
         if (uri != null) {
             try {
                 context.contentResolver.openInputStream(uri)?.use { inputStream ->
-                    val jsonText = inputStream.bufferedReader().use { it.readText() }
+                    val jsonText = inputStream.limitedTo(MAX_BACKUP_BYTES).bufferedReader().use { it.readText() }
                     if (jsonText.contains("custom_feeds") && jsonText.contains("preferences")) {
                         fullBackupJsonToRestore = jsonText
                     } else {

@@ -52,6 +52,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -1316,6 +1318,25 @@ fun DetailScreen(
                 LaunchedEffect(isOnline) {
                     if (isOnline && webViewError != null) retryLoad()
                 }
+                // There is no address bar, so name the site actually on screen. It follows committed
+                // navigations only, so a page still loading cannot put its name over the old one.
+                var pageUrl by remember { mutableStateOf(secureUrl) }
+                val pageHost = remember(pageUrl) { pageUrl.toHttpUrlOrNull() }
+                if (pageHost != null) {
+                    val host = pageHost.host.removePrefix("www.")
+                    Text(
+                        text = if (pageHost.isHttps) host else "Not secure · $host",
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        // Keep the end of a long host visible: it holds the real domain.
+                        overflow = TextOverflow.StartEllipsis,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp)
+                    )
+                }
                 // weight(1f) + clipToBounds keep the page strictly below the header: the WebView is
                 // given exactly the space left under it and can never paint over the top bar.
                 Box(
@@ -1383,6 +1404,10 @@ fun DetailScreen(
                                             super.onPageStarted(view, url, favicon)
                                             isWebViewLoading = true
                                             webViewError = null
+                                        }
+                                        override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) {
+                                            super.doUpdateVisitedHistory(view, url, isReload)
+                                            if (url != null) pageUrl = url
                                         }
                                         override fun onPageFinished(view: WebView?, url: String?) {
                                             super.onPageFinished(view, url)

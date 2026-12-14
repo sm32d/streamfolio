@@ -276,6 +276,11 @@ class RssParser {
             }
             val safeTitle = sanitizeHtml(cleanTitle)
 
+            // Cleartext is not allowed, so ask for http images over https.
+            thumbnailUrl = thumbnailUrl?.let {
+                if (it.startsWith("http://", ignoreCase = true)) "https://" + it.substring(7) else it
+            }
+
             return Article(
                 link = articleLink,
                 title = safeTitle,

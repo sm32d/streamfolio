@@ -17,7 +17,7 @@ object OpmlHelper {
     fun parseOpml(inputStream: InputStream): List<OpmlFeed> {
         val feeds = mutableListOf<OpmlFeed>()
         val parser = Xml.newPullParser()
-        parser.setInput(inputStream, null)
+        parser.setInput(inputStream.limitedTo(MAX_OPML_BYTES), null)
 
         val folderStack = Stack<String>()
         val outlineStack = Stack<Boolean>() // true for category/folder outline, false for feed outline

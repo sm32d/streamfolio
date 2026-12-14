@@ -5,6 +5,7 @@ import okhttp3.Request
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import uk.sume.streamfolio.data.network.DefaultFeedsConfig
+import uk.sume.streamfolio.data.network.HttpsRedirectInterceptor
 import uk.sume.streamfolio.data.network.LinkOnlySources
 import uk.sume.streamfolio.data.network.RssParser
 import uk.sume.streamfolio.data.network.UserAgentFallbackInterceptor
@@ -20,6 +21,8 @@ class DefaultFeedsTest {
         .followSslRedirects(true)
         // Same retry the app applies, so publishers that refuse the browser identity are judged fairly.
         .addInterceptor(UserAgentFallbackInterceptor(UserAgentFallbackInterceptor.appUserAgent("test")))
+        // And the same upgrade of http redirects, so those feeds are fetched as the app fetches them.
+        .addNetworkInterceptor(HttpsRedirectInterceptor())
         .build()
 
     private val clientNoRedirect = OkHttpClient.Builder()
@@ -135,15 +138,14 @@ class DefaultFeedsTest {
 
         if (cleartextRedirects.isNotEmpty()) {
             println("")
-            println("NOTE: ${cleartextRedirects.size} feeds redirect to HTTP (handled by network_security_config.xml):")
+            println("NOTE: ${cleartextRedirects.size} feeds redirect to HTTP (the app upgrades these to HTTPS):")
             cleartextRedirects.forEach {
                 println("  [${it.region}][${it.category}] ${it.url} -> ${it.error}")
             }
-            println("  If a NEW feed appears here, add its domain to res/xml/network_security_config.xml")
+            println("  allDefaultFeedsShouldReturnArticles fails if an upgraded address does not work")
         }
 
-        // This test is informational - cleartext redirects are handled by network_security_config.xml on Android
-        // It fails only if NEW domains appear that aren't in the config
+        // Informational only: HttpsRedirectInterceptor handles these.
     }
 
     @Test

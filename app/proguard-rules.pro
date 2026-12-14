@@ -21,3 +21,8 @@
 #-renamesourcefileattribute SourceFile
 
 -keepattributes SourceFile,LineNumberTable
+
+# ML Kit creates its component registrars by reflection. Its bundled rules keep the classes but
+# not their constructors, which R8 (AGP 9) then removes, and opening an article crashed with a
+# NullPointerException in LanguageIdentification.getClient().
+-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }

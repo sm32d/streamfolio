@@ -20,7 +20,7 @@ app/src/
     └── MigrationTest.kt                # Room migrations 5→9 against exported schemas (app/schemas)
 ```
 
-Additional JVM test files (added 2026-12-11): `LinkOnlySourcesTest.kt` (see section 5), `UrlSecurityValidatorTest.kt` (SSRF URL/IP/DNS rules), `SsrfProtectionInterceptorTest.kt` (MockWebServer, `testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")`), `RssParserTest.kt` (RSS 2.0, Atom, malformed/empty/sitemap input, XXE, OPML, `sample_xml/` fixtures).
+Additional JVM test files (added 2026-12-11): `LinkOnlySourcesTest.kt` (see section 5), `UrlSecurityValidatorTest.kt` (SSRF URL/IP/DNS rules), `SsrfProtectionInterceptorTest.kt` (MockWebServer, `testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")`), `RssParserTest.kt` (RSS 2.0, Atom, malformed/empty/sitemap input, XXE, OPML, `sample_xml/` fixtures), `SizeLimitTest.kt` (response and import size limits, including a gzip bomb), `HttpsRedirectInterceptorTest.kt` (HTTP redirect upgrade).
 
 ---
 
@@ -44,7 +44,9 @@ All test commands should be executed from the **project root directory** (`d:/Ne
 ./gradlew testDebugUnitTest -PskipLiveFeedTests
 ```
 
-Last full offline run (2026-12-11, `-PskipLiveFeedTests`): 44 tests, 0 failures. On 2026-12-14, after the AGP 9.5.3 upgrade: 46 tests, 0 failures, `lintDebug` passed, and `MigrationTest` passed on a device (3 tests).
+Last full offline run (2026-12-11, `-PskipLiveFeedTests`): 44 tests, 0 failures. On 2026-12-14, after the AGP 9.5.3 upgrade: 46 tests, 0 failures, `lintDebug` passed, and `MigrationTest` passed on a device (3 tests). After the security fixes later that day: 60 tests including the live feed tests, 0 failures, `lintDebug` passed and `assembleRelease` built.
+
+The `rc` build was then run on a CPH2651 (2026-12-14). It found a crash on opening an article, caused by R8 and fixed with a keep rule ([10](file:///d:/News/docs/10-ci-cd-and-release.md)). After the fix: onboarding with the Hong Kong region and its feeds, Reader, Web View, a shared link, Listen, saving to a collection, the Search screen, and the OPML and backup size limits worked. Translation, AI summaries and backup export were not exercised. Unit tests and lint do not cover minification, so repeat this on a device before a release.
 
 ### Running Migration Tests (device or emulator)
 
@@ -98,7 +100,7 @@ Exported schemas are exposed to it through `sourceSets.androidTest.assets` in `a
 - **Scope:** Live HTTP test validating all curated news feeds across all 14 regions (link-only publishers are skipped by the live network tests via `liveTestProviders()`; they are still covered by the offline publisher-mapping test) (`US`, `GB`, `SG`, `IN`, `CA`, `AU`, `FR`, `DE`, `HK`, `KR`, `JP`, `BR`, `ZA`, `AE`).
 - **Validations:**
   - `allDefaultFeedsShouldReturnArticles`: Asserts every feed is reachable and returns $\ge 1$ parsed article.
-  - `noFeedShouldRedirectToCleartextHttp`: Verifies no HTTPS feed silently redirects to unencrypted HTTP without being declared in `network_security_config.xml`.
+  - `noFeedShouldRedirectToCleartextHttp`: Lists HTTPS feeds that redirect to HTTP. Informational only: the app upgrades those redirects to HTTPS, and `allDefaultFeedsShouldReturnArticles` fails if the upgraded address does not work.
   - `noFeedShouldBeEmpty`: Asserts XML parser extracts valid headlines from each feed.
   - `allFeedsShouldHavePublisherMapping`: Asserts every curated feed URL maps to a human-readable publisher title.
 

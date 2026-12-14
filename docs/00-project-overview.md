@@ -125,7 +125,7 @@ graph TB
 | **Design System** | Material Design 3 | Compose M3 | [libs.versions.toml](file:///d:/News/gradle/libs.versions.toml#L35) |
 | **Local Database** | AndroidX Room | `2.8.5` (KAPT via `com.android.legacy-kapt`) | [libs.versions.toml](file:///d:/News/gradle/libs.versions.toml#L11) |
 | **HTTP Client** | Square OkHttp | `4.12.0` | [libs.versions.toml](file:///d:/News/gradle/libs.versions.toml#L15) |
-| **HTML Parser** | Jsoup | `1.18.1` | [libs.versions.toml](file:///d:/News/gradle/libs.versions.toml#L14) |
+| **HTML Parser** | Jsoup | `1.23.2` | [libs.versions.toml](file:///d:/News/gradle/libs.versions.toml#L14) |
 | **Image Loading** | Coil Compose & GIF | `2.7.0` | [libs.versions.toml](file:///d:/News/gradle/libs.versions.toml#L13) |
 | **Background Sync** | AndroidX WorkManager | `2.9.1` | [app/build.gradle.kts](file:///d:/News/app/build.gradle.kts#L84) |
 | **Media & Audio** | AndroidX Media | `1.7.0` | [libs.versions.toml](file:///d:/News/gradle/libs.versions.toml#L16) |

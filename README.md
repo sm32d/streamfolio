@@ -90,7 +90,7 @@ Comprehensive architectural, operational, security, and developer documentation 
 | **Design System** | Material Design 3 | Compose M3 (`androidx.compose.material3`) |
 | **Local Persistence** | AndroidX Room | `2.8.5` (SQLite Schema v9) |
 | **Networking & Security** | Square OkHttp | `4.12.0` (with custom `SsrfProtectionInterceptor`) |
-| **HTML / XML Parsers** | Jsoup & XmlPullParser | `1.18.1` / Standard XML pull |
+| **HTML / XML Parsers** | Jsoup & XmlPullParser | `1.23.2` / Standard XML pull |
 | **Image Loading** | Coil Compose & GIF | `2.7.0` |
 | **Background Sync** | AndroidX WorkManager | `2.9.1` (`NewsSyncWorker`) |
 | **Audio & Media** | AndroidX Media | `1.7.0` (`MediaSessionCompat`) |

@@ -1,5 +1,7 @@
-﻿package uk.sume.streamfolio.ui.screens
+package uk.sume.streamfolio.ui.screens
 
+import uk.sume.streamfolio.util.MAX_BACKUP_BYTES
+import uk.sume.streamfolio.util.limitedTo
 import uk.sume.streamfolio.ui.theme.onContentColor
 
 import uk.sume.streamfolio.ui.components.AppBottomSheet
@@ -423,7 +425,7 @@ private fun ImportBackupStep(
         if (uri != null) {
             try {
                 context.contentResolver.openInputStream(uri)?.use { inputStream ->
-                    val jsonText = inputStream.bufferedReader().use { it.readText() }
+                    val jsonText = inputStream.limitedTo(MAX_BACKUP_BYTES).bufferedReader().use { it.readText() }
                     if (jsonText.contains("custom_feeds") && jsonText.contains("preferences")) {
                         viewModel.restoreSettingsBackup(
                             backupJson = jsonText,

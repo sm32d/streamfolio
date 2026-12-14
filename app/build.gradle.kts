@@ -40,6 +40,16 @@ android {
                 "proguard-rules.pro"
             )
         }
+        // Release candidate: the release build (minified, not debuggable) for testing on a device.
+        // It installs next to the debug and release apps and is signed with the debug key, so it is
+        // never a build to publish.
+        create("rc") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".rc"
+            versionNameSuffix = "-rc"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11

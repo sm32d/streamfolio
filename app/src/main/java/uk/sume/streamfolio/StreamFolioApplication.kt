@@ -6,6 +6,8 @@ import coil.ImageLoaderFactory
 import coil.disk.DiskCache
 import coil.memory.MemoryCache
 import okhttp3.OkHttpClient
+import uk.sume.streamfolio.data.network.HttpsRedirectInterceptor
+import uk.sume.streamfolio.data.network.ResponseSizeLimitInterceptor
 import uk.sume.streamfolio.data.network.SsrfProtectionInterceptor
 import uk.sume.streamfolio.data.network.SsrfSafeDns
 import uk.sume.streamfolio.data.network.UserAgentFallbackInterceptor
@@ -28,9 +30,11 @@ class StreamFolioApplication : Application(), ImageLoaderFactory {
             }
             .okHttpClient {
                 OkHttpClient.Builder()
+                    .addInterceptor(ResponseSizeLimitInterceptor(ResponseSizeLimitInterceptor.MAX_IMAGE_BYTES))
                     // Feed-supplied image URLs must not reach internal addresses (incl. via redirects).
                     .dns(SsrfSafeDns())
                     .addNetworkInterceptor(SsrfProtectionInterceptor())
+                    .addNetworkInterceptor(HttpsRedirectInterceptor())
                     .addInterceptor { chain ->
                         val request = chain.request().newBuilder()
                             .header(

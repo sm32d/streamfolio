@@ -29,6 +29,8 @@ import java.util.concurrent.TimeUnit
 
 class NewsRepository(private val context: Context) {
     companion object {
+        /** Category of an article opened from a shared link; no feed screen lists it. */
+        const val SHARED_CATEGORY = "SHARED"
         private const val THUMBNAIL_RESOLUTION_BATCH_SIZE = 40
         private const val STRAITS_TIMES_THUMBNAIL_RETRY_BATCH_SIZE = 30
 
@@ -55,6 +57,7 @@ class NewsRepository(private val context: Context) {
         .readTimeout(10, TimeUnit.SECONDS)
         .followRedirects(true)
         .followSslRedirects(true)
+        .addInterceptor(ResponseSizeLimitInterceptor(ResponseSizeLimitInterceptor.MAX_TEXT_BYTES))
         .addInterceptor(
             UserAgentFallbackInterceptor(
                 UserAgentFallbackInterceptor.appUserAgent(
@@ -65,6 +68,7 @@ class NewsRepository(private val context: Context) {
         // Network interceptor + DNS filter so redirect targets and rebinding are checked too.
         .dns(SsrfSafeDns())
         .addNetworkInterceptor(SsrfProtectionInterceptor())
+        .addNetworkInterceptor(HttpsRedirectInterceptor())
         .build()
 
     private val userAgent = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
@@ -953,9 +957,9 @@ class NewsRepository(private val context: Context) {
                 val title = doc.select("h1").firstOrNull()?.text()?.trim()
                     ?: doc.title()
                     ?: "Article Details"
-                val source = doc.select("meta[property=og:site_name]").attr("content").trim().ifBlank {
-                    safeUrl.toHttpUrlOrNull()?.host?.replace("www.", "") ?: "Web Article"
-                }
+                // Label with the real domain: the page controls og:site_name and could claim to be
+                // any publisher.
+                val source = safeUrl.toHttpUrlOrNull()?.host?.removePrefix("www.") ?: "Web Article"
                 val thumb = doc.select("meta[property=og:image]").attr("content").trim()
                 val safeThumb = thumb.takeIf { it.isNotBlank() }?.let { UrlSecurityValidator.normalizeToHttps(it) }
 
@@ -966,7 +970,8 @@ class NewsRepository(private val context: Context) {
                     pubDate = java.text.SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss z", java.util.Locale.US).format(java.util.Date()),
                     sourceName = source,
                     sourceUrl = realUrl,
-                    category = "TOP STORIES",
+                    // Not a feed category, so a saved shared article never appears among the news.
+                    category = SHARED_CATEGORY,
                     thumbnailUrl = safeThumb,
                     isRead = true
                 )

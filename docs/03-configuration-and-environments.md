@@ -90,32 +90,23 @@ Kept in a separate private SharedPreferences file, `link_only_state`, managed by
 
 The remote list itself is [source-config/sources.json](file:///d:/News/source-config/sources.json) in this repository (format and behavior: [04](file:///d:/News/docs/04-api-documentation.md), operations: [11](file:///d:/News/docs/11-deployment-and-operations.md)). No secrets are involved.
 
-**Debug builds** use `applicationIdSuffix ".debug"` (`uk.sume.streamfolio.debug`) so they install next to the Play/release build, which is signed with a different key.
+**Debug builds** use `applicationIdSuffix ".debug"` (`uk.sume.streamfolio.debug`) so they install next to the Play/release build, which is signed with a different key. **Release candidate (`rc`) builds** use `.rc` (`uk.sume.streamfolio.rc`), are minified like release, and are signed with the debug key ([10](file:///d:/News/docs/10-ci-cd-and-release.md)).
 
 ---
 
 ## 5. Network Security Configuration (`network_security_config.xml`)
 
-Defined in [network_security_config.xml](file:///d:/News/app/src/main/res/xml/network_security_config.xml). By default, Android blocks cleartext (HTTP) traffic. StreamFolio enforces HTTPS by default and whitelists cleartext traffic strictly for legacy publisher domains that do not support HTTPS RSS feeds:
+Defined in [network_security_config.xml](file:///d:/News/app/src/main/res/xml/network_security_config.xml). Cleartext (HTTP) traffic is not allowed to any host:
 
 ```xml
-<?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="true">www.scmp.com</domain>
-        <domain includeSubdomains="true">scmp.com</domain>
-        <domain includeSubdomains="true">rthk.hk</domain>
-        <domain includeSubdomains="true">rthk9.rthk.hk</domain>
-        <domain includeSubdomains="true">www.techradar.com</domain>
-        <domain includeSubdomains="true">www.nhk.or.jp</domain>
-        <domain includeSubdomains="true">www.dailymaverick.co.za</domain>
-        <domain includeSubdomains="true">www.iol.co.za</domain>
-    </domain-config>
+    <base-config cleartextTrafficPermitted="false" />
 </network-security-config>
 ```
 
----
+Some publishers redirect an HTTPS feed to `http://` (seen on 2026-12-14: TechRadar and four RTHK feeds). [HttpsRedirectInterceptor.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/data/network/HttpsRedirectInterceptor.kt) rewrites those redirects to HTTPS in the feed, article and image clients, and `RssParser` asks for `http://` thumbnails over HTTPS. The Web View does not upgrade redirects, so a page that redirects to HTTP does not load there.
 
+---
 ## 6. Secret Management & Git Hygiene
 
 > [!IMPORTANT]

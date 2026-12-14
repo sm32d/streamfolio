@@ -10,7 +10,7 @@
 
 > [!NOTE]
 > **Status: PR validation in repo, releases manual.**  
-> [`.github/workflows/android-ci.yml`](file:///d:/News/.github/workflows/android-ci.yml) (added 2026-12-11) runs `lintDebug` and `testDebugUnitTest -PskipLiveFeedTests` on pushes and pull requests to `master`, and uploads the reports. A weekly schedule (Mondays 06:00 UTC) and manual dispatch run the live `DefaultFeedsTest` instead. The workflow has **not yet run on GitHub**; `lintDebug` passes locally against `app/lint-baseline.xml`, but the workflow itself is unverified on GitHub (`Unknown / Requires Confirmation`). `gradlew` is stored without the executable bit, so the workflow runs `chmod +x gradlew`. Version updates, signing, release bundles and Google Play uploads are still executed locally via Gradle CLI and `update-version.ps1`.
+> [`.github/workflows/android-ci.yml`](file:///d:/News/.github/workflows/android-ci.yml) (added 2026-12-11) runs `lintDebug` and `testDebugUnitTest -PskipLiveFeedTests` on pushes and pull requests to `master`, and uploads the reports. A weekly schedule (Mondays 06:00 UTC) and manual dispatch run the live `DefaultFeedsTest` instead. The workflow has **not yet run on GitHub**; `lintDebug` passes locally against `app/lint-baseline.xml`, but the workflow itself is unverified on GitHub (`Unknown / Requires Confirmation`). `gradlew` is stored without the executable bit, so the workflow runs `chmod +x gradlew`. The workflow token is limited to reading the repository (`permissions: contents: read`). Version updates, signing, release bundles and Google Play uploads are still executed locally via Gradle CLI and `update-version.ps1`.
 
 ---
 
@@ -76,7 +76,22 @@ buildTypes {
 }
 ```
 
-- **Keep Rules ([proguard-rules.pro](file:///d:/News/app/proguard-rules.pro)):** Preserves Room database entities, DAOs, and ML Kit GenAI model reflection classes from obfuscation.
+- **Keep Rules ([proguard-rules.pro](file:///d:/News/app/proguard-rules.pro)):** keeps source file and line numbers for stack traces, and the no-argument constructors of ML Kit's `ComponentRegistrar` classes. Libraries add their own bundled rules on top.
+- **AGP 9 and reflection:** keeping a class no longer keeps its constructor. Without the registrar rule, the minified build crashed on opening an article (`NullPointerException` in `LanguageIdentification.getClient()`) while debug builds and `assembleRelease` itself succeeded. Run the `rc` build on a device before a release.
+
+### Release candidate (`rc`) build
+
+The `rc` build type is the release build (minified, not debuggable) for testing on a device. It is signed with the debug key and uses the package `uk.sume.streamfolio.rc`, so it installs next to the debug and Play apps. Do not publish it.
+
+```powershell
+./gradlew installRc
+```
+
+```powershell
+adb shell am start -n uk.sume.streamfolio.rc/uk.sume.streamfolio.MainActivity
+```
+
+To read a crash from it, pass the trace through the SDK's `retrace` tool with `app/build/outputs/mapping/rc/mapping.txt`.
 
 ---
 

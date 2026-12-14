@@ -610,6 +610,12 @@ class NewsViewModel(application: Application) : AndroidViewModel(application) {
                 val listName = allLists.firstOrNull { it.id == targetId }?.name ?: "Saved"
                 _toastEvent.value = ToastEvent.Bookmark(article, listName)
             }
+            // An article opened from a shared link is not cached until the reader saves it.
+            if (targetListIds.isNotEmpty() && !LinkOnlySources.isLinkOnlyArticle(article) &&
+                repository.getArticleByLink(article.link) == null
+            ) {
+                repository.insertArticle(article)
+            }
             repository.saveArticleToLists(article.link, targetListIds)
             val isBookmarkedNow = targetListIds.isNotEmpty()
             if (_currentArticleDetail.value?.link == article.link) {
@@ -765,8 +771,10 @@ class NewsViewModel(application: Application) : AndroidViewModel(application) {
                     val body = repository.fetchArticleBody(url)
                     _articleBody.value = body
                     _isLoadingBody.value = false
+                    // Kept in memory only: a link from outside the app must not add stories to the
+                    // feeds. It is stored if the reader saves it (saveArticleToLists).
                     if (transientArticle != null && body.isNotBlank() && !body.startsWith("Failed to load") && !body.startsWith("Unable to parse")) {
-                        repository.insertArticle(transientArticle.copy(fullText = body))
+                        _currentArticleDetail.value = transientArticle.copy(fullText = body)
                     }
                 } catch (e: Exception) {
                     val fallbackArt = Article(
@@ -774,9 +782,9 @@ class NewsViewModel(application: Application) : AndroidViewModel(application) {
                         title = "Shared Article",
                         description = "Shared Web Article",
                         pubDate = java.text.SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss z", java.util.Locale.US).format(java.util.Date()),
-                        sourceName = "Web",
+                        sourceName = url.toHttpUrlOrNull()?.host?.removePrefix("www.") ?: "Web",
                         sourceUrl = url,
-                        category = "NEWS",
+                        category = NewsRepository.SHARED_CATEGORY,
                         thumbnailUrl = null
                     )
                     _currentArticleDetail.value = fallbackArt

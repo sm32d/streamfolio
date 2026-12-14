@@ -105,6 +105,14 @@ graph TD
 - Link-only feed requests identify themselves honestly (`StreamFolio/<version> ...` User-Agent) instead of the browser User-Agent used for other feeds.
 - Other requests (feeds, article pages, images) are sent with a mobile-browser User-Agent. If a publisher refuses it (HTTP 302 without a redirect target, 403, 404 or 406), [UserAgentFallbackInterceptor.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/data/network/UserAgentFallbackInterceptor.kt) retries once as `StreamFolio/<version> (Android feed reader)`, so that publisher learns the request comes from StreamFolio. No user or device identifier is added.
 
+### 4b. Size Limits
+- [ResponseSizeLimitInterceptor.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/data/network/ResponseSizeLimitInterceptor.kt) fails a feed, article page or source list larger than 10 MB, and an image larger than 20 MB. It counts decompressed bytes, so a gzip bomb is stopped too.
+- [SizeLimitedInputStream.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/util/SizeLimitedInputStream.kt) limits imported backups to 50 MB and OPML files to 5 MB.
+
+### 4c. Articles Opened From Outside the App
+- A share link (`https://streamfolio.sume.uk/open?url=...`) or another app's `article_url` extra can open any HTTPS page. If the article is not already cached it is held in memory only, is labelled with its real domain (never the page's `og:site_name`), and is stored only if the reader saves it, under the `SHARED` category that no feed screen lists. The title, text and image still come from the page.
+- The Web View shows the domain of the page on screen above it, with "Not secure" for HTTP.
+
 ### 5. Sensitive Data & Logcat Redaction
 - Log statements in [NewsRepository.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/data/network/NewsRepository.kt#L64-L66) use `safeHost(url)`, redacting query parameters, auth tokens, and URL paths, logging only the scheme and hostname.
 
@@ -114,7 +122,7 @@ graph TD
 
 | Severity | Vulnerability / Finding | Location | Status / Mitigation Recommendation |
 | :--- | :--- | :--- | :--- |
-| **Low** | **Cleartext Permitted for 6 Domains in Network Security Config** | [network_security_config.xml](file:///d:/News/app/src/main/res/xml/network_security_config.xml) | *Verified Design Choice*: Necessary for legacy news feeds (`scmp.com`, `rthk.hk`, `techradar.com`, `nhk.or.jp`, `dailymaverick.co.za`, `iol.co.za`). Re-audit periodically to transition to HTTPS once supported upstream. |
+| **Fixed (2026-12-14)** | **Cleartext was permitted for publisher domains** | [network_security_config.xml](file:///d:/News/app/src/main/res/xml/network_security_config.xml) | Cleartext is now blocked everywhere; HTTP redirects are upgraded to HTTPS. |
 | **Low** | **Custom Backup File Plaintext Storage** | [BackupHelper.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/util/BackupHelper.kt) | Backup files are exported as plaintext JSON to user-selected locations. Recommend offering Android Keystore / AES-GCM password-based encryption for exported backups. |
-| **Info** | **Exported `MainActivity` & `WidgetConfigureActivity`** | [AndroidManifest.xml](file:///d:/News/app/src/main/AndroidManifest.xml) | *Verified Secure*: `MainActivity` sanitizes incoming intent URLs via `UrlSecurityValidator.normalizeToHttps()`. `WidgetConfigureActivity` cancels on invalid widget IDs. |
+| **Info** | **Exported `MainActivity` & `WidgetConfigureActivity`** | [AndroidManifest.xml](file:///d:/News/app/src/main/AndroidManifest.xml) | `MainActivity` sanitizes incoming URLs via `UrlSecurityValidator.normalizeToHttps()`; see 4c for how such articles are handled. `WidgetConfigureActivity` cancels on invalid widget IDs. |
 | **Info** | **No Commits of API Keys or Secrets** | Entire Repository | *Verified*: Zero hardcoded secrets found. |

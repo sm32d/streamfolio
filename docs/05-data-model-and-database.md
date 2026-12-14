@@ -80,7 +80,7 @@ Defined in [Article.kt](file:///d:/News/app/src/main/java/uk/sume/streamfolio/da
 | `pubDate` | `TEXT` | **No** | None | Normalized ISO 8601 UTC timestamp. |
 | `sourceName` | `TEXT` | **No** | None | Resolved publisher or source name. |
 | `sourceUrl` | `TEXT` | **No** | `""` | Origin feed URL or domain. |
-| `category` | `TEXT` | **No** | None | Assigned news category. |
+| `category` | `TEXT` | **No** | None | Assigned news category. `SHARED` marks a saved article that was opened from a share link; no feed screen lists it. |
 | `thumbnailUrl` | `TEXT` | Yes | `NULL` | Resolved cover image URL. |
 | `isBookmarked` | `INTEGER` | **No** | `0` | Boolean (0/1) for bookmark state. |
 | `customFeedId` | `INTEGER` | Yes | `NULL` | Identifier if fetched from a custom user feed. |
