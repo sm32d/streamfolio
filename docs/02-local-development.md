@@ -13,7 +13,7 @@ Before setting up the repository locally, ensure the following tools and SDK com
 | Tool / Dependency | Required Version | Purpose | Verification Command |
 | :--- | :--- | :--- | :--- |
 | **Operating System** | Windows 10/11, macOS (Apple Silicon/Intel), or Linux (x86_64) | Host OS | `cmd.exe /c ver` (Windows) or `uname -a` |
-| **Java Development Kit (JDK)** | JDK 17 or 21 (Temurin / Oracle / Zulu) | Gradle build execution & Kotlin compilation | `java -version` |
+| **Java Development Kit (JDK)** | JDK 17 or 21 (Temurin / Oracle / Zulu) | Gradle build execution & Kotlin compilation. CI uses 17; the checked-in IDE settings (`.idea/misc.xml`) select `jbr-25` | `java -version` |
 | **Android Studio** | Android Studio Ladybug (2024.2.1+) or Koala / Jellyfish | Primary IDE & Android SDK Manager | `Studio -> Help -> About` |
 | **Android SDK Platform** | **Android API 36** (Android 16 / Vanilla Ice Cream Preview) | Target & Compile SDK | Android Studio SDK Manager |
 | **Android SDK Build-Tools** | `36.0.0` or `34.0.0+` | DEX compilation & AAPT2 resource packing | Android Studio SDK Manager |
