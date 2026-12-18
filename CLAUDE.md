@@ -84,3 +84,6 @@ The website user guide (`landing/guide.html`), the site and README screenshots (
 - When a change alters how a screen looks, recapture the affected screenshots from the debug build (`assembleDebug`, package `uk.sume.streamfolio.debug`) and replace them in `landing/img/`. Refresh `store/screenshots/` when a screen it shows changes visibly.
 - Update the "Last verified against version" line in the guide and the date in the README screenshots note on each release (`update-version.ps1` bumps the version only).
 - Check guide claims against the code rather than memory; use `Unknown / Requires Confirmation` if something cannot be verified. The workflow is in `docs/11-deployment-and-operations.md` section 4.
+
+## Open-source licences list
+The in-app licences screen (`app/src/main/java/uk/sume/streamfolio/ui/screens/settings/SettingsLicencesScreen.kt`) lists direct dependencies by hand. When a dependency is added, removed or swapped in `app/build.gradle.kts` or `gradle/libs.versions.toml`, update that list (name, licence, URL) in the same change set, and note it in `docs/07-frontend-or-client-app.md`.

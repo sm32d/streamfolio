@@ -24,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -70,7 +71,7 @@ private val settingsSearchIndex = listOf(
     SettingsSearchEntry("Source region / country", "Which country's news you see", "Preferences", "settings_preferences", Icons.Default.Language, "region country location language locale"),
     SettingsSearchEntry("Keep articles for", "How long articles are kept", "Preferences", "settings_preferences", Icons.Default.History, "retention keep delete cache offline storage"),
     SettingsSearchEntry("Group similar stories", "Merge duplicate stories", "Preferences", "settings_preferences", Icons.Default.Layers, "duplicate grouping cluster"),
-    SettingsSearchEntry("Dynamic colors", "Material You wallpaper colours", "Preferences", "settings_preferences", Icons.Default.Palette, "theme colour color material you wallpaper dark"),
+    SettingsSearchEntry("Dynamic colours", "Material You wallpaper colours", "Preferences", "settings_preferences", Icons.Default.Palette, "theme colour color material you wallpaper dark"),
     SettingsSearchEntry("Swipe actions", "Choose what swiping a card does", "Swipe Gestures", "settings_gestures", Icons.Default.Swipe, "gesture bookmark read left right"),
     SettingsSearchEntry("Categories", "Turn news topics on or off", "Manage Content & Sources", "settings_categories", Icons.Default.List, "topics curated feeds sports business world"),
     SettingsSearchEntry("Reorder category tabs", "Change tab order on Home", "Manage Content & Sources", "settings_reorder", Icons.Default.Sort, "order position priority tabs"),
@@ -82,10 +83,11 @@ private val settingsSearchIndex = listOf(
     SettingsSearchEntry("On-device AI", "Run AI on this phone only", "AI Services & Preferences", "settings_ai", Icons.Default.AutoAwesome, "gemini nano private offline privacy"),
     SettingsSearchEntry("Offline translation", "Translate foreign-language articles", "AI Services & Preferences", "settings_ai", Icons.Default.Translate, "language pack target"),
     SettingsSearchEntry("Key takeaways", "Three-point article summaries", "AI Services & Preferences", "settings_ai", Icons.Default.AutoAwesome, "summary insights smart tags"),
-    SettingsSearchEntry("Privacy Policy", "How StreamFolio treats your data", "About", "", Icons.Default.PrivacyTip, "privacy data tracking telemetry gdpr personal", "https://streamfolio.sume.uk/privacy.html"),
-    SettingsSearchEntry("Terms of Service", "The rules for using the app", "About", "", Icons.Default.Description, "terms conditions tos legal agreement", "https://streamfolio.sume.uk/terms.html"),
-    SettingsSearchEntry("Open-source licence", "GNU GPL v3.0, source code", "About", "", Icons.Default.Code, "license gpl source code github legal", "https://github.com/sm32d/streamfolio/blob/master/LICENSE"),
-    SettingsSearchEntry("Contact Us", "Email feedback or support", "About", "", Icons.Default.Email, "email feedback support help bug", "mailto:sfolio@sume.uk")
+    SettingsSearchEntry("Privacy Policy", "How StreamFolio treats your data", "Legal", "", Icons.Default.PrivacyTip, "privacy data tracking telemetry gdpr personal", "https://streamfolio.sume.uk/privacy.html"),
+    SettingsSearchEntry("Terms of Service", "The rules for using the app", "Legal", "", Icons.Default.Description, "terms conditions tos legal agreement", "https://streamfolio.sume.uk/terms.html"),
+    SettingsSearchEntry("Open-source licences", "GPL v3.0 and the libraries we use", "About", "settings_licences", Icons.Default.Code, "license licence gpl source code github libraries third party legal"),
+    SettingsSearchEntry("Contact Us", "Email feedback or support", "About", "", Icons.Default.Email, "email feedback support help bug", "mailto:sfolio@sume.uk"),
+    SettingsSearchEntry("Help & guide", "Every screen explained", "About", "", Icons.AutoMirrored.Filled.MenuBook, "help guide manual how to docs support", "https://streamfolio.sume.uk/guide.html")
 )
 
 @Composable
@@ -303,11 +305,20 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                 CardDivider()
                 SettingsRow(
                     icon = Icons.Default.Swipe,
-                    iconBg = MaterialTheme.colorScheme.secondary,
+                    iconBg = MaterialTheme.colorScheme.primary,
                     title = "Swipe Gestures",
-                    subtitle = "Customize left & right swipe actions",
+                    subtitle = "Customise left & right swipe actions",
                     selected = isOpen("settings_gestures"),
                     onClick = { openSettings("settings_gestures") }
+                )
+                CardDivider()
+                SettingsRow(
+                    icon = Icons.Default.AutoAwesome,
+                    iconBg = MaterialTheme.colorScheme.primary,
+                    title = "AI Services & Preferences",
+                    subtitle = "Translation, summaries and tags on this phone",
+                    selected = isOpen("settings_ai"),
+                    onClick = { openSettings("settings_ai") }
                 )
             }
 
@@ -319,7 +330,7 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
             SettingsCard {
                 SettingsRow(
                     icon = Icons.Default.List,
-                    iconBg = MaterialTheme.colorScheme.tertiary,
+                    iconBg = MaterialTheme.colorScheme.primary,
                     title = "Manage Content & Sources",
                     subtitle = "Choose topics, publishers and tab order",
                     selected = isOpen("settings_categories", "settings_reorder", "settings_providers"),
@@ -337,27 +348,11 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                 CardDivider()
                 SettingsRow(
                     icon = Icons.Default.Backup,
-                    iconBg = MaterialTheme.colorScheme.secondary,
+                    iconBg = MaterialTheme.colorScheme.primary,
                     title = "Backup & Restore",
                     subtitle = "Import/export feeds and settings backup",
                     selected = isOpen("settings_backup"),
                     onClick = { openSettings("settings_backup") }
-                )
-            }
-
-            Spacer(modifier = Modifier.height(32.dp))
-
-            // Section: AI Services
-            SectionLabel("AI Services")
-            Spacer(modifier = Modifier.height(10.dp))
-            SettingsCard {
-                SettingsRow(
-                    icon = Icons.Default.AutoAwesome,
-                    iconBg = MaterialTheme.colorScheme.tertiary,
-                    title = "AI Services & Preferences",
-                    subtitle = "Translation, summaries and tags, all on-device",
-                    selected = isOpen("settings_ai"),
-                    onClick = { openSettings("settings_ai") }
                 )
             }
 
@@ -397,20 +392,19 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                         .padding(horizontal = 18.dp, vertical = 16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    // The app's own mark (same tile as the onboarding welcome step), not a gear.
                     Box(
                         modifier = Modifier
-                            .size(44.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(
-                                Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary))
-                            ),
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.primary),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Settings,
+                            imageVector = Icons.Default.RssFeed,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary.onContentColor(),
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                     Spacer(modifier = Modifier.width(14.dp))
@@ -448,8 +442,33 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                 )
                 CardDivider()
                 SettingsRow(
+                    icon = Icons.AutoMirrored.Filled.MenuBook,
+                    iconBg = MaterialTheme.colorScheme.primary,
+                    title = "Help & guide",
+                    subtitle = "Every screen explained",
+                    external = true,
+                    onClick = { openWebLink("https://streamfolio.sume.uk/guide.html") }
+                )
+                CardDivider()
+                SettingsRow(
+                    icon = Icons.Default.Code,
+                    iconBg = MaterialTheme.colorScheme.primary,
+                    title = "Open-source licences",
+                    subtitle = "StreamFolio is GPL v3.0 · libraries we use",
+                    selected = isOpen("settings_licences"),
+                    onClick = { openSettings("settings_licences") }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            // Section: Legal
+            SectionLabel("Legal")
+            Spacer(modifier = Modifier.height(10.dp))
+            SettingsCard {
+                SettingsRow(
                     icon = Icons.Default.PrivacyTip,
-                    iconBg = MaterialTheme.colorScheme.secondary,
+                    iconBg = MaterialTheme.colorScheme.primary,
                     title = "Privacy Policy",
                     subtitle = "How StreamFolio treats your data",
                     external = true,
@@ -458,20 +477,11 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                 CardDivider()
                 SettingsRow(
                     icon = Icons.Default.Description,
-                    iconBg = MaterialTheme.colorScheme.tertiary,
+                    iconBg = MaterialTheme.colorScheme.primary,
                     title = "Terms of Service",
                     subtitle = "The rules for using the app",
                     external = true,
                     onClick = { openWebLink("https://streamfolio.sume.uk/terms.html") }
-                )
-                CardDivider()
-                SettingsRow(
-                    icon = Icons.Default.Code,
-                    iconBg = MaterialTheme.colorScheme.primary,
-                    title = "Open-source licence",
-                    subtitle = "GNU GPL v3.0 · source on GitHub",
-                    external = true,
-                    onClick = { openWebLink("https://github.com/sm32d/streamfolio/blob/master/LICENSE") }
                 )
             }
 

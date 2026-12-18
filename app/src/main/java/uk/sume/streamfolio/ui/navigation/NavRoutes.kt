@@ -432,6 +432,35 @@ fun AppNavigation(viewModel: NewsViewModel) {
                 SettingsGesturesScreen(navController = navController, viewModel = viewModel)
             }
             composable(
+                route = "settings_licences",
+                enterTransition = {
+                    slideIntoContainer(
+                        AnimatedContentTransitionScope.SlideDirection.Left,
+                        animationSpec = tween(300, easing = FastOutSlowInEasing)
+                    )
+                },
+                exitTransition = {
+                    slideOutOfContainer(
+                        AnimatedContentTransitionScope.SlideDirection.Left,
+                        animationSpec = tween(300, easing = FastOutSlowInEasing)
+                    )
+                },
+                popEnterTransition = {
+                    slideIntoContainer(
+                        AnimatedContentTransitionScope.SlideDirection.Right,
+                        animationSpec = tween(300, easing = FastOutSlowInEasing)
+                    )
+                },
+                popExitTransition = {
+                    slideOutOfContainer(
+                        AnimatedContentTransitionScope.SlideDirection.Right,
+                        animationSpec = tween(300, easing = FastOutSlowInEasing)
+                    )
+                }
+            ) {
+                SettingsLicencesScreen(navController = navController, viewModel = viewModel)
+            }
+            composable(
                 route = "detail_screen/{url}",
                 arguments = listOf(navArgument("url") { type = NavType.StringType }),
                 enterTransition = {

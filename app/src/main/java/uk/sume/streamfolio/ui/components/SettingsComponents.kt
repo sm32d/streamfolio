@@ -83,7 +83,7 @@ fun SectionLabel(text: String) {
         fontSize = 11.sp,
         fontWeight = FontWeight.SemiBold,
         letterSpacing = 1.sp,
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.62f)
     )
 }
 
@@ -133,7 +133,7 @@ fun SettingsRow(
                     onClick()
                 }
             )
-            .padding(horizontal = 18.dp, vertical = 14.dp),
+            .padding(horizontal = 18.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
@@ -229,7 +229,7 @@ fun SettingsSelectorField(
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = 1.sp,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.62f)
             )
             Spacer(modifier = Modifier.height(8.dp))
         }

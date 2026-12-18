@@ -97,6 +97,11 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Density
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.unit.Dp
@@ -341,6 +346,7 @@ private fun StepIndicator(currentStep: Int, totalSteps: Int) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .semantics(mergeDescendants = true) { contentDescription = "Step ${currentStep + 1} of $totalSteps" }
             .padding(horizontal = 28.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -367,13 +373,6 @@ private fun StepIndicator(currentStep: Int, totalSteps: Int) {
                     )
             )
         }
-        Spacer(modifier = Modifier.weight(1f))
-        Text(
-            text = "${currentStep + 1} / $totalSteps",
-            fontSize = 12.sp,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
-            fontWeight = FontWeight.Medium
-        )
     }
 }
 
@@ -564,13 +563,7 @@ private fun ImportBackupStep(
             Spacer(modifier = Modifier.height(28.dp))
         }
 
-        Text(
-            text = "Already have a backup?",
-            fontSize = 30.sp,
-            fontWeight = FontWeight.Bold,
-            lineHeight = 38.sp,
-            color = MaterialTheme.colorScheme.onBackground
-        )
+        OnboardingTitle("Already have a backup?")
 
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -675,7 +668,7 @@ private fun ImportBackupStep(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Imports feeds only. Continue setup wizard.",
+                        text = "Feeds imported. Continue to finish setup.",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                     )
@@ -727,18 +720,12 @@ private fun WelcomeStep(systemLocale: Locale) {
             Spacer(modifier = Modifier.height(28.dp))
         }
 
-        Text(
-            text = "Welcome to\nStreamFolio",
-            fontSize = 34.sp,
-            fontWeight = FontWeight.Bold,
-            lineHeight = 42.sp,
-            color = MaterialTheme.colorScheme.onBackground
-        )
+        OnboardingTitle("Welcome to\nStreamFolio")
 
         Spacer(modifier = Modifier.height(12.dp))
 
         Text(
-            text = "Your personalized, modern, and free news reader. Let's get you set up in just a few steps.",
+            text = "Your personalised, modern, and free news reader. Let's get you set up in just a few steps.",
             fontSize = 15.sp,
             lineHeight = 22.sp,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
@@ -862,16 +849,10 @@ private fun DefaultFeedsAndCacheStep(
             .padding(bottom = FADE_EDGE),
         horizontalAlignment = Alignment.Start
     ) {
-        Text(
-            text = "Personalise\nYour Feed",
-            fontSize = 34.sp,
-            fontWeight = FontWeight.Bold,
-            lineHeight = 42.sp,
-            color = MaterialTheme.colorScheme.onBackground
-        )
+        OnboardingTitle("Personalise\nYour Feed")
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = "Enable default curated categories, choose your interests, and set database retention.",
+            text = "Choose your topics and how long to keep articles on this phone.",
             fontSize = 15.sp,
             lineHeight = 22.sp,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
@@ -1046,13 +1027,7 @@ private fun TranslationRegionStep(
             .padding(bottom = FADE_EDGE),
         horizontalAlignment = Alignment.Start
     ) {
-        Text(
-            text = headerText,
-            fontSize = 34.sp,
-            fontWeight = FontWeight.Bold,
-            lineHeight = 42.sp,
-            color = MaterialTheme.colorScheme.onBackground
-        )
+        OnboardingTitle(headerText)
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = descText,
@@ -1264,13 +1239,7 @@ private fun AiFeaturesStep(
             .padding(bottom = FADE_EDGE),
         horizontalAlignment = Alignment.Start
     ) {
-        Text(
-            text = "On-Device AI\nUpgrades",
-            fontSize = 34.sp,
-            fontWeight = FontWeight.Bold,
-            lineHeight = 42.sp,
-            color = MaterialTheme.colorScheme.onBackground
-        )
+        OnboardingTitle("On-Device AI\nUpgrades")
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = "StreamFolio runs local models directly on your device for absolute privacy.",
@@ -1511,3 +1480,21 @@ private fun Modifier.fadeBottomEdge(height: Dp): Modifier = this
             blendMode = BlendMode.DstIn
         )
     }
+
+/**
+ * Step headline. Capped at 1.15x font scale (the text is already large) so a two-line title
+ * cannot swallow the screen on zoomed or large-text setups; body text keeps full scaling.
+ */
+@Composable
+private fun OnboardingTitle(text: String) {
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density, minOf(density.fontScale, 1.15f))) {
+        Text(
+            text = text,
+            fontSize = 30.sp,
+            fontWeight = FontWeight.Bold,
+            lineHeight = 36.sp,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+    }
+}

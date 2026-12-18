@@ -132,6 +132,7 @@ fun SettingsPane(
                     composable("settings_feeds") { PaneRoute("settings_feeds", selectedRoute) { SettingsFeedsScreen(paneNav, viewModel) } }
                     composable("settings_backup") { PaneRoute("settings_backup", selectedRoute) { SettingsBackupScreen(paneNav, viewModel) } }
                     composable("settings_ai") { PaneRoute("settings_ai", selectedRoute) { SettingsAiScreen(paneNav, viewModel) } }
+                    composable("settings_licences") { PaneRoute("settings_licences", selectedRoute) { SettingsLicencesScreen(paneNav, viewModel) } }
                 }
             }
         }
