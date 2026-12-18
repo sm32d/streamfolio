@@ -77,3 +77,10 @@ Before finishing any task, check:
 - Did any doc become stale?
 
 If yes to any of the above, update docs before responding.
+
+## User guide and screenshots
+The website user guide (`landing/guide.html`), the site and README screenshots (`landing/img/`) and the Play Store set (`store/screenshots/`, `store/listing-en.md`) are part of the product surface. Keep them current:
+- When a change alters a screen, label, setting, flow or default that the guide describes, update the guide text in the same change set.
+- When a change alters how a screen looks, recapture the affected screenshots from the debug build (`assembleDebug`, package `uk.sume.streamfolio.debug`) and replace them in `landing/img/`. Refresh `store/screenshots/` when a screen it shows changes visibly.
+- Update the "Last verified against version" line in the guide and the date in the README screenshots note on each release (`update-version.ps1` bumps the version only).
+- Check guide claims against the code rather than memory; use `Unknown / Requires Confirmation` if something cannot be verified. The workflow is in `docs/11-deployment-and-operations.md` section 4.
