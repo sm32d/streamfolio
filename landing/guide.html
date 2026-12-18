@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Guide — StreamFolio</title>
+    <meta name="description" content="The StreamFolio user guide: set up the app, read and listen to the news, use on-device AI summaries, save stories into collections, and manage your own feeds. With screenshots.">
+    <link rel="canonical" href="https://streamfolio.sume.uk/guide.html">
+    <meta property="og:title" content="StreamFolio user guide">
+    <meta property="og:description" content="A step-by-step guide to StreamFolio, the private news reader for Android, with screenshots.">
+    <meta property="og:image" content="https://streamfolio.sume.uk/logo.png">
+    <meta property="og:url" content="https://streamfolio.sume.uk/guide.html">
+    <meta property="og:type" content="article">
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="guide.css">
+
+    <script>
+        (function() {
+            var params = new URLSearchParams(window.location.search);
+            var urlTheme = params.get('theme');
+            var savedTheme = localStorage.getItem('streamfolio_landing_theme');
+            var theme = urlTheme || savedTheme;
+            if (!theme) { theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; }
+            if (theme === 'light') { document.documentElement.setAttribute('data-theme', 'light'); }
+        })();
+    </script>
+</head>
+<body>
+    <a href="#guide-content" class="skip-link">Skip to the guide</a>
+
+    <header class="navbar" id="navbar">
+        <div class="container navbar-container">
+            <a href="index.html" class="logo">
+                <img src="logo.png" alt="" class="logo-img">
+                StreamFolio
+            </a>
+            <nav class="nav-links">
+                <a href="index.html#features">Features</a>
+                <a href="guide.html" class="active" aria-current="page">Guide</a>
+                <a href="changelog.html">Changelog</a>
+                <a href="https://play.google.com/store/apps/details?id=uk.sume.streamfolio&pli=1" class="btn-primary btn-sm" target="_blank" rel="noopener">Get on Google Play</a>
+                <button class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Switch Theme" title="Switch Theme">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="5"></circle>
+                    </svg>
+                </button>
+            </nav>
+            <div class="nav-mobile-actions">
+                <button class="hamburger-btn" id="hamburger-btn" aria-label="Open Navigation Menu">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="mobile-drawer-overlay" id="mobile-drawer">
+        <div class="mobile-drawer">
+            <div class="mobile-drawer-header">
+                <a href="index.html" class="logo">
+                    <img src="logo.png" alt="" class="logo-img">
+                    <span>StreamFolio</span>
+                </a>
+                <button class="drawer-close-btn" id="drawer-close-btn" aria-label="Close Navigation Menu">&times;</button>
+            </div>
+            <div class="mobile-drawer-body">
+                <a href="index.html#features" class="drawer-link">Features</a>
+                <a href="index.html#private" class="drawer-link">Privacy</a>
+                <a href="guide.html" class="drawer-link">User Guide</a>
+                <a href="changelog.html" class="drawer-link">Changelog</a>
+                <a href="privacy.html" class="drawer-link">Privacy Policy</a>
+                <a href="terms.html" class="drawer-link">Terms of Service</a>
+                <button class="drawer-theme-btn theme-toggle-btn" id="drawer-theme-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="5"></circle>
+                    </svg>
+                    <span>Toggle Light / Dark Theme</span>
+                </button>
+            </div>
+            <div class="mobile-drawer-footer">
+                <a href="https://play.google.com/store/apps/details?id=uk.sume.streamfolio&pli=1" class="btn-primary btn-full" target="_blank" rel="noopener">Get on Google Play</a>
+            </div>
+        </div>
+    </div>
+
+    <header class="guide-hero">
+        <div class="container">
+            <span class="badge">User guide</span>
+            <h1>Using StreamFolio</h1>
+            <p>Everything the app does, in the order you will meet it: setting up, reading, listening, summarising, saving and tuning your sources. Screens are from version 1.5.1 on Android.</p>
+            <p class="guide-meta">Needs Android 8.0 or later. Last verified against version 1.5.1.</p>
+        </div>
+    </header>
+
+    <div class="container guide-layout">
+        <aside class="guide-toc" aria-label="Guide contents">
+            <h2>On this page</h2>
+            <ol>
+                <li><a href="#start">Getting started</a></li>
+                <li><a href="#home">The Home feed</a></li>
+                <li><a href="#reading">Reading a story</a></li>
+                <li><a href="#listening">Listening</a></li>
+                <li><a href="#ai">AI summaries and translation</a></li>
+                <li><a href="#search">Search</a></li>
+                <li><a href="#saved">Saved collections</a></li>
+                <li><a href="#gestures">Gestures and shortcuts</a></li>
+                <li><a href="#sources">Your sources</a></li>
+                <li><a href="#settings">Settings reference</a></li>
+                <li><a href="#backup">Backup and moving phones</a></li>
+                <li><a href="#widget">Home screen widget</a></li>
+                <li><a href="#faq">Troubleshooting</a></li>
+            </ol>
+        </aside>
+
+        <main id="guide-content">
+
+            <!-- 1 -->
+            <section class="g-section" id="start">
+                <h2>Getting started</h2>
+                <p class="lede">There is no account to create. Install the app from Google Play, open it, and answer five short questions. You can change every answer later in Settings.</p>
+
+                <div class="g-step">
+                    <div class="g-copy">
+                        <h3>1. Welcome</h3>
+                        <p>The first screen introduces the app. Tap <span class="ui">Continue</span> to move through the five onboarding steps. Nothing is sent anywhere while you do.</p>
+                    </div>
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/onb-welcome.jpg" width="648" height="1319" loading="lazy" alt="StreamFolio welcome screen, step 1 of 5"></div><figcaption>Onboarding, step 1 of 5</figcaption></figure>
+                </div>
+
+                <div class="g-step flip">
+                    <div class="g-copy">
+                        <h3>2. Restore a backup (optional)</h3>
+                        <p>If you are moving from another phone, import a settings file here and your categories, feeds and preferences come back. Starting fresh? Skip it. See <a href="#backup">Backup and moving phones</a>.</p>
+                    </div>
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/onb-backup.jpg" width="648" height="1319" loading="lazy" alt="Onboarding step offering to import a settings backup"></div><figcaption>Import a backup, or skip</figcaption></figure>
+                </div>
+
+                <div class="g-step">
+                    <div class="g-copy">
+                        <h3>3. Pick categories and how long to keep stories</h3>
+                        <p>Choose which of the eight categories get a tab on Home: Top Stories, World, Business, Technology, Science, Sports, Health and Entertainment. Then choose how long the app keeps fetched stories on your phone.</p>
+                    </div>
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/onb-categories.jpg" width="648" height="1319" loading="lazy" alt="Onboarding step with category chips and a retention choice"></div><figcaption>Categories and retention</figcaption></figure>
+                </div>
+
+                <div class="g-step flip">
+                    <div class="g-copy">
+                        <h3>4. Decide about on-device AI</h3>
+                        <p>One switch turns on the three AI features: offline translation, AI key insights and smart tags. They run on your phone, and none of your reading leaves it. You can also pick them one at a time.</p>
+                        <p class="g-tip"><strong>Needs a supported phone.</strong> Summaries use Gemini Nano through Android AICore, which not every device has. If yours does not, leave AI off; the rest of the app works the same. Details in <a href="#ai">AI summaries and translation</a>.</p>
+                    </div>
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/onb-ai.jpg" width="648" height="1319" loading="lazy" alt="Onboarding step with on-device AI turned on and three individual services"></div><figcaption>AI on, with each service listed</figcaption></figure>
+                </div>
+
+                <div class="g-step">
+                    <div class="g-copy">
+                        <h3>5. Choose your region and language</h3>
+                        <p>Your region decides which publishers appear by default. Tap the field, or its arrow, to open the list. Your language is the one stories are translated into when you ask for a translation.</p>
+                    </div>
+                    <div class="g-row two" style="border:0;padding:0;margin:0">
+                        <figure class="g-fig"><div class="phone-shot"><img src="img/onb-region.jpg" width="648" height="1319" loading="lazy" alt="Onboarding step with region and language fields"></div></figure>
+                        <figure class="g-fig"><div class="phone-shot"><img src="img/region-picker.jpg" width="648" height="1319" loading="lazy" alt="Region picker sheet"></div></figure>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2 -->
+            <section class="g-section" id="home">
+                <h2>The Home feed</h2>
+                <p class="lede">Home is the front page. It has the four things you need to find a story: a tab for each category, the publishers behind it, a few trending stories at the top, and the latest stories below.</p>
+
+                <div class="g-step">
+                    <div class="g-copy">
+                        <h3>Tabs, publishers and trending</h3>
+                        <ul>
+                            <li><strong>Category tabs</strong> run across the top. Swipe them sideways to see more.</li>
+                            <li><strong>Publishers</strong> shows who feeds the tab you are on. Tap one to see only that source.</li>
+                            <li><strong>Trending Highlights</strong> is a swipeable row of the stories the most outlets are covering. Dots underneath show how many there are.</li>
+                            <li>The <span class="ui">headphones button</span> on a card starts listening straight away. The two buttons in the corner add it to your listening queue or save it.</li>
+                        </ul>
+                        <p>Pull down anywhere on the feed to refresh.</p>
+                    </div>
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/home.jpg" width="648" height="1319" loading="lazy" alt="Home screen on the Science tab with publisher chips and a trending story about the Perseverance rover"></div><figcaption>Home, Science tab</figcaption></figure>
+                </div>
+
+                <div class="g-step flip">
+                    <div class="g-copy">
+                        <h3>Latest stories</h3>
+                        <p>Below the trending row, stories are listed newest first. Each row shows the source, headline, how long ago it ran and a reading time. A tick means you have already read it. A headphones badge on the picture means it can be read aloud.</p>
+                        <p><strong>Group Similar Stories</strong> (on by default, in Settings) folds the same news from several outlets into one entry, so you see it once.</p>
+                    </div>
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/home-list.jpg" width="648" height="1319" loading="lazy" alt="List of latest science stories with sources and read times"></div><figcaption>The story list</figcaption></figure>
+                </div>
+
+                <div class="g-step">
+                    <div class="g-copy">
+                        <h3>Press and hold for more</h3>
+                        <p>Touch and hold any story to open a menu without leaving the feed:</p>
+                        <ul>
+                            <li><strong>Play Next</strong> and <strong>Add to Queue</strong> put it in your listening queue.</li>
+                            <li><strong>Save to Collection</strong> files it away.</li>
+                            <li><strong>Mark as Read</strong> (or <strong>Unread</strong>) keeps your feed tidy.</li>
+                            <li><strong>Share Article</strong> opens the Android share sheet.</li>
+                        </ul>
+                    </div>
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/home-actions.jpg" width="648" height="1319" loading="lazy" alt="Long-press menu with Play Next, Add to Queue, Save to Collection, Mark as Read and Share Article"></div><figcaption>Long-press actions</figcaption></figure>
+                </div>
+            </section>
+
+            <!-- 3 -->
+            <section class="g-section" id="reading">
+                <h2>Reading a story</h2>
+                <p class="lede">Tap a story to open it in the reader: the article text with the clutter removed.</p>
+
+                <div class="g-step">
+                    <div class="g-copy">
+                        <h3>The reader</h3>
+                        <ul>
+                            <li>The switch at the top flips between <span class="ui">Reader</span> (clean text) and <span class="ui">Web View</span> (the publisher's own page).</li>
+                            <li>The <span class="ui">Tt</span> button opens display options.</li>
+                            <li>The list icon next to it adds the story to your listening queue.</li>
+                            <li>Under the headline: the source, age and reading time, then <span class="ui">bookmark</span> and <span class="ui">share</span>.</li>
+                            <li><span class="ui">Listen to Article</span> reads it aloud. <span class="ui">Generate Summary</span> appears if AI is on.</li>
+                        </ul>
+                        <p class="g-tip"><strong>Some sources are link-only.</strong> A few feeds publish only a headline and a link. Those open in Web View, and AI features are not offered for them.</p>
+                    </div>
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/reader.jpg" width="648" height="1319" loading="lazy" alt="Reader view of a story with Reader and Web View switch"></div><figcaption>Reader</figcaption></figure>
+                </div>
+
+                <div class="g-step flip">
+                    <div class="g-copy">
+                        <h3>Make it comfortable to read</h3>
+                        <p>Tap <span class="ui">Tt</span> to adjust how the text looks. The change applies to every story.</p>
+                        <table class="g-table">
+                            <thead><tr><th>Setting</th><th>Choices</th></tr></thead>
+                            <tbody>
+                                <tr><td>Font family</td><td>Sans-Serif or Serif</td></tr>
+                                <tr><td>Text size</td><td>A− and A+ buttons</td></tr>
+                                <tr><td>Line spacing</td><td>1.2x, 1.5x or 1.8x</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/reader-display.jpg" width="648" height="1319" loading="lazy" alt="Display options sheet with font family, text size and line spacing"></div><figcaption>Display options</figcaption></figure>
+                </div>
+            </section>
+
+            <!-- 4 -->
+            <section class="g-section" id="listening">
+                <h2>Listening</h2>
+                <p class="lede">StreamFolio can read any story aloud using your phone's own text-to-speech voice. It keeps playing with the screen off, and you can line up several stories like a playlist.</p>
+
+                <div class="g-step">
+                    <div class="g-copy">
+                        <h3>Start and control playback</h3>
+                        <p>Tap <span class="ui">Listen to Article</span>. A mini player appears at the bottom of every screen with play or pause and the title. While it is playing the button reads <span class="ui">Pause Listening</span>.</p>
+                        <p>Tap the mini player to open the full player.</p>
+                    </div>
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/reader-listen.jpg" width="648" height="1319" loading="lazy" alt="Reader with the Pause Listening button and a mini player"></div><figcaption>Listening from the reader</figcaption></figure>
+                </div>
+
+                <div class="g-step flip">
+                    <div class="g-copy">
+                        <h3>Follow along</h3>
+                        <p>The full player shows the story one paragraph at a time and highlights the word being spoken. It tells you where you are, for example <em>Paragraph 2 of 12</em>, and which article of the queue is playing.</p>
+                        <p>Swipe the mini player down to stop. The app asks <em>Stop audio playback?</em> first, because stopping also clears the queue.</p>
+                    </div>
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/player.jpg" width="648" height="1319" loading="lazy" alt="Full-screen player with the current word highlighted"></div><figcaption>The full player</figcaption></figure>
+                </div>
+
+                <div class="g-step">
+                    <div class="g-copy">
+                        <h3>Speed and sleep timer</h3>
+                        <table class="g-table">
+                            <thead><tr><th>Control</th><th>Choices</th></tr></thead>
+                            <tbody>
+                                <tr><td>Playback speed</td><td>0.75x, 1.0x, 1.25x, 1.5x, 1.75x, 2.0x</td></tr>
+                                <tr><td>Sleep timer</td><td>15, 30, 45 or 60 minutes</td></tr>
+                            </tbody>
+                        </table>
+                        <p>The voice and its language come from Android's text-to-speech settings, so changing the voice there changes it here.</p>
+                    </div>
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/player-speed.jpg" width="648" height="1319" loading="lazy" alt="Playback speed sheet listing 0.75x to 2.0x"></div><figcaption>Playback speed</figcaption></figure>
+                </div>
+
+                <div class="g-row-intro"><h3>Build a queue</h3><p>Add stories with the queue button in the reader, <span class="ui">Add to Queue</span> or <span class="ui">Play Next</span> from the long-press menu, or the corner button on a trending card. They play one after another.</p></div>
+                <div class="g-row two">
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/home-player.jpg" width="648" height="1319" loading="lazy" alt="Home feed with the mini player docked above the navigation bar"></div><figcaption>Mini player on Home</figcaption></figure>
+                </div>
+            </section>
+
+            <!-- 5 -->
+            <section class="g-section" id="ai">
+                <h2>AI summaries and translation</h2>
+                <p class="lede">The AI features are optional and run on the phone itself. The article text is not sent to a server.</p>
+
+                <div class="g-step">
+                    <div class="g-copy">
+                        <h3>AI Key Insights</h3>
+                        <p>Open a story and tap <span class="ui">Generate Summary</span>. After a few seconds, three short bullets appear, marked <span class="ui">On-Device</span>. Use <span class="ui">Copy</span> to put them on the clipboard, or <span class="ui">Regenerate</span> to try again.</p>
+                        <p class="g-tip"><strong>If you see "Unable to generate AI key insights".</strong> The first request after a reboot can fail while the on-device model warms up. Tap Retry. On a phone without Gemini Nano support the button will not appear at all.</p>
+                    </div>
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/reader-summary.jpg" width="648" height="1319" loading="lazy" alt="AI Key Insights card with three bullets and an On-Device badge"></div><figcaption>AI Key Insights</figcaption></figure>
+                </div>
+
+                <div class="g-step flip">
+                    <div class="g-copy">
+                        <h3>Turn services on and off</h3>
+                        <p>Go to <span class="ui">Settings, AI Services &amp; Preferences</span>. The big switch controls everything, and underneath you can control each service:</p>
+                        <ul>
+                            <li><strong>Offline Translation</strong> translates a story into your target language. The language pack downloads once and is then kept on the phone. Use <strong>Translate</strong> in the reader, and <strong>Show original</strong> to switch back.</li>
+                            <li><strong>AI Key Insights</strong> is the summary described above.</li>
+                            <li><strong>Smart Tags</strong> (beta) adds short topic tags to stories on the Home feed.</li>
+                        </ul>
+                        <p>The first use of each feature may need a one-time model download, so connect to Wi-Fi.</p>
+                    </div>
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/settings-ai.jpg" width="648" height="1319" loading="lazy" alt="AI Services settings with on-device AI switch, translation and key insights"></div><figcaption>AI Services settings</figcaption></figure>
+                </div>
+            </section>
+
+            <!-- 6 -->
+            <section class="g-section" id="search">
+                <h2>Search</h2>
+                <p class="lede">Search looks through the stories already on your phone: headlines, sources and topics.</p>
+
+                <div class="g-row">
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/search.jpg" width="648" height="1319" loading="lazy" alt="Search screen before typing, with trending topic chips"></div><figcaption>Before you type: trending topics</figcaption></figure>
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/search-results.jpg" width="648" height="1319" loading="lazy" alt="Search results for the word nasa"></div><figcaption>Results; ticks and bookmarks show your history</figcaption></figure>
+                </div>
+                <ul>
+                    <li>Before you type, <strong>Trending Topics</strong> shows chips you can tap.</li>
+                    <li>Results update as you type. A tick marks stories you have read and a filled bookmark marks saved ones.</li>
+                    <li>Because search covers what is stored on the device, what you can find depends on your <a href="#settings">retention</a> setting and the sources you have on.</li>
+                </ul>
+            </section>
+
+            <!-- 7 -->
+            <section class="g-section" id="saved">
+                <h2>Saved collections</h2>
+                <p class="lede">Save what you want to keep and sort it into collections. Saved stories stay on your phone.</p>
+
+                <div class="g-step">
+                    <div class="g-copy">
+                        <h3>Save a story</h3>
+                        <p>Tap the <span class="ui">bookmark</span> in the reader, swipe a story (see <a href="#gestures">gestures</a>), or choose <span class="ui">Save to Collection</span> from the long-press menu. The sheet lists your collections and lets you create a new one on the spot.</p>
+                    </div>
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/save-sheet.jpg" width="648" height="1319" loading="lazy" alt="Save to Collection sheet listing Saved and Space"></div><figcaption>Save to Collection</figcaption></figure>
+                </div>
+
+                <div class="g-step flip">
+                    <div class="g-copy">
+                        <h3>Browse your collections</h3>
+                        <ul>
+                            <li><strong>All Saved</strong> gathers everything in one place.</li>
+                            <li><strong>Saved</strong> is the default collection.</li>
+                            <li>Make your own with the <span class="ui">+</span> button or the <span class="ui">New Collection</span> tile.</li>
+                            <li>The button next to <span class="ui">+</span> switches between a grid of tiles and a list.</li>
+                        </ul>
+                    </div>
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/saved.jpg" width="648" height="1319" loading="lazy" alt="Saved screen with All Saved, Saved, Space and New Collection tiles"></div><figcaption>Collections as a grid</figcaption></figure>
+                </div>
+
+                <div class="g-row two">
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/saved-list.jpg" width="648" height="1319" loading="lazy" alt="Saved screen in list view"></div><figcaption>List view</figcaption></figure>
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/light-saved.jpg" width="648" height="1319" loading="lazy" alt="Saved screen in the light theme"></div><figcaption>The light theme</figcaption></figure>
+                </div>
+            </section>
+
+            <!-- 8 -->
+            <section class="g-section" id="gestures">
+                <h2>Gestures and shortcuts</h2>
+                <p class="lede">Swipe a story in the feed to act on it without opening it. You choose what each direction does.</p>
+                <table class="g-table">
+                    <thead><tr><th>Swipe</th><th>Default</th><th>You can change it to</th></tr></thead>
+                    <tbody>
+                        <tr><td>Left</td><td>Toggle Bookmark</td><td>Share Article, Toggle Read Status, or None</td></tr>
+                        <tr><td>Right</td><td>Share Article</td><td>Toggle Bookmark, Toggle Read Status, or None</td></tr>
+                    </tbody>
+                </table>
+                <div class="g-step">
+                    <div class="g-copy">
+                        <p>Change them in <span class="ui">Settings, Swipe Gestures</span>. Choose <strong>None / Disable</strong> if you keep swiping by accident.</p>
+                        <p>Other shortcuts: touch and hold a story for its menu, swipe the mini player down to stop audio, and pull down on Home to refresh.</p>
+                    </div>
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/settings-gestures.jpg" width="648" height="1319" loading="lazy" alt="Swipe Gestures settings"></div><figcaption>Swipe Gestures</figcaption></figure>
+                </div>
+            </section>
+
+            <!-- 9 -->
+            <section class="g-section" id="sources">
+                <h2>Your sources</h2>
+                <p class="lede">StreamFolio ships with a curated set of publishers per region, and you can switch any off or add your own RSS and Atom feeds.</p>
+
+                <div class="g-step">
+                    <div class="g-copy">
+                        <h3>Choose categories and tab order</h3>
+                        <p><span class="ui">Settings, Manage Content &amp; Sources</span> holds the master switch for the curated feeds and the eight category chips. <span class="ui">Reorder Category Tabs</span> shows a live preview of the tab bar, so you can see the effect as you move things.</p>
+                    </div>
+                    <div class="g-row two" style="border:0;padding:0;margin:0">
+                        <figure class="g-fig"><div class="phone-shot"><img src="img/settings-manage.jpg" width="648" height="1319" loading="lazy" alt="Manage Content and Sources settings"></div></figure>
+                        <figure class="g-fig"><div class="phone-shot"><img src="img/settings-reorder.jpg" width="648" height="1319" loading="lazy" alt="Reorder Category Tabs with a live tab bar preview"></div></figure>
+                    </div>
+                </div>
+
+                <div class="g-step flip">
+                    <div class="g-copy">
+                        <h3>Default feed providers</h3>
+                        <p>See every bundled publisher and switch single ones off. Group them <span class="ui">by Region</span> or <span class="ui">by Category</span>. Your active region is labelled.</p>
+                    </div>
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/settings-providers.jpg" width="648" height="1319" loading="lazy" alt="Default Feed Providers grouped by region with a toggle for each publisher"></div><figcaption>Default Feed Providers</figcaption></figure>
+                </div>
+
+                <div class="g-step">
+                    <div class="g-copy">
+                        <h3>Add your own feed</h3>
+                        <p>Open <span class="ui">Settings, Custom RSS Feeds</span> and tap <span class="ui">Add a feed</span>. Fill in three fields:</p>
+                        <ul>
+                            <li><strong>Feed name</strong>, how the source is labelled.</li>
+                            <li><strong>RSS feed URL</strong>, the address of the feed itself.</li>
+                            <li><strong>Tab label</strong>, the text on its tab on Home (up to 24 characters).</li>
+                        </ul>
+                        <p>The <span class="ui">Add Feed</span> button stays greyed out until all three are filled in.</p>
+                    </div>
+                    <div class="g-row two" style="border:0;padding:0;margin:0">
+                        <figure class="g-fig"><div class="phone-shot"><img src="img/settings-feeds.jpg" width="648" height="1319" loading="lazy" alt="Custom RSS Feeds empty state"></div></figure>
+                        <figure class="g-fig"><div class="phone-shot"><img src="img/settings-addfeed.jpg" width="648" height="1319" loading="lazy" alt="Add New Feed sheet"></div></figure>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 10 -->
+            <section class="g-section" id="settings">
+                <h2>Settings reference</h2>
+                <p class="lede">The Settings tab is grouped into four sections. Here is what lives where.</p>
+
+                <div class="g-step">
+                    <div class="g-copy">
+                        <table class="g-table">
+                            <thead><tr><th>Section</th><th>What it holds</th></tr></thead>
+                            <tbody>
+                                <tr><td>Personalisation</td><td>Preferences; Swipe Gestures</td></tr>
+                                <tr><td>Data management</td><td>Manage Content &amp; Sources; Custom RSS Feeds; Backup &amp; Restore</td></tr>
+                                <tr><td>AI services</td><td>AI Services &amp; Preferences</td></tr>
+                                <tr><td>About</td><td>Version, Contact Us</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/settings.jpg" width="648" height="1319" loading="lazy" alt="Settings home screen"></div><figcaption>Settings</figcaption></figure>
+                </div>
+
+                <div class="g-step flip">
+                    <div class="g-copy">
+                        <h3>Preferences</h3>
+                        <table class="g-table">
+                            <thead><tr><th>Setting</th><th>What it does</th></tr></thead>
+                            <tbody>
+                                <tr><td>Source Region</td><td>Which regional publishers appear by default.</td></tr>
+                                <tr><td>Saved Articles</td><td>How long stories are kept: 1, 3, 7, 14 or 30 days, or Keep All.</td></tr>
+                                <tr><td>Group Similar Stories</td><td>Combines the same news from different outlets.</td></tr>
+                                <tr><td>Dynamic Colors</td><td>Uses your wallpaper's Material You colours for the app.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/settings-prefs.jpg" width="648" height="1319" loading="lazy" alt="Preferences settings"></div><figcaption>Preferences</figcaption></figure>
+                </div>
+
+                <div class="g-row-intro"><h3>Light, dark and Material You</h3><p>The app follows your phone's light or dark setting. Turn on <span class="ui">Dynamic Colors</span> to match your wallpaper on Android 12 and later.</p></div>
+                <div class="g-row two">
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/light-home.jpg" width="648" height="1319" loading="lazy" alt="Home screen in the light theme"></div><figcaption>Light</figcaption></figure>
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/light-summary.jpg" width="648" height="1319" loading="lazy" alt="Reader with AI Key Insights in the light theme"></div><figcaption>Light, with AI summary</figcaption></figure>
+                </div>
+            </section>
+
+            <!-- 11 -->
+            <section class="g-section" id="backup">
+                <h2>Backup and moving phones</h2>
+                <p class="lede">Your data lives only on your device, so a backup is how you keep it safe or move it.</p>
+                <div class="g-step">
+                    <div class="g-copy">
+                        <p>Open <span class="ui">Settings, Backup &amp; Restore</span>. There are two kinds of file:</p>
+                        <ul>
+                            <li><strong>Settings (JSON)</strong>: Import or Export your preferences, categories and feeds. You can also import it during onboarding.</li>
+                            <li><strong>OPML</strong>: Import or Export your feed list in the standard format other readers use, which is the way to bring feeds in from another app, or out of this one.</li>
+                        </ul>
+                        <p>Exporting asks Android where to save the file, so you choose the place. Nothing is uploaded.</p>
+                    </div>
+                    <figure class="g-fig"><div class="phone-shot"><img src="img/settings-backup.jpg" width="648" height="1319" loading="lazy" alt="Backup and Restore with Settings JSON and OPML import and export"></div><figcaption>Backup &amp; Restore</figcaption></figure>
+                </div>
+            </section>
+
+            <!-- 12 -->
+            <section class="g-section" id="widget">
+                <h2>Home screen widget</h2>
+                <p class="lede">Put headlines on your home screen.</p>
+                <p>Touch and hold an empty spot on your home screen, open <span class="ui">Widgets</span>, find <strong>StreamFolio</strong> and drop it where you want it. A setup screen asks for three things: the layout, which category to show (all stories, your bookmarks or one category), and how many stories to list. You can resize it afterwards.</p>
+                <p class="g-tip"><strong>Screenshot not shown.</strong> Widget pickers differ between phone makers, so this guide describes the steps instead of showing one.</p>
+            </section>
+
+            <!-- 13 -->
+            <section class="g-section guide-faq" id="faq">
+                <h2>Troubleshooting</h2>
+                <details>
+                    <summary>No stories appear, or a tab is empty</summary>
+                    <p>Pull down on Home to refresh and check you are online. Then open <em>Settings, Manage Content &amp; Sources</em> and make sure <em>Default Curated Feeds</em> and the category are on, and that your <em>Source Region</em> has publishers for that category.</p>
+                </details>
+                <details>
+                    <summary>There is no Generate Summary button</summary>
+                    <p>Turn on <em>AI Key Insights</em> in <em>Settings, AI Services &amp; Preferences</em>. Link-only stories never offer it. If it is still missing, your phone may not support Gemini Nano through AICore. Everything else in the app still works.</p>
+                </details>
+                <details>
+                    <summary>"Unable to generate AI key insights"</summary>
+                    <p>Tap Retry. The on-device model can take several seconds to wake up the first time, or after a restart.</p>
+                </details>
+                <details>
+                    <summary>Translate is missing</summary>
+                    <p>It only appears when Offline Translation is on, the story is not already in your target language, and the story is not link-only. The language pack downloads the first time you use it.</p>
+                </details>
+                <details>
+                    <summary>The voice sounds wrong or is the wrong language</summary>
+                    <p>StreamFolio uses Android's text-to-speech engine. Change the engine, voice or language in your phone's system text-to-speech settings. You may need to install the voice data first.</p>
+                </details>
+                <details>
+                    <summary>I lost a story I read last week</summary>
+                    <p>Stories older than your retention setting are removed from the phone. Save a story to keep it, or set <em>Saved Articles</em> to <em>Keep All</em> in Preferences.</p>
+                </details>
+                <details>
+                    <summary>I want to start over</summary>
+                    <p>Export a backup first if you want to keep your settings. Then use Android's <em>App info, Storage, Clear data</em> for StreamFolio. This removes everything the app stored, including saved collections.</p>
+                </details>
+                <details>
+                    <summary>Does StreamFolio collect any data?</summary>
+                    <p>No. There are no accounts, ads or analytics. Read the <a href="privacy.html">privacy policy</a> for the details.</p>
+                </details>
+                <details>
+                    <summary>Something is broken or missing</summary>
+                    <p>Use <em>Contact Us</em> at the bottom of Settings, or open an issue on <a href="https://github.com/sm32d/streamfolio" target="_blank" rel="noopener">GitHub</a>.</p>
+                </details>
+
+                <div class="guide-end">
+                    <p>Ready to try it? StreamFolio is free, with no accounts and no ads.</p>
+                    <a href="https://play.google.com/store/apps/details?id=uk.sume.streamfolio&pli=1" class="btn-primary" target="_blank" rel="noopener">Get on Google Play</a>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <footer class="footer">
+        <div class="container footer-container">
+            <div class="footer-brand">
+                <p>&copy; 2026 StreamFolio. No ads, no accounts, no tracking.</p>
+                <p class="made-in">Made with <svg viewBox="5.8 6.8 12.4 10.8" width="14" height="12" role="img" aria-label="heart"><path fill="currentColor" d="M12 17.6C7.6 14.7 5.8 12.4 5.8 10.1 5.8 8.2 7.2 6.8 9 6.8c1.3 0 2.4.8 3 1.9.6-1.1 1.7-1.9 3-1.9 1.8 0 3.2 1.4 3.2 3.3 0 2.3-1.8 4.6-6.2 7.5z"/></svg> in Singapore</p>
+            </div>
+            <div class="footer-links">
+                <a href="guide.html" class="footer-link">User Guide</a>
+                <a href="changelog.html" class="footer-link">Changelog</a>
+                <a href="privacy.html" class="footer-link">Privacy Policy</a>
+                <a href="terms.html" class="footer-link">Terms of Service</a>
+                <a href="https://github.com/sm32d/streamfolio" target="_blank" rel="noopener" class="footer-link">GitHub</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

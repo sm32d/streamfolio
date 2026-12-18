@@ -40,7 +40,7 @@
 - **On-Device GenAI Summarization:** Generates bulleted key takeaways via Gemini Nano (AICore) with intelligent lead/tail truncation and safety filtering.
 - **Offline Translation & Language Identification:** Automatic language identification and translation powered by ML Kit NLP models.
 - **Full Reader Mode & Article Pre-Scraping:** Background extraction of clean article bodies with typography customization (sans-serif/serif, font size, line spacing).
-- **Background Media Playback & TTS:** Android `MediaSessionCompat` and `FOREGROUND_SERVICE_MEDIA_PLAYBACK` service supporting lockscreen controls, notification transport, variable speech rates (0.5x–3.0x), and paragraph-by-paragraph synchronized highlighting.
+- **Background Media Playback & TTS:** Android `MediaSessionCompat` and `FOREGROUND_SERVICE_MEDIA_PLAYBACK` service supporting lockscreen controls, notification transport, variable speech rates (0.75x–2.0x), and paragraph-by-paragraph synchronized highlighting.
 - **Custom Bookmark Collections:** Organize saved articles into custom collections with grid/list view toggles.
 - **Home Screen Widget:** Android AppWidget supporting glassmorphic styling, category/feed filters, article counts, and tap-to-open routing.
 - **Periodic Background Sync:** WorkManager periodic worker (`NewsSyncWorker`, default 6-hour interval) keeping cached feeds fresh.
@@ -177,7 +177,7 @@ d:/News/
 ├── design_system/                      # Brand assets, React/HTML UI kit, CSS design tokens
 ├── docs/                               # Comprehensive project documentation suite
 ├── gradle/                             # Gradle wrapper files & version catalog (libs.versions.toml)
-├── landing/                            # Public marketing web pages (index, privacy, terms, changelog)
+├── landing/                            # Public marketing web pages (index, guide, privacy, terms, changelog)
 ├── sample_xml/                         # Sample RSS, Atom, and OPML test payloads
 ├── build.gradle.kts                    # Root project build configuration
 ├── settings.gradle.kts                 # Root project module definitions

@@ -55,7 +55,7 @@ Comprehensive architectural, operational, security, and developer documentation 
 - 📂 **Custom Feeds & OPML 2.0:** Subscribe to any valid HTTPS RSS/Atom feed; bulk import and export subscriptions.
 - 🤖 **On-Device GenAI Summaries:** Instant bulleted key takeaways generated locally via **Gemini Nano** without cloud API calls or subscriptions.
 - 🌍 **On-Device Translation:** Offline headline and body translation powered by Google ML Kit NLP models.
-- 🎧 **Background TTS & Media Controls:** Native Android foreground audio playback with lockscreen controls, variable speeds (0.5x–3.0x), and synchronized lyrics-style visualizer.
+- 🎧 **Background TTS & Media Controls:** Native Android foreground audio playback with lockscreen controls, variable speeds (0.75x–2.0x), and synchronized lyrics-style visualizer.
 - 📑 **Custom Bookmark Collections:** Create customized bookmark lists with fluid 2-column grid and compact list view modes.
 - 🔗 **Link-Only Publisher Sources:** Some curated sources (e.g. Joho no Todai) are used as headline-and-link only, with a per-device fetch limit, no images/bodies/AI features, and remote withdrawal. See [ADR-006](docs/14-decisions-and-known-limitations.md).
 - 🛡️ **SSRF & Defensive Networking:** Hardened OkHttp client blocking private IP probes, loopback subnets, and DNS-rebinding attacks.
@@ -68,12 +68,14 @@ Comprehensive architectural, operational, security, and developer documentation 
 
 <div align="center">
 
-<img width="260" alt="Home Feed" src="https://github.com/user-attachments/assets/2bf5d171-9358-441c-b7e8-9a801f7c58cf" />
-<img width="260" alt="Article Reader" src="https://github.com/user-attachments/assets/b87c13bc-8558-4ee1-9a9b-ae3210264cc0" />
-<img width="260" alt="AI Summary" src="https://github.com/user-attachments/assets/95ad05fd-86ad-4738-8387-94bf9b5f487f" />
-<img width="260" alt="Bookmarks Grid" src="https://github.com/user-attachments/assets/806ef57f-7dac-409c-b91c-b2d70e0679aa" />
-<img width="260" alt="Search Screen" src="https://github.com/user-attachments/assets/94edb3bf-14f9-4e3c-bfb4-7cb7e12e09c9" />
-<img width="260" alt="TTS Player" src="https://github.com/user-attachments/assets/b54c6cdb-5fa1-4e0d-83ab-8dd0212563b3" />
+<img width="260" alt="Home Feed" src="landing/img/home.jpg" />
+<img width="260" alt="Article Reader" src="landing/img/reader.jpg" />
+<img width="260" alt="AI Summary" src="landing/img/reader-summary.jpg" />
+<img width="260" alt="Saved Collections" src="landing/img/saved.jpg" />
+<img width="260" alt="Search" src="landing/img/search-results.jpg" />
+<img width="260" alt="TTS Player" src="landing/img/player.jpg" />
+
+Screens captured from version 1.5.1 on a physical device (last verified 2026-12-18). The full walkthrough is the [user guide](https://streamfolio.sume.uk/guide.html) (`landing/guide.html`); Play Store listing images are in [store/screenshots/](store/screenshots/).
 
 </div>
 
@@ -143,7 +145,8 @@ streamfolio/
 ├── design_system/                      # Brand assets, React/HTML UI kit, CSS design tokens
 ├── docs/                               # Complete project documentation suite
 ├── gradle/                             # Gradle wrapper & version catalog (libs.versions.toml)
-├── landing/                            # Public marketing website (HTML, CSS, JS)
+├── landing/                            # Public marketing website and user guide (HTML, CSS, JS, screenshots)
+├── store/                              # Google Play listing assets (screenshots/)
 ├── sample_xml/                         # Reference RSS/Atom/OPML payloads
 ├── build.gradle.kts                    # Root project build configuration
 ├── settings.gradle.kts                 # Project module settings

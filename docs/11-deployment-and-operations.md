@@ -52,11 +52,16 @@ graph LR
 
 ## 4. Landing Page Operations (`landing/`)
 
+> **Refreshing screenshots:** install `assembleDebug` (package `uk.sume.streamfolio.debug`, separate data from the Play copy), turn on SystemUI demo mode for a clean status bar, capture with `adb exec-out screencap -p`, crop to 648px wide JPEGs into `landing/img/`, and re-check the guide against the UI. The Play Store listing set lives in `store/screenshots/` (1080x1920 PNG, captioned); uploading it is done by hand in Play Console. The old `feed_screenshot.png`, `light_search.jpg`, `light_bookmarks.jpg` and `material_you_ai_summary.jpg` were removed.
+
 The repository includes a self-contained marketing website in the `landing/` folder:
 
 ```
 landing/
 ├── index.html              # Main marketing and feature showcase page
+├── guide.html              # User guide: documentation-style walkthrough of every screen with screenshots (13 sections, sticky contents list, FAQ); styled by guide.css; linked from the navbar, drawer and footer of every page
+├── guide.css               # Guide-only styles (contents sidebar, step/figure layout, phone-shot frames, tables, FAQ); loaded by guide.html after index.css
+├── img/                    # Real device screenshots (648px-wide JPEG, status bar and nav gesture bar cropped) used by index.html and guide.html. Captured from the debug build on 2026-12-18 with the SystemUI demo-mode status bar (clock 09:41)
 ├── changelog.html          # Release history and release notes
 ├── privacy.html            # Privacy policy (100% on-device data guarantee)
 ├── terms.html              # Terms of service
