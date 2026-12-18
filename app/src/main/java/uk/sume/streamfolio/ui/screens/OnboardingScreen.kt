@@ -92,6 +92,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.LinkAnnotation
@@ -214,7 +220,8 @@ fun OnboardingScreen(navController: NavController, viewModel: NewsViewModel) {
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .padding(vertical = 24.dp),
+                    .fadeBottomEdge(FADE_EDGE)
+                    .padding(top = 8.dp),
                 contentAlignment = Alignment.TopStart
             ) {
                 AnimatedContent(
@@ -318,7 +325,7 @@ private fun StepIndicator(currentStep: Int, totalSteps: Int) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 28.dp, vertical = 20.dp),
+            .padding(horizontal = 28.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -364,18 +371,17 @@ private fun BottomNavigation(
     onNext: () -> Unit
 ) {
     val isFinalStep = currentStep == totalSteps - 1
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 28.dp, vertical = 20.dp),
+            .padding(horizontal = 28.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         AnimatedVisibility(visible = currentStep > 0) {
             TextButton(
                 onClick = onBack,
-                modifier = Modifier.height(52.dp)
+                modifier = Modifier.heightIn(min = 52.dp)
             ) {
                 Text(
                     text = "Back",
@@ -390,7 +396,7 @@ private fun BottomNavigation(
             onClick = onNext,
             modifier = Modifier
                 .weight(1f)
-                .height(52.dp)
+                .heightIn(min = 52.dp)
                 .scale(buttonScale),
             shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(
@@ -414,11 +420,6 @@ private fun BottomNavigation(
             }
         }
     }
-    if (currentStep == 0) {
-        // On the first step so it also covers the backup-import path, which skips the last step.
-        LegalConsentText()
-    }
-    }
 }
 
 private const val PRIVACY_URL = "https://streamfolio.sume.uk/privacy.html"
@@ -441,9 +442,9 @@ private fun LegalConsentText() {
         text = text,
         fontSize = 12.sp,
         lineHeight = 17.sp,
-        textAlign = TextAlign.Center,
+        textAlign = TextAlign.Start,
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-        modifier = Modifier.padding(start = 28.dp, end = 28.dp, bottom = 8.dp)
+        modifier = Modifier.fillMaxWidth()
     )
 }
 
@@ -520,29 +521,32 @@ private fun ImportBackupStep(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = FADE_EDGE),
         horizontalAlignment = Alignment.Start
     ) {
-        Box(
-            modifier = Modifier
-                .size(72.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(
-                    Brush.linearGradient(
-                        listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary)
-                    )
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Default.Backup,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary.onContentColor(),
-                modifier = Modifier.size(36.dp)
-            )
-        }
+        if (!rememberIsCompactHeight()) {
+            Box(
+                modifier = Modifier
+                    .size(72.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(
+                        Brush.linearGradient(
+                            listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary)
+                        )
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Backup,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary.onContentColor(),
+                    modifier = Modifier.size(36.dp)
+                )
+            }
 
-        Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(28.dp))
+        }
 
         Text(
             text = "Already have a backup?",
@@ -679,30 +683,33 @@ private fun WelcomeStep(systemLocale: Locale) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = FADE_EDGE),
         horizontalAlignment = Alignment.Start
     ) {
-        // App icon badge
-        Box(
-            modifier = Modifier
-                .size(72.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(
-                    Brush.linearGradient(
-                        listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary)
-                    )
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Default.RssFeed,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary.onContentColor(),
-                modifier = Modifier.size(36.dp)
-            )
-        }
+        // App icon badge (dropped on short windows so the feature list gets the room)
+        if (!rememberIsCompactHeight()) {
+            Box(
+                modifier = Modifier
+                    .size(72.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(
+                        Brush.linearGradient(
+                            listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary)
+                        )
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.RssFeed,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary.onContentColor(),
+                    modifier = Modifier.size(36.dp)
+                )
+            }
 
-        Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(28.dp))
+        }
 
         Text(
             text = "Welcome to\nStreamFolio",
@@ -755,8 +762,18 @@ private fun WelcomeStep(systemLocale: Locale) {
                 fontWeight = FontWeight.Medium
             )
         }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // Here, not on the last step: Backup import finishes onboarding early. Inside the scroll
+        // so it costs no pinned space on short or zoomed screens.
+        LegalConsentText()
     }
 }
+
+@Composable
+private fun rememberIsCompactHeight(): Boolean =
+    LocalConfiguration.current.screenHeightDp < COMPACT_HEIGHT_DP
 
 @Composable
 private fun FeatureRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, subtitle: String) {
@@ -825,7 +842,8 @@ private fun DefaultFeedsAndCacheStep(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = FADE_EDGE),
         horizontalAlignment = Alignment.Start
     ) {
         Text(
@@ -869,7 +887,7 @@ private fun DefaultFeedsAndCacheStep(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                 Box(
                     modifier = Modifier
                         .size(40.dp)
@@ -887,7 +905,7 @@ private fun DefaultFeedsAndCacheStep(
                     )
                 }
                 Spacer(modifier = Modifier.width(14.dp))
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Default Curated Feeds",
                         fontSize = 15.sp,
@@ -1008,7 +1026,8 @@ private fun TranslationRegionStep(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = FADE_EDGE),
         horizontalAlignment = Alignment.Start
     ) {
         Text(
@@ -1225,7 +1244,8 @@ private fun AiFeaturesStep(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = FADE_EDGE),
         horizontalAlignment = Alignment.Start
     ) {
         Text(
@@ -1284,7 +1304,7 @@ private fun AiFeaturesStep(
                     )
                 }
                 Spacer(modifier = Modifier.width(14.dp))
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Enable Local AI features",
                         fontSize = 15.sp,
@@ -1448,3 +1468,27 @@ private fun SubToggleRow(
         )
     }
 }
+
+/** Height of the soft fade where a step's scrolling content meets the pinned button row. */
+private val FADE_EDGE = 24.dp
+
+/** Below this window height the decorative step icon is dropped so the content gets the room. */
+private const val COMPACT_HEIGHT_DP = 700
+
+/** Fades the last [height] of the composable to transparent so clipped scroll content reads as "more below". */
+private fun Modifier.fadeBottomEdge(height: Dp): Modifier = this
+    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        val h = height.toPx()
+        drawRect(
+            brush = Brush.verticalGradient(
+                colors = listOf(Color.Black, Color.Transparent),
+                startY = size.height - h,
+                endY = size.height
+            ),
+            topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - h),
+            size = androidx.compose.ui.geometry.Size(size.width, h),
+            blendMode = BlendMode.DstIn
+        )
+    }
