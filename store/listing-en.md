@@ -1,6 +1,6 @@
 # Google Play listing text (English) — draft
 
-Draft prepared 2026-12-18 against version 1.5.1. Facts checked against the code (14 regions in `RegionUtils.kt`, 113 curated feed URLs in `DefaultFeedsConfig.kt`, speeds and sleep timer in `TtsMiniPlayer.kt`). Not yet pasted into Play Console. The publisher count is approximate, hence "100+ feeds".
+Draft prepared 2026-12-18 against version 1.5.1 (code since changed; recheck before pasting). Facts checked against the code (14 regions in `RegionUtils.kt`, 113 curated feed URLs in `DefaultFeedsConfig.kt`, speeds and sleep timer in `TtsMiniPlayer.kt`). Not yet pasted into Play Console. The publisher count is approximate, hence "100+ feeds".
 
 ## Short description (max 80 characters)
 

@@ -75,7 +75,7 @@ Comprehensive architectural, operational, security, and developer documentation 
 <img width="260" alt="Search" src="landing/img/search-results.jpg" />
 <img width="260" alt="TTS Player" src="landing/img/player.jpg" />
 
-Screens captured from version 1.5.1 on a physical device (last verified 2026-12-18). The full walkthrough is the [user guide](https://streamfolio.sume.uk/guide.html) (`landing/guide.html`); Play Store listing images are in [store/screenshots/](store/screenshots/).
+Screens captured from version 1.6.0 on a physical device (last verified 2026-12-18). The full walkthrough is the [user guide](https://streamfolio.sume.uk/guide.html) (`landing/guide.html`); Play Store listing images are in [store/screenshots/](store/screenshots/).
 
 </div>
 
