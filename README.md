@@ -17,7 +17,7 @@
 
 ## 📖 Overview
 
-**StreamFolio** (`uk.sume.streamfolio`) is an elegant, open-source RSS and Atom news reader engineered specifically for Android. In contrast to algorithmic aggregators and ad-heavy news applications, StreamFolio is built on a strict **100% on-device architecture**: no remote application servers, zero telemetry SDKs, no cloud user accounts, and complete offline availability.
+**StreamFolio** (`uk.sume.streamfolio`) is an elegant, open-source RSS and Atom news reader engineered specifically for Android. In contrast to algorithmic aggregators and ad-heavy news applications, StreamFolio is built on a strict **100% on-device architecture**: no remote application servers, zero telemetry SDKs, no cloud user accounts, and local storage of your articles and bookmarks (a story's text reads offline once it has been opened or background-fetched).
 
 It combines multi-region curated news feeds (14 countries), custom RSS/Atom feed management with OPML 2.0 import/export, on-device GenAI summarization powered by **Gemini Nano** (via Google AICore / ML Kit), on-device ML translation, and background Text-To-Speech (TTS) audio with Android `MediaSessionCompat` lockscreen controls.
 
