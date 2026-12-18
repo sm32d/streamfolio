@@ -97,6 +97,8 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -221,6 +223,20 @@ fun OnboardingScreen(navController: NavController, viewModel: NewsViewModel) {
                     .weight(1f)
                     .fillMaxWidth()
                     .fadeBottomEdge(FADE_EDGE)
+                    .pointerInput(currentStep, totalSteps) {
+                        // Swipe left = next, right = back. Swiping never finishes onboarding on the last step;
+                        // that stays a deliberate tap on "Start Reading".
+                        var dragged = 0f
+                        detectHorizontalDragGestures(
+                            onDragStart = { dragged = 0f },
+                            onHorizontalDrag = { _, delta -> dragged += delta },
+                            onDragEnd = {
+                                val threshold = SWIPE_THRESHOLD.toPx()
+                                if (dragged <= -threshold && currentStep < totalSteps - 1) currentStep++
+                                else if (dragged >= threshold && currentStep > 0) currentStep--
+                            }
+                        )
+                    }
                     .padding(top = 8.dp),
                 contentAlignment = Alignment.TopStart
             ) {
@@ -1471,6 +1487,9 @@ private fun SubToggleRow(
 
 /** Height of the soft fade where a step's scrolling content meets the pinned button row. */
 private val FADE_EDGE = 24.dp
+
+/** Horizontal travel needed to count a swipe as a step change. */
+private val SWIPE_THRESHOLD = 72.dp
 
 /** Below this window height the decorative step icon is dropped so the content gets the room. */
 private const val COMPACT_HEIGHT_DP = 700

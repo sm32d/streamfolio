@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -44,7 +45,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import coil.compose.AsyncImage
 import uk.sume.streamfolio.ui.components.CardDivider
 import uk.sume.streamfolio.ui.components.SectionLabel
 import uk.sume.streamfolio.ui.components.SettingsCard
@@ -61,7 +61,9 @@ private data class SettingsSearchEntry(
     val screen: String,
     val route: String,
     val icon: ImageVector,
-    val keywords: String = ""
+    val keywords: String = "",
+    // Set for entries that open a web page or mail app instead of a Settings screen.
+    val url: String? = null
 )
 
 private val settingsSearchIndex = listOf(
@@ -79,7 +81,11 @@ private val settingsSearchIndex = listOf(
     SettingsSearchEntry("Import or export OPML", "Move your feed list between apps", "Backup & Restore", "settings_backup", Icons.Default.Backup, "opml subscriptions outline"),
     SettingsSearchEntry("On-device AI", "Run AI on this phone only", "AI Services & Preferences", "settings_ai", Icons.Default.AutoAwesome, "gemini nano private offline privacy"),
     SettingsSearchEntry("Offline translation", "Translate foreign-language articles", "AI Services & Preferences", "settings_ai", Icons.Default.Translate, "language pack target"),
-    SettingsSearchEntry("Key takeaways", "Three-point article summaries", "AI Services & Preferences", "settings_ai", Icons.Default.AutoAwesome, "summary insights smart tags")
+    SettingsSearchEntry("Key takeaways", "Three-point article summaries", "AI Services & Preferences", "settings_ai", Icons.Default.AutoAwesome, "summary insights smart tags"),
+    SettingsSearchEntry("Privacy Policy", "How StreamFolio treats your data", "About", "", Icons.Default.PrivacyTip, "privacy data tracking telemetry gdpr personal", "https://streamfolio.sume.uk/privacy.html"),
+    SettingsSearchEntry("Terms of Service", "The rules for using the app", "About", "", Icons.Default.Description, "terms conditions tos legal agreement", "https://streamfolio.sume.uk/terms.html"),
+    SettingsSearchEntry("Open-source licence", "GNU GPL v3.0, source code", "About", "", Icons.Default.Code, "license gpl source code github legal", "https://github.com/sm32d/streamfolio/blob/master/LICENSE"),
+    SettingsSearchEntry("Contact Us", "Email feedback or support", "About", "", Icons.Default.Email, "email feedback support help bug", "mailto:sfolio@sume.uk")
 )
 
 @Composable
@@ -270,10 +276,12 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                                 iconBg = MaterialTheme.colorScheme.primary,
                                 title = entry.title,
                                 subtitle = "${entry.screen} · ${entry.subtitle}",
-                                selected = isOpen(entry.route),
+                                selected = entry.url == null && isOpen(entry.route),
+                                external = entry.url != null,
                                 onClick = {
                                     focusManager.clearFocus()
-                                    openSettings(entry.route)
+                                    val url = entry.url
+                                    if (url != null) openWebLink(url) else openSettings(entry.route)
                                 }
                             )
                         }
@@ -443,7 +451,8 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                     icon = Icons.Default.PrivacyTip,
                     iconBg = MaterialTheme.colorScheme.secondary,
                     title = "Privacy Policy",
-                    subtitle = "streamfolio.sume.uk/privacy.html",
+                    subtitle = "How StreamFolio treats your data",
+                    external = true,
                     onClick = { openWebLink("https://streamfolio.sume.uk/privacy.html") }
                 )
                 CardDivider()
@@ -451,7 +460,8 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                     icon = Icons.Default.Description,
                     iconBg = MaterialTheme.colorScheme.tertiary,
                     title = "Terms of Service",
-                    subtitle = "streamfolio.sume.uk/terms.html",
+                    subtitle = "The rules for using the app",
+                    external = true,
                     onClick = { openWebLink("https://streamfolio.sume.uk/terms.html") }
                 )
                 CardDivider()
@@ -459,7 +469,8 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                     icon = Icons.Default.Code,
                     iconBg = MaterialTheme.colorScheme.primary,
                     title = "Open-source licence",
-                    subtitle = "GNU GPL v3.0 · view source on GitHub",
+                    subtitle = "GNU GPL v3.0 · source on GitHub",
+                    external = true,
                     onClick = { openWebLink("https://github.com/sm32d/streamfolio/blob/master/LICENSE") }
                 )
             }
@@ -468,34 +479,11 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
             SectionLabel("More from SuMe")
             Spacer(modifier = Modifier.height(10.dp))
 
-            val imageLoader = remember {
-                coil.ImageLoader.Builder(context)
-                    .components {
-                        if (android.os.Build.VERSION.SDK_INT >= 28) {
-                            add(coil.decode.ImageDecoderDecoder.Factory())
-                        } else {
-                            add(coil.decode.GifDecoder.Factory())
-                        }
-                    }
-                    .okHttpClient {
-                        okhttp3.OkHttpClient.Builder()
-                            .addInterceptor { chain ->
-                                val request = chain.request().newBuilder()
-                                    .header("User-Agent", "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36")
-                                    .build()
-                                chain.proceed(request)
-                            }
-                            .build()
-                    }
-                    .build()
-            }
+            // No network request here: the tile is a local icon, so opening Settings contacts nobody.
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.thejoblog.com"))
-                        context.startActivity(intent)
-                    },
+                    .clickable { openWebLink("https://www.thejoblog.com") },
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)
@@ -517,10 +505,9 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                             .padding(4.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        AsyncImage(
-                            model = "https://www.thejoblog.com/tjl.gif",
-                            contentDescription = "The Job Log Logo",
-                            imageLoader = imageLoader,
+                        androidx.compose.foundation.Image(
+                            painter = androidx.compose.ui.res.painterResource(uk.sume.streamfolio.R.drawable.joblog_logo),
+                            contentDescription = "The Job Log logo",
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Fit
                         )
@@ -537,7 +524,7 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "Your ultimate professional job hunting companion. Track application progress, interview schedules, and follow-ups elegantly.",
+                            text = "Track job applications, interviews and follow-ups.",
                             fontSize = 12.sp,
                             lineHeight = 16.sp,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
@@ -547,10 +534,10 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                     Spacer(modifier = Modifier.width(8.dp))
 
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        imageVector = Icons.AutoMirrored.Filled.OpenInNew,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
