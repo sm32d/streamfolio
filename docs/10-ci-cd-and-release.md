@@ -120,6 +120,8 @@ Last generated against a CPH2651 (Android 16 / API 36) physical device: ~26,000 
 
 ## 5. App Signing Process (Play Store & Direct APK)
 
+**Automated route:** run `.\release.ps1` from the repo root. It takes the keystore path and alias from `-KeystorePath` / `-KeyAlias`, the environment, or a git-ignored `keystore.properties` (`keystorePath=C:/path/to/keystore`, optional `keyAlias=`), and asks for anything missing plus the passwords (hidden prompts; passwords reach Gradle only through process environment variables), builds the signed APK and AAB, verifies the APK signature, refuses to continue unless the certificate SHA-256 starts `C2:C5:6D` (the v1.5.1 APK key), and copies the results to `release-out\streamfolio_v<version>.apk` and `.aab` (git-ignored). `app/build.gradle.kts` defines the `release` signing config only when both the keystore path and the keystore password are set (so a path in `keystore.properties` alone does not break plain `assembleRelease`), with the passwords and alias read the same way (`STREAMFOLIO_KEYSTORE_PASSWORD`, `STREAMFOLIO_KEY_ALIAS`, `STREAMFOLIO_KEY_PASSWORD`). Without them, `assembleRelease` and `bundleRelease` still build, unsigned (verified 2026-12-18). Android Studio *Build > Generate Signed Bundle / APK* also works. The signed path of `release.ps1` has not been run yet, and which keystore holds the `C2:C5:6D` key is Unknown / Requires Confirmation until it has.
+
 To sign an unsigned APK for testing or direct distribution:
 
 ```powershell

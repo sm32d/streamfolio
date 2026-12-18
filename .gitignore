@@ -21,3 +21,7 @@ local.properties
 # Locally built APKs / outputs
 /app/release/
 /app/debug/
+
+# Release signing values (see docs/10-ci-cd-and-release.md)
+/keystore.properties
+/release-out/

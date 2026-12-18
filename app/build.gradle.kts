@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.android.legacy.kapt)
@@ -15,6 +17,28 @@ kapt {
 android {
     namespace = "uk.sume.streamfolio"
     compileSdk = 36
+
+    // Release signing is optional: set STREAMFOLIO_KEYSTORE_PATH, STREAMFOLIO_KEYSTORE_PASSWORD,
+    // STREAMFOLIO_KEY_ALIAS and STREAMFOLIO_KEY_PASSWORD (or the same four values as keystorePath,
+    // keystorePassword, keyAlias, keyPassword in a git-ignored keystore.properties at the repo root).
+    // When they are missing, assembleRelease and bundleRelease still build, but unsigned.
+    val keystoreProps = Properties().apply {
+        val f = rootProject.file("keystore.properties")
+        if (f.exists()) f.inputStream().use { load(it) }
+    }
+    fun signingValue(env: String, prop: String): String? =
+        System.getenv(env)?.takeIf { it.isNotBlank() } ?: keystoreProps.getProperty(prop)
+    val releaseKeystorePath = signingValue("STREAMFOLIO_KEYSTORE_PATH", "keystorePath")
+    if (releaseKeystorePath != null && signingValue("STREAMFOLIO_KEYSTORE_PASSWORD", "keystorePassword") != null) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(releaseKeystorePath)
+                storePassword = signingValue("STREAMFOLIO_KEYSTORE_PASSWORD", "keystorePassword")
+                keyAlias = signingValue("STREAMFOLIO_KEY_ALIAS", "keyAlias")
+                keyPassword = signingValue("STREAMFOLIO_KEY_PASSWORD", "keyPassword")
+            }
+        }
+    }
 
     defaultConfig {
         applicationId = "uk.sume.streamfolio"
@@ -35,6 +59,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfig = signingConfigs.findByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
