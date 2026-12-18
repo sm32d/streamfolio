@@ -95,6 +95,13 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
         if (inSplit) viewModel.selectSplitSettings(route) else navController.navigate(route)
     }
     fun isOpen(vararg routes: String) = inSplit && splitSettingsRoute in routes
+    fun openWebLink(url: String) {
+        try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (e: Exception) {
+            viewModel.showInfoToast("Could not open link", Icons.Default.Info)
+        }
+    }
 
     var searchQuery by remember { mutableStateOf("") }
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
@@ -431,10 +438,34 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                         }
                     }
                 )
+                CardDivider()
+                SettingsRow(
+                    icon = Icons.Default.PrivacyTip,
+                    iconBg = MaterialTheme.colorScheme.secondary,
+                    title = "Privacy Policy",
+                    subtitle = "streamfolio.sume.uk/privacy.html",
+                    onClick = { openWebLink("https://streamfolio.sume.uk/privacy.html") }
+                )
+                CardDivider()
+                SettingsRow(
+                    icon = Icons.Default.Description,
+                    iconBg = MaterialTheme.colorScheme.tertiary,
+                    title = "Terms of Service",
+                    subtitle = "streamfolio.sume.uk/terms.html",
+                    onClick = { openWebLink("https://streamfolio.sume.uk/terms.html") }
+                )
+                CardDivider()
+                SettingsRow(
+                    icon = Icons.Default.Code,
+                    iconBg = MaterialTheme.colorScheme.primary,
+                    title = "Open-source licence",
+                    subtitle = "GNU GPL v3.0 · view source on GitHub",
+                    onClick = { openWebLink("https://github.com/sm32d/streamfolio/blob/master/LICENSE") }
+                )
             }
 
             Spacer(modifier = Modifier.height(28.dp))
-            SectionLabel("More from Dominik Studios")
+            SectionLabel("More from SuMe")
             Spacer(modifier = Modifier.height(10.dp))
 
             val imageLoader = remember {

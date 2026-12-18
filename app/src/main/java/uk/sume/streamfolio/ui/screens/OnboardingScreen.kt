@@ -94,7 +94,13 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -358,6 +364,7 @@ private fun BottomNavigation(
     onNext: () -> Unit
 ) {
     val isFinalStep = currentStep == totalSteps - 1
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -407,6 +414,37 @@ private fun BottomNavigation(
             }
         }
     }
+    if (currentStep == 0) {
+        // On the first step so it also covers the backup-import path, which skips the last step.
+        LegalConsentText()
+    }
+    }
+}
+
+private const val PRIVACY_URL = "https://streamfolio.sume.uk/privacy.html"
+private const val TERMS_URL = "https://streamfolio.sume.uk/terms.html"
+
+/** "By continuing, you agree to ..." line with tappable Terms and Privacy Policy links. */
+@Composable
+private fun LegalConsentText() {
+    val linkStyles = TextLinkStyles(
+        SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline)
+    )
+    val text = buildAnnotatedString {
+        append("By continuing, you agree to the ")
+        withLink(LinkAnnotation.Url(TERMS_URL, linkStyles)) { append("Terms of Service") }
+        append(" and acknowledge the ")
+        withLink(LinkAnnotation.Url(PRIVACY_URL, linkStyles)) { append("Privacy Policy") }
+        append(".")
+    }
+    Text(
+        text = text,
+        fontSize = 12.sp,
+        lineHeight = 17.sp,
+        textAlign = TextAlign.Center,
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
+        modifier = Modifier.padding(start = 28.dp, end = 28.dp, bottom = 8.dp)
+    )
 }
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
