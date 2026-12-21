@@ -1,5 +1,6 @@
 ﻿package uk.sume.streamfolio.ui.screens
 
+import uk.sume.streamfolio.ui.theme.LocalBroadsheet
 import uk.sume.streamfolio.ui.theme.cornerShape
 import uk.sume.streamfolio.ui.navigation.openArticle
 
@@ -511,6 +512,10 @@ private fun CollectionGridCard(
                 // secondaryContainer are intentionally pale tints (correct for e.g. the
                 // save-to-collection sheet's selected-row highlight) and washed out to near
                 // invisibility here against the light theme's equally pale page background.
+                if (LocalBroadsheet.current) {
+                    // Flat ink tile: newsprint has no gradients, and white text stays legible.
+                    Box(Modifier.fillMaxSize().background(Color(0xFF211D19)))
+                } else {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -525,6 +530,7 @@ private fun CollectionGridCard(
                 )
                 // Scrim keeps the white title/badge readable on pale (Material You) primaries.
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.4f)))
+                }
             }
 
             Column(

@@ -1,5 +1,9 @@
 ﻿package uk.sume.streamfolio.ui.screens
 
+import uk.sume.streamfolio.ui.theme.broadsheetRowRule
+import uk.sume.streamfolio.ui.theme.BroadsheetSectionHeading
+import uk.sume.streamfolio.ui.theme.BroadsheetMasthead
+import androidx.compose.ui.unit.TextUnit
 import uk.sume.streamfolio.ui.theme.LocalBroadsheet
 import uk.sume.streamfolio.ui.theme.cornerShape
 import uk.sume.streamfolio.ui.theme.LocalCornerScale
@@ -229,6 +233,9 @@ fun HomeScreen(
                 enter = expandVertically() + fadeIn(),
                 exit = shrinkVertically() + fadeOut()
             ) {
+            if (LocalBroadsheet.current) {
+                BroadsheetMasthead(date = formattedDate, section = selectedCategory)
+            } else {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -247,6 +254,7 @@ fun HomeScreen(
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
                 )
+            }
             }
             }
 
@@ -474,7 +482,9 @@ fun HomeScreen(
                             // Publisher Favicon filter carousel
                             if (currentPublishers.size > 1) {
                                 item {
-                                    Text(
+                                    if (LocalBroadsheet.current) {
+                                        BroadsheetSectionHeading("Publishers")
+                                    } else Text(
                                         text = "Publishers",
                                         fontSize = 16.sp,
                                         fontWeight = FontWeight.Bold,
@@ -546,7 +556,9 @@ fun HomeScreen(
                                             .fillMaxWidth()
                                             .padding(vertical = 16.dp)
                                     ) {
-                                        Text(
+                                        if (LocalBroadsheet.current) {
+                                            BroadsheetSectionHeading("Trending highlights")
+                                        } else Text(
                                             text = "Trending Highlights",
                                             fontSize = 18.sp,
                                             fontWeight = FontWeight.Bold,
@@ -638,7 +650,9 @@ fun HomeScreen(
 
                             // List of regular news stories
                             item {
-                                Text(
+                                if (LocalBroadsheet.current) {
+                                    BroadsheetSectionHeading("Latest stories")
+                                } else Text(
                                     text = "Latest Stories",
                                     fontSize = 18.sp,
                                     fontWeight = FontWeight.Bold,
@@ -914,8 +928,8 @@ fun TrendingCard(
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f)),
-                        startY = 100f
+                        colors = listOf(Color.Transparent, Color.Black.copy(alpha = if (LocalBroadsheet.current) 0.92f else 0.85f)),
+                        startY = if (LocalBroadsheet.current) 60f else 100f
                     )
                 )
         )
@@ -952,10 +966,12 @@ fun TrendingCard(
             // Title is not a sharedElement (only the image flies) — see DetailScreen.kt.
             Text(
                 text = article.title,
-                fontSize = 16.sp,
+                fontSize = if (LocalBroadsheet.current) 22.sp else 16.sp,
+                lineHeight = if (LocalBroadsheet.current) 26.sp else TextUnit.Unspecified,
+                fontFamily = if (LocalBroadsheet.current) MaterialTheme.typography.headlineSmall.fontFamily else null,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
-                maxLines = 2,
+                maxLines = if (LocalBroadsheet.current) 3 else 2,
                 overflow = TextOverflow.Ellipsis
             )
             Spacer(modifier = Modifier.height(6.dp))
@@ -1202,11 +1218,13 @@ fun ArticleListItem(
         }
     },
         content = {
-            val cardShape = remember(secondaryArticles) {
+            val broadsheet = LocalBroadsheet.current
+            val cornerScale = LocalCornerScale.current
+            val cardShape = remember(secondaryArticles, cornerScale) {
                 if (secondaryArticles.isNotEmpty()) {
-                    RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 0.dp, bottomEnd = 0.dp)
+                    RoundedCornerShape(topStart = 20.dp * cornerScale, topEnd = 20.dp * cornerScale, bottomStart = 0.dp, bottomEnd = 0.dp)
                 } else {
-                    RoundedCornerShape(20.dp)
+                    RoundedCornerShape(20.dp * cornerScale)
                 }
             }
 
@@ -1225,11 +1243,17 @@ fun ArticleListItem(
                         top = 8.dp,
                         bottom = if (secondaryArticles.isNotEmpty()) 0.dp else 8.dp
                     )
-                    .border(
-                        if (isOpenInSplitPane) 1.5.dp else 1.dp,
-                        if (isOpenInSplitPane) MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
-                        else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
-                        cardShape
+                    .then(
+                        if (broadsheet && !isOpenInSplitPane) {
+                            Modifier.broadsheetRowRule(MaterialTheme.colorScheme.outlineVariant)
+                        } else {
+                            Modifier.border(
+                                if (isOpenInSplitPane) 1.5.dp else 1.dp,
+                                if (isOpenInSplitPane) MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+                                else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
+                                cardShape
+                            )
+                        }
                     )
                     .combinedClickable(
                         onClick = onTap,
@@ -1241,6 +1265,7 @@ fun ArticleListItem(
                 shape = cardShape,
                 colors = CardDefaults.cardColors(
                     containerColor = if (isOpenInSplitPane) MaterialTheme.colorScheme.primaryContainer
+                    else if (broadsheet) Color.Transparent
                     else MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)
                 )
             ) {

@@ -1,5 +1,9 @@
 package uk.sume.streamfolio.ui.screens
 
+import uk.sume.streamfolio.ui.theme.BroadsheetLabelFamily
+import uk.sume.streamfolio.ui.theme.BroadsheetBodyFamily
+import uk.sume.streamfolio.ui.theme.BroadsheetHeadlineFamily
+import uk.sume.streamfolio.ui.theme.LocalBroadsheet
 import uk.sume.streamfolio.ui.theme.cornerShape
 
 import android.content.Intent
@@ -646,7 +650,8 @@ fun DetailScreen(
                                 fontWeight = FontWeight.ExtraBold,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 lineHeight = (fontSize * 1.3f * 1.25f).sp,
-                                fontFamily = if (fontFamily == "serif") FontFamily(android.graphics.Typeface.SERIF) else FontFamily(android.graphics.Typeface.SANS_SERIF)
+                                fontFamily = if (LocalBroadsheet.current) BroadsheetHeadlineFamily
+                                else if (fontFamily == "serif") FontFamily(android.graphics.Typeface.SERIF) else FontFamily(android.graphics.Typeface.SANS_SERIF)
                             )
 
                             if (isAiEnabled && isSmartTagsEnabled && !article.tags.isNullOrBlank()) {
@@ -1247,7 +1252,9 @@ fun DetailScreen(
                                                 .background(MaterialTheme.colorScheme.primary.copy(alpha = cardAlpha))
                                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                                         ) {
-                                            val currentFont = if (fontFamily == "serif") FontFamily(android.graphics.Typeface.SERIF) else FontFamily(android.graphics.Typeface.SANS_SERIF)
+                                            val currentFont = if (LocalBroadsheet.current) {
+                                if (fontFamily == "serif") BroadsheetBodyFamily else BroadsheetLabelFamily
+                            } else if (fontFamily == "serif") FontFamily(android.graphics.Typeface.SERIF) else FontFamily(android.graphics.Typeface.SANS_SERIF)
                                             Text(
                                                 text = paragraph,
                                                 fontSize = fontSize.sp,

@@ -1,5 +1,20 @@
 package uk.sume.streamfolio.ui.theme
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
@@ -109,32 +124,79 @@ private fun variable(resId: Int, vararg weights: FontWeight): FontFamily = FontF
     weights.map { w -> Font(resId, weight = w, variationSettings = FontVariation.Settings(FontVariation.weight(w.weight))) }
 )
 
-private val HeadlineFamily: FontFamily = variable(R.font.playfair_display, FontWeight.Normal, FontWeight.Bold, FontWeight.Black)
-private val BodyFamily: FontFamily = variable(R.font.source_serif_4, FontWeight.Normal, FontWeight.SemiBold, FontWeight.Bold)
-private val LabelFamily: FontFamily = variable(R.font.inter, FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold)
+val BroadsheetHeadlineFamily: FontFamily = variable(R.font.playfair_display, FontWeight.Normal, FontWeight.Bold, FontWeight.Black)
+val BroadsheetBodyFamily: FontFamily = variable(R.font.source_serif_4, FontWeight.Normal, FontWeight.SemiBold, FontWeight.Bold)
+val BroadsheetLabelFamily: FontFamily = variable(R.font.inter, FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold)
 
 private val Base = Typography()
 
 internal val BroadsheetTypography = Typography(
-    displayLarge = Base.displayLarge.copy(fontFamily = HeadlineFamily, fontWeight = FontWeight.Black),
-    displayMedium = Base.displayMedium.copy(fontFamily = HeadlineFamily, fontWeight = FontWeight.Black),
-    displaySmall = Base.displaySmall.copy(fontFamily = HeadlineFamily, fontWeight = FontWeight.Bold),
-    headlineLarge = Base.headlineLarge.copy(fontFamily = HeadlineFamily, fontWeight = FontWeight.Bold, letterSpacing = (-0.2).sp),
-    headlineMedium = Base.headlineMedium.copy(fontFamily = HeadlineFamily, fontWeight = FontWeight.Bold, letterSpacing = (-0.2).sp),
-    headlineSmall = Base.headlineSmall.copy(fontFamily = HeadlineFamily, fontWeight = FontWeight.Bold),
-    titleLarge = Base.titleLarge.copy(fontFamily = HeadlineFamily, fontWeight = FontWeight.Bold),
-    titleMedium = Base.titleMedium.copy(fontFamily = HeadlineFamily, fontWeight = FontWeight.Bold),
-    titleSmall = Base.titleSmall.copy(fontFamily = HeadlineFamily, fontWeight = FontWeight.Bold),
+    displayLarge = Base.displayLarge.copy(fontFamily = BroadsheetHeadlineFamily, fontWeight = FontWeight.Black),
+    displayMedium = Base.displayMedium.copy(fontFamily = BroadsheetHeadlineFamily, fontWeight = FontWeight.Black),
+    displaySmall = Base.displaySmall.copy(fontFamily = BroadsheetHeadlineFamily, fontWeight = FontWeight.Bold),
+    headlineLarge = Base.headlineLarge.copy(fontFamily = BroadsheetHeadlineFamily, fontWeight = FontWeight.Bold, letterSpacing = (-0.2).sp),
+    headlineMedium = Base.headlineMedium.copy(fontFamily = BroadsheetHeadlineFamily, fontWeight = FontWeight.Bold, letterSpacing = (-0.2).sp),
+    headlineSmall = Base.headlineSmall.copy(fontFamily = BroadsheetHeadlineFamily, fontWeight = FontWeight.Bold),
+    titleLarge = Base.titleLarge.copy(fontFamily = BroadsheetHeadlineFamily, fontWeight = FontWeight.Bold),
+    titleMedium = Base.titleMedium.copy(fontFamily = BroadsheetHeadlineFamily, fontWeight = FontWeight.Bold),
+    titleSmall = Base.titleSmall.copy(fontFamily = BroadsheetHeadlineFamily, fontWeight = FontWeight.Bold),
     bodyLarge = TextStyle(
-        fontFamily = BodyFamily,
+        fontFamily = BroadsheetBodyFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
         lineHeight = 24.sp,
         letterSpacing = 0.2.sp
     ),
-    bodyMedium = Base.bodyMedium.copy(fontFamily = BodyFamily),
-    bodySmall = Base.bodySmall.copy(fontFamily = LabelFamily),
-    labelLarge = Base.labelLarge.copy(fontFamily = LabelFamily, fontWeight = FontWeight.SemiBold),
-    labelMedium = Base.labelMedium.copy(fontFamily = LabelFamily, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp),
-    labelSmall = Base.labelSmall.copy(fontFamily = LabelFamily, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp)
+    bodyMedium = Base.bodyMedium.copy(fontFamily = BroadsheetBodyFamily),
+    bodySmall = Base.bodySmall.copy(fontFamily = BroadsheetLabelFamily),
+    labelLarge = Base.labelLarge.copy(fontFamily = BroadsheetLabelFamily, fontWeight = FontWeight.SemiBold),
+    labelMedium = Base.labelMedium.copy(fontFamily = BroadsheetLabelFamily, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp),
+    labelSmall = Base.labelSmall.copy(fontFamily = BroadsheetLabelFamily, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp)
 )
+
+/** Broadsheet masthead: centred title, double rule, and a dateline (date left, current section right). */
+@Composable
+fun BroadsheetMasthead(date: String, section: String, modifier: Modifier = Modifier) {
+    val ink = MaterialTheme.colorScheme.onBackground
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Column(modifier = modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 12.dp)) {
+        Text(
+            text = "StreamFolio",
+            style = MaterialTheme.typography.displaySmall,
+            color = ink,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(8.dp))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(ink))
+        Spacer(Modifier.height(2.dp))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(ink))
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(date.uppercase(), style = MaterialTheme.typography.labelSmall, color = muted)
+            Text(section.uppercase(), style = MaterialTheme.typography.labelSmall, color = muted)
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(ink))
+    }
+}
+
+/** Broadsheet section heading: heavy rule above a tracked small-caps label. */
+@Composable
+fun BroadsheetSectionHeading(text: String, modifier: Modifier = Modifier) {
+    Column(modifier = modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp)) {
+        Box(Modifier.fillMaxWidth().height(2.dp).background(MaterialTheme.colorScheme.onBackground))
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = text.uppercase(),
+            style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 1.4.sp),
+            color = MaterialTheme.colorScheme.onBackground
+        )
+    }
+}
+
+/** Hairline under a list row, used by the Broadsheet ruled-row layout. */
+fun Modifier.broadsheetRowRule(color: Color): Modifier = this.drawBehind {
+    drawLine(color, Offset(0f, size.height), Offset(size.width, size.height), strokeWidth = 1.dp.toPx())
+}
