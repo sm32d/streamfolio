@@ -1,5 +1,6 @@
 package uk.sume.streamfolio
 
+import android.content.pm.ActivityInfo
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -22,11 +23,22 @@ import uk.sume.streamfolio.util.UrlSecurityValidator
 import uk.sume.streamfolio.worker.NewsSyncWorker
 import java.util.concurrent.TimeUnit
 
+/** Devices whose smallest screen width is below this (dp) are locked to portrait. */
+private const val PHONE_MAX_SMALLEST_WIDTH_DP = 600
+
 class MainActivity : ComponentActivity() {
     private lateinit var viewModel: NewsViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Phones are portrait-only. The layouts are not built for a short, wide window, so only devices
+        // with a smallest width of 600dp or more (tablets, unfolded foldables) may rotate. The smallest
+        // width does not change with rotation, and folding/unfolding recreates the activity (re-running this).
+        requestedOrientation = if (resources.configuration.smallestScreenWidthDp < PHONE_MAX_SMALLEST_WIDTH_DP) {
+            ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT
+        } else {
+            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        }
         // Transparent on Android 8-9 too; the library default there is a tinted scrim.
         enableEdgeToEdge(
             navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
