@@ -59,7 +59,11 @@ fun GlassmorphicNavBar(
                     onTabSelected(tab)
                 },
                 icon = { Icon(imageVector = tab.icon, contentDescription = null) },
-                label = { Text(if (broadsheet) tab.label.uppercase() else tab.label) },
+                label = {
+                    // Uppercase tracked labels overflow the item at large font sizes, so only use them up to ~1.15x.
+                    val caps = broadsheet && androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.15f
+                    Text(if (caps) tab.label.uppercase() else tab.label, maxLines = 1, softWrap = false)
+                },
                 colors = if (broadsheet) {
                     androidx.compose.material3.NavigationBarItemDefaults.colors(
                         indicatorColor = androidx.compose.ui.graphics.Color.Transparent,
