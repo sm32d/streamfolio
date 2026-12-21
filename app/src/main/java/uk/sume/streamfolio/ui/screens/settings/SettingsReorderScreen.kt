@@ -1,5 +1,7 @@
 package uk.sume.streamfolio.ui.screens.settings
 
+import uk.sume.streamfolio.ui.theme.cornerShape
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
@@ -89,12 +91,12 @@ fun SettingsReorderScreen(navController: NavController, viewModel: NewsViewModel
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(cornerShape(20.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
                     .border(
                         1.dp,
                         MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
-                        RoundedCornerShape(20.dp)
+                        cornerShape(20.dp)
                     )
             ) {
                 Row(
@@ -107,7 +109,7 @@ fun SettingsReorderScreen(navController: NavController, viewModel: NewsViewModel
                 ) {
                     categoryList.forEachIndexed { idx, cat ->
                         // Mirrors the Home category row: the first (selected) tab is the squarer, filled one.
-                        val tabShape = if (idx == 0) RoundedCornerShape(14.dp) else CircleShape
+                        val tabShape = if (idx == 0) cornerShape(14.dp) else CircleShape
                         Box(
                             modifier = Modifier
                                 .heightIn(min = 40.dp)
@@ -171,12 +173,12 @@ fun SettingsReorderScreen(navController: NavController, viewModel: NewsViewModel
                                 scaleX = if (isDraggingThis) 1.02f else 1f
                                 scaleY = if (isDraggingThis) 1.02f else 1f
                             }
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(cornerShape(16.dp))
                             .background(
                                 if (isDraggingThis) MaterialTheme.colorScheme.surfaceVariant
                                 else MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)
                             )
-                            .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f), RoundedCornerShape(16.dp))
+                            .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f), cornerShape(16.dp))
                             .padding(horizontal = 16.dp, vertical = 10.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
@@ -242,7 +244,7 @@ fun SettingsReorderScreen(navController: NavController, viewModel: NewsViewModel
                             Box(
                                 modifier = Modifier
                                     .size(36.dp)
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(cornerShape(10.dp))
                                     .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
                                 contentAlignment = Alignment.Center
                             ) {

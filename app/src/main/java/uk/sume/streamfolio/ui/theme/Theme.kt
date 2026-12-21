@@ -13,9 +13,11 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -83,10 +85,12 @@ private val AppShapes = Shapes(
 fun NewsTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = false,
+    broadsheet: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
     val colorScheme = when {
+        broadsheet -> if (darkTheme) BroadsheetDarkColors else BroadsheetLightColors
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
@@ -112,13 +116,18 @@ fun NewsTheme(
         }
     }
 
-    MaterialExpressiveTheme(
-        colorScheme = colorScheme,
-        motionScheme = MotionScheme.expressive(),
-        shapes = AppShapes,
-        typography = Typography,
-        content = content
-    )
+    CompositionLocalProvider(
+        LocalBroadsheet provides broadsheet,
+        LocalCornerScale provides (if (broadsheet) BroadsheetCornerScale else 1f)
+    ) {
+        MaterialExpressiveTheme(
+            colorScheme = colorScheme,
+            motionScheme = MotionScheme.expressive(),
+            shapes = if (broadsheet) BroadsheetShapes else AppShapes,
+            typography = if (broadsheet) BroadsheetTypography else Typography,
+            content = content
+        )
+    }
 }
 
 @Composable
@@ -128,8 +137,12 @@ fun getThemeBackgroundBrush(): Brush {
     val background = MaterialTheme.colorScheme.background
     val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant
     
-    return remember(isDark, primary, background, surfaceVariant) {
-        if (isDark) {
+    val broadsheet = LocalBroadsheet.current
+
+    return remember(isDark, primary, background, surfaceVariant, broadsheet) {
+        if (broadsheet) {
+            SolidColor(background)
+        } else if (isDark) {
             Brush.verticalGradient(
                 colors = listOf(
                     background,

@@ -1,5 +1,7 @@
 package uk.sume.streamfolio.ui.components
 
+import uk.sume.streamfolio.ui.theme.cornerShape
+
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -52,7 +54,7 @@ fun BookmarkToastBanner(
         toastEvent?.let { event ->
             Surface(
                 modifier = Modifier.fillMaxWidth(0.92f),
-                shape = RoundedCornerShape(20.dp),
+                shape = cornerShape(20.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant,
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 shadowElevation = 8.dp,

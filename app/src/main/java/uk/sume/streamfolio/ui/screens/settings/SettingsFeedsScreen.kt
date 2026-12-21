@@ -1,5 +1,6 @@
 ﻿package uk.sume.streamfolio.ui.screens.settings
 
+import uk.sume.streamfolio.ui.theme.cornerShape
 import uk.sume.streamfolio.ui.theme.onContentColor
 
 import android.widget.Toast
@@ -123,7 +124,7 @@ fun SettingsFeedsScreen(navController: NavController, viewModel: NewsViewModel) 
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),
-                shape = RoundedCornerShape(14.dp),
+                shape = cornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
@@ -181,7 +182,7 @@ fun SettingsFeedsScreen(navController: NavController, viewModel: NewsViewModel) 
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),
-                shape = RoundedCornerShape(14.dp),
+                shape = cornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
@@ -285,7 +286,7 @@ fun SettingsFeedsScreen(navController: NavController, viewModel: NewsViewModel) 
                         val isSelected = category == selectedListCategory
                         Surface(
                             modifier = Modifier.clickable { selectedListCategory = category },
-                            shape = RoundedCornerShape(20.dp),
+                            shape = cornerShape(20.dp),
                             color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                             border = BorderStroke(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent)
                         ) {
@@ -422,7 +423,7 @@ fun SettingsFeedsScreen(navController: NavController, viewModel: NewsViewModel) 
                         Spacer(modifier = Modifier.height(28.dp))
                         Button(
                             onClick = { showAddSheet = true },
-                            shape = RoundedCornerShape(14.dp),
+                            shape = cornerShape(14.dp),
                             modifier = Modifier.height(48.dp)
                         ) {
                             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -476,7 +477,7 @@ private fun FeedFormFields(
         placeholder = { Text("e.g. Wired Tech") },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = cornerShape(14.dp),
         colors = fieldColors,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next)
     )
@@ -506,7 +507,7 @@ private fun FeedFormFields(
                 if (urlHadFocus && !it.hasFocus) onUrlFocusLost()
                 urlHadFocus = it.hasFocus
             },
-        shape = RoundedCornerShape(14.dp),
+        shape = cornerShape(14.dp),
         colors = fieldColors,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next)
     )
@@ -519,7 +520,7 @@ private fun FeedFormFields(
         supportingText = { Text("Shown as a tab on Home (up to 24 characters)") },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = cornerShape(14.dp),
         colors = fieldColors,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done)
     )

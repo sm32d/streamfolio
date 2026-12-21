@@ -1,5 +1,7 @@
 package uk.sume.streamfolio.ui.components
 
+import uk.sume.streamfolio.ui.theme.cornerShape
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -133,7 +135,7 @@ fun RegionPickerModal(
                     }
                 },
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp),
+                shape = cornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
                     unfocusedBorderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
@@ -182,7 +184,7 @@ fun RegionPickerModal(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(vertical = 4.dp)
-                                    .clip(RoundedCornerShape(14.dp))
+                                    .clip(cornerShape(14.dp))
                                     .background(
                                         if (isSelected)
                                             MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
@@ -195,7 +197,7 @@ fun RegionPickerModal(
                                             MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
                                         else
                                             MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
-                                        shape = RoundedCornerShape(14.dp)
+                                        shape = cornerShape(14.dp)
                                     )
                                     .clickable {
                                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)

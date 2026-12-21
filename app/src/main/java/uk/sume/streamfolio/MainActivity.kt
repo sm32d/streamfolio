@@ -41,6 +41,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val useDynamicColors by viewModel.useDynamicColors.collectAsState()
+            val broadsheetTheme by viewModel.broadsheetTheme.collectAsState()
             // The system draws the splash before this code runs, so record the matching one for next launch.
             LaunchedEffect(useDynamicColors) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -49,7 +50,7 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
-            NewsTheme(dynamicColor = useDynamicColors) {
+            NewsTheme(dynamicColor = useDynamicColors, broadsheet = broadsheetTheme) {
                 AppNavigation(viewModel = viewModel)
             }
         }

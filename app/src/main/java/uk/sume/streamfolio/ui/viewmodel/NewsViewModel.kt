@@ -1044,6 +1044,20 @@ class NewsViewModel(application: Application) : AndroidViewModel(application) {
     val useDynamicColors: StateFlow<Boolean> = _useDynamicColors.asStateFlow()
 
 
+    private val _broadsheetTheme = MutableStateFlow(prefs.broadsheetTheme)
+    val broadsheetTheme: StateFlow<Boolean> = _broadsheetTheme.asStateFlow()
+
+    /** Applies one of "default", "dynamic" (Material You) or "broadsheet"; the three are mutually exclusive. */
+    fun setAppTheme(theme: String) {
+        setUseDynamicColors(theme == "dynamic")
+        setBroadsheetTheme(theme == "broadsheet")
+    }
+
+    fun setBroadsheetTheme(enabled: Boolean) {
+        prefs.broadsheetTheme = enabled
+        _broadsheetTheme.value = enabled
+    }
+
     fun setTtsSpeechRate(rate: Float) {
         playbackManager.setTtsSpeechRate(rate)
     }

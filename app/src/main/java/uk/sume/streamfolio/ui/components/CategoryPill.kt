@@ -1,5 +1,6 @@
 ﻿package uk.sume.streamfolio.ui.components
 
+import uk.sume.streamfolio.ui.theme.cornerShape
 import uk.sume.streamfolio.ui.theme.onContentColor
 
 import androidx.compose.foundation.background
@@ -34,7 +35,7 @@ fun CategoryPill(
     badgeCount: Int? = null
 ) {
     val haptic = LocalHapticFeedback.current
-    val shape = RoundedCornerShape(20.dp)
+    val shape = cornerShape(20.dp)
 
     Box(
         modifier = modifier
@@ -82,7 +83,7 @@ fun CategoryPill(
                 Spacer(modifier = Modifier.width(6.dp))
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(cornerShape(10.dp))
                         .background(
                             if (isSelected) MaterialTheme.colorScheme.primary.onContentColor().copy(alpha = 0.25f)
                             else MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)

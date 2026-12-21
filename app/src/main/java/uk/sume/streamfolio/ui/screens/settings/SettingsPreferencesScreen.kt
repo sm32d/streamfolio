@@ -1,5 +1,6 @@
 ﻿package uk.sume.streamfolio.ui.screens.settings
 
+import uk.sume.streamfolio.ui.theme.cornerShape
 import uk.sume.streamfolio.ui.theme.onContentColor
 
 import androidx.compose.foundation.background
@@ -48,6 +49,7 @@ fun SettingsPreferencesScreen(navController: NavController, viewModel: NewsViewM
 
     val groupSimilarStories by viewModel.groupSimilarStories.collectAsState()
     val useDynamicColors by viewModel.useDynamicColors.collectAsState()
+    val broadsheetTheme by viewModel.broadsheetTheme.collectAsState()
 
     if (showRegionModal) {
         RegionPickerModal(
@@ -153,7 +155,7 @@ fun SettingsPreferencesScreen(navController: NavController, viewModel: NewsViewM
                             Box(
                                 modifier = Modifier
                                     .size(40.dp)
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .clip(cornerShape(12.dp))
                                     .background(MaterialTheme.colorScheme.secondary),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -191,58 +193,32 @@ fun SettingsPreferencesScreen(navController: NavController, viewModel: NewsViewM
                         )
                     }
 
-                    HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 18.dp, vertical = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                            Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(MaterialTheme.colorScheme.tertiary),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Palette,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.tertiary.onContentColor(),
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(14.dp))
-                            Column {
-                                Text(
-                                    text = "Dynamic Colors",
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = "Use Material You colors from your wallpaper",
-                                    fontSize = 12.sp,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                                )
-                            }
-                        }
-                        HapticSwitch(
-                            checked = useDynamicColors,
-                            onCheckedChange = { checked ->
-                                viewModel.setUseDynamicColors(checked)
-                            },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
-                                checkedTrackColor = MaterialTheme.colorScheme.primary
-                            )
-                        )
-                    }
                 }
             }
+
+            Spacer(modifier = Modifier.height(28.dp))
+
+            SectionLabel("THEME")
+            Spacer(modifier = Modifier.height(10.dp))
+
+            val themeOptions = mapOf(
+                "default" to ("Default (blue)" to null),
+                "dynamic" to ("Material You (dynamic colours)" to null),
+                "broadsheet" to ("Broadsheet (newspaper)" to null)
+            )
+            val currentTheme = when {
+                broadsheetTheme -> "broadsheet"
+                useDynamicColors -> "dynamic"
+                else -> "default"
+            }
+            SettingsSelectorField(
+                label = "Theme",
+                icon = Icons.Default.Palette,
+                value = themeOptions[currentTheme]?.first ?: "Default (blue)",
+                options = themeOptions,
+                showLabel = false,
+                onSelected = { viewModel.setAppTheme(it) }
+            )
 
             Spacer(modifier = Modifier.height(28.dp))
             InfoNote("Changing language or region will refresh your news feed immediately.")

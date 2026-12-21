@@ -1,5 +1,11 @@
 package uk.sume.streamfolio.ui.screens
 
+import uk.sume.streamfolio.ui.theme.BroadsheetLabelFamily
+import uk.sume.streamfolio.ui.theme.BroadsheetBodyFamily
+import uk.sume.streamfolio.ui.theme.BroadsheetHeadlineFamily
+import uk.sume.streamfolio.ui.theme.LocalBroadsheet
+import uk.sume.streamfolio.ui.theme.cornerShape
+
 import android.content.Intent
 import android.net.Uri
 import android.webkit.WebChromeClient
@@ -250,7 +256,7 @@ fun DetailScreen(
                 // Reader / Web Switcher Tabs (Center aligned). Hidden for link-only sources.
                 if (!isLinkOnly) Row(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(cornerShape(20.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                         .padding(4.dp)
                 ) {
@@ -261,7 +267,7 @@ fun DetailScreen(
                         
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(16.dp))
+                                .clip(cornerShape(16.dp))
                                 .background(tabBg)
                                 .clickable { currentTab = if (tab == "Reader") "Reader" else "Web" }
                                 .padding(horizontal = 12.dp, vertical = 6.dp),
@@ -331,7 +337,7 @@ fun DetailScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 8.dp),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = cornerShape(16.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.95f)
                     ),
@@ -429,12 +435,12 @@ fun DetailScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(cornerShape(16.dp))
                             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.95f))
                             .border(
                                 1.dp,
                                 MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
-                                RoundedCornerShape(16.dp)
+                                cornerShape(16.dp)
                             )
                             .animateContentSize()
                     ) {
@@ -584,7 +590,7 @@ fun DetailScreen(
                                         .fillMaxWidth()
                                         .height(240.dp)
                                         .padding(horizontal = 24.dp)
-                                        .clip(RoundedCornerShape(24.dp))
+                                        .clip(cornerShape(24.dp))
                                         .sharedElement(
                                             rememberSharedContentState(key = "image_${article.link}"),
                                             animatedVisibilityScope = animatedVisibilityScope,
@@ -600,7 +606,7 @@ fun DetailScreen(
                                         .fillMaxWidth()
                                         .height(200.dp)
                                         .padding(horizontal = 24.dp)
-                                        .clip(RoundedCornerShape(24.dp))
+                                        .clip(cornerShape(24.dp))
                                         .sharedElement(
                                             rememberSharedContentState(key = "image_${article.link}"),
                                             animatedVisibilityScope = animatedVisibilityScope,
@@ -644,7 +650,8 @@ fun DetailScreen(
                                 fontWeight = FontWeight.ExtraBold,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 lineHeight = (fontSize * 1.3f * 1.25f).sp,
-                                fontFamily = if (fontFamily == "serif") FontFamily(android.graphics.Typeface.SERIF) else FontFamily(android.graphics.Typeface.SANS_SERIF)
+                                fontFamily = if (LocalBroadsheet.current) BroadsheetHeadlineFamily
+                                else if (fontFamily == "serif") FontFamily(android.graphics.Typeface.SERIF) else FontFamily(android.graphics.Typeface.SANS_SERIF)
                             )
 
                             if (isAiEnabled && isSmartTagsEnabled && !article.tags.isNullOrBlank()) {
@@ -751,7 +758,7 @@ fun DetailScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 24.dp, vertical = 8.dp),
-                                shape = RoundedCornerShape(20.dp),
+                                shape = cornerShape(20.dp),
                                 colors = CardDefaults.cardColors(
                                     containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
                                 )
@@ -788,7 +795,7 @@ fun DetailScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 24.dp, vertical = 8.dp),
-                                shape = RoundedCornerShape(24.dp),
+                                shape = cornerShape(24.dp),
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)),
                                 colors = CardDefaults.cardColors(
                                     containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)
@@ -844,7 +851,7 @@ fun DetailScreen(
                                             verticalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
                                             Surface(
-                                                shape = RoundedCornerShape(12.dp),
+                                                shape = cornerShape(12.dp),
                                                 color = MaterialTheme.colorScheme.error.copy(alpha = 0.05f),
                                                 modifier = Modifier.fillMaxWidth()
                                             ) {
@@ -882,7 +889,7 @@ fun DetailScreen(
                                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                                                 )
                                                 Surface(
-                                                    shape = RoundedCornerShape(12.dp),
+                                                    shape = cornerShape(12.dp),
                                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.03f),
                                                     modifier = Modifier.fillMaxWidth()
                                                 ) {
@@ -905,7 +912,7 @@ fun DetailScreen(
                                                         viewModel.generateAiSummary(articleBody)
                                                     },
                                                     modifier = Modifier.fillMaxWidth(),
-                                                    shape = RoundedCornerShape(16.dp),
+                                                    shape = cornerShape(16.dp),
                                                     colors = ButtonDefaults.buttonColors(
                                                         containerColor = MaterialTheme.colorScheme.primary
                                                     )
@@ -1059,7 +1066,7 @@ fun DetailScreen(
                                                     val isPolicyCheck = state.message.contains("policy check", ignoreCase = true) || state.message.contains("safety", ignoreCase = true)
                                                     
                                                     Surface(
-                                                        shape = RoundedCornerShape(12.dp),
+                                                        shape = cornerShape(12.dp),
                                                         color = if (isPolicyCheck) MaterialTheme.colorScheme.primary.copy(alpha = 0.05f) else MaterialTheme.colorScheme.error.copy(alpha = 0.05f),
                                                         modifier = Modifier.fillMaxWidth()
                                                     ) {
@@ -1132,7 +1139,7 @@ fun DetailScreen(
                                                         )
                                                         
                                                         Surface(
-                                                            shape = RoundedCornerShape(12.dp),
+                                                            shape = cornerShape(12.dp),
                                                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.03f),
                                                             modifier = Modifier.fillMaxWidth()
                                                         ) {
@@ -1179,7 +1186,7 @@ fun DetailScreen(
                                             colors = CardDefaults.cardColors(
                                                 containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
                                             ),
-                                            shape = RoundedCornerShape(12.dp),
+                                            shape = cornerShape(12.dp),
                                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
                                         ) {
                                             Row(
@@ -1208,7 +1215,7 @@ fun DetailScreen(
                                             colors = CardDefaults.cardColors(
                                                 containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
                                             ),
-                                            shape = RoundedCornerShape(16.dp)
+                                            shape = cornerShape(16.dp)
                                         ) {
                                             Row(
                                                 modifier = Modifier.padding(16.dp),
@@ -1245,7 +1252,9 @@ fun DetailScreen(
                                                 .background(MaterialTheme.colorScheme.primary.copy(alpha = cardAlpha))
                                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                                         ) {
-                                            val currentFont = if (fontFamily == "serif") FontFamily(android.graphics.Typeface.SERIF) else FontFamily(android.graphics.Typeface.SANS_SERIF)
+                                            val currentFont = if (LocalBroadsheet.current) {
+                                if (fontFamily == "serif") BroadsheetBodyFamily else BroadsheetLabelFamily
+                            } else if (fontFamily == "serif") FontFamily(android.graphics.Typeface.SERIF) else FontFamily(android.graphics.Typeface.SANS_SERIF)
                                             Text(
                                                 text = paragraph,
                                                 fontSize = fontSize.sp,

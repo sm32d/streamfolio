@@ -1,5 +1,7 @@
 package uk.sume.streamfolio.ui.screens.settings
 
+import uk.sume.streamfolio.ui.theme.cornerShape
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -93,7 +95,7 @@ fun SettingsAiScreen(navController: NavController, viewModel: NewsViewModel) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(24.dp))
+                    .clip(cornerShape(24.dp))
                     .background(
                         Brush.linearGradient(
                             colors = listOf(
@@ -105,7 +107,7 @@ fun SettingsAiScreen(navController: NavController, viewModel: NewsViewModel) {
                     .border(
                         1.dp,
                         MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
-                        RoundedCornerShape(24.dp)
+                        cornerShape(24.dp)
                     )
                     .toggleable(
                         value = isAiEnabled,
@@ -206,7 +208,7 @@ fun SettingsAiScreen(navController: NavController, viewModel: NewsViewModel) {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(14.dp))
+                                        .clip(cornerShape(14.dp))
                                         .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                                         .clickable(
                                             enabled = isAiEnabled,
@@ -465,7 +467,7 @@ private fun LanguagePackStatus(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = cornerShape(12.dp),
         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
     ) {
         Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {

@@ -1,5 +1,6 @@
 ﻿package uk.sume.streamfolio.ui.screens.settings
 
+import uk.sume.streamfolio.ui.theme.cornerShape
 import uk.sume.streamfolio.ui.theme.onContentColor
 
 import androidx.compose.foundation.BorderStroke
@@ -106,16 +107,16 @@ fun SettingsProvidersScreen(navController: NavController, viewModel: NewsViewMod
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 12.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(cornerShape(14.dp))
                     .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.4f))
-                    .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f), RoundedCornerShape(14.dp))
+                    .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f), cornerShape(14.dp))
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(cornerShape(10.dp))
                         .clickable { groupByCategory = false }
                         .background(if (!groupByCategory) MaterialTheme.colorScheme.primary else Color.Transparent)
                         .padding(vertical = 8.dp),
@@ -132,7 +133,7 @@ fun SettingsProvidersScreen(navController: NavController, viewModel: NewsViewMod
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(cornerShape(10.dp))
                         .clickable { groupByCategory = true }
                         .background(if (groupByCategory) MaterialTheme.colorScheme.primary else Color.Transparent)
                         .padding(vertical = 8.dp),
@@ -165,7 +166,7 @@ fun SettingsProvidersScreen(navController: NavController, viewModel: NewsViewMod
                     // Region Quick Filter Pills
                     val isAllSelected = regionFilter == null
                     Surface(
-                        shape = RoundedCornerShape(20.dp),
+                        shape = cornerShape(20.dp),
                         color = if (isAllSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                         border = BorderStroke(1.dp, if (isAllSelected) MaterialTheme.colorScheme.primary else Color.Transparent),
                         modifier = Modifier.clickable { regionFilter = null }
@@ -183,7 +184,7 @@ fun SettingsProvidersScreen(navController: NavController, viewModel: NewsViewMod
                         val isSelected = regionFilter == rCode
                         val rName = RegionUtils.getRegionInfo(rCode).name
                         Surface(
-                            shape = RoundedCornerShape(20.dp),
+                            shape = cornerShape(20.dp),
                             color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                             border = BorderStroke(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent),
                             modifier = Modifier.clickable { regionFilter = if (isSelected) null else rCode }
@@ -201,7 +202,7 @@ fun SettingsProvidersScreen(navController: NavController, viewModel: NewsViewMod
                     // Category Quick Filter Pills with Vector Icons
                     val isAllSelected = categoryFilter == null
                     Surface(
-                        shape = RoundedCornerShape(20.dp),
+                        shape = cornerShape(20.dp),
                         color = if (isAllSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                         border = BorderStroke(1.dp, if (isAllSelected) MaterialTheme.colorScheme.primary else Color.Transparent),
                         modifier = Modifier.clickable { categoryFilter = null }
@@ -218,7 +219,7 @@ fun SettingsProvidersScreen(navController: NavController, viewModel: NewsViewMod
                     availableCategoriesList.forEach { catName ->
                         val isSelected = categoryFilter?.equals(catName, ignoreCase = true) == true
                         Surface(
-                            shape = RoundedCornerShape(20.dp),
+                            shape = cornerShape(20.dp),
                             color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                             border = BorderStroke(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent),
                             modifier = Modifier.clickable { categoryFilter = if (isSelected) null else catName }
@@ -300,9 +301,9 @@ fun SettingsProvidersScreen(navController: NavController, viewModel: NewsViewMod
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(20.dp))
+                                        .clip(cornerShape(20.dp))
                                         .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.5f))
-                                        .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f), RoundedCornerShape(20.dp))
+                                        .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f), cornerShape(20.dp))
                                 ) {
                                     val sortedProviders = providersInRegion.sortedBy { it.category }
                                     for (i in sortedProviders.indices) {
@@ -467,9 +468,9 @@ fun SettingsProvidersScreen(navController: NavController, viewModel: NewsViewMod
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(20.dp))
+                                        .clip(cornerShape(20.dp))
                                         .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.5f))
-                                        .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f), RoundedCornerShape(20.dp))
+                                        .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f), cornerShape(20.dp))
                                 ) {
                                     val sortedProviders = providersInCat.sortedBy { it.publisherName }
                                     for (i in sortedProviders.indices) {

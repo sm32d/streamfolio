@@ -1,5 +1,6 @@
 ﻿package uk.sume.streamfolio.ui.components
 
+import uk.sume.streamfolio.ui.theme.cornerShape
 import uk.sume.streamfolio.ui.navigation.openArticle
 
 import androidx.activity.compose.BackHandler
@@ -122,14 +123,14 @@ fun TtsMiniPlayer(
                 .graphicsLayer {
                     alpha = (1f - (offsetY.value / 300f)).coerceIn(0f, 1f)
                 }
-                .shadow(16.dp, RoundedCornerShape(32.dp))
+                .shadow(16.dp, cornerShape(32.dp))
                 .border(
                     width = 1.dp,
                     color = Color.White.copy(alpha = 0.15f),
-                    shape = RoundedCornerShape(32.dp)
+                    shape = cornerShape(32.dp)
                 )
                 .clickable { viewModel.setShowLyricsVisualizer(true) }, // Primary CTA opens visualizer/full-player
-            shape = RoundedCornerShape(32.dp),
+            shape = cornerShape(32.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f)
             )
@@ -144,7 +145,7 @@ fun TtsMiniPlayer(
                 Box(
                     modifier = Modifier
                         .size(40.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(cornerShape(12.dp))
                         .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
                 ) {
                     if (article.thumbnailUrl != null && article.thumbnailUrl != "failed" && !article.thumbnailUrl.contains("google")) {
@@ -536,7 +537,7 @@ fun TtsLyricsVisualizer(
                                             )
                                         },
                                     colors = CardDefaults.cardColors(containerColor = itemBg),
-                                    shape = RoundedCornerShape(12.dp)
+                                    shape = cornerShape(12.dp)
                                 ) {
                                     Row(
                                         modifier = Modifier
@@ -706,7 +707,7 @@ fun TtsLyricsVisualizer(
                             Box(
                                 modifier = Modifier
                                     .size(240.dp)
-                                    .clip(RoundedCornerShape(28.dp))
+                                    .clip(cornerShape(28.dp))
                                     .background(controlBtnBg)
                             ) {
                                 if (article.thumbnailUrl != null && article.thumbnailUrl != "failed" && !article.thumbnailUrl.contains("google")) {
@@ -1052,7 +1053,7 @@ private fun BottomUtilityIconButton(
             .padding(vertical = 6.dp, horizontal = 18.dp)
             .background(
                 color = if (isActive) tint.copy(alpha = 0.14f) else Color.Transparent,
-                shape = RoundedCornerShape(18.dp)
+                shape = cornerShape(18.dp)
             )
             .padding(12.dp)
     ) {
@@ -1101,10 +1102,10 @@ private fun UtilityMenuItem(
     DropdownMenuItem(
         modifier = Modifier
             .padding(horizontal = 8.dp, vertical = 3.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(cornerShape(14.dp))
             .background(
                 if (selected) selectedColor.copy(alpha = 0.10f) else Color.Transparent,
-                RoundedCornerShape(14.dp)
+                cornerShape(14.dp)
             ),
         text = {
             Column {

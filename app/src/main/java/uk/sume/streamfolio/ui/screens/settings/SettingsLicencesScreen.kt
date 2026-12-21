@@ -42,7 +42,8 @@ private val libraries = listOf(
     Library("Coil", "Apache License 2.0", "https://github.com/coil-kt/coil"),
     Library("OkHttp", "Apache License 2.0", "https://github.com/square/okhttp"),
     Library("jsoup", "MIT License", "https://github.com/jhy/jsoup"),
-    Library("Google ML Kit", "ML Kit Terms of Service · Translate, Language ID, Summarization", "https://developers.google.com/ml-kit/terms")
+    Library("Google ML Kit", "ML Kit Terms of Service · Translate, Language ID, Summarization", "https://developers.google.com/ml-kit/terms"),
+    Library("Playfair Display, Source Serif 4 and Inter (fonts, Broadsheet theme)", "SIL Open Font Licence 1.1", "https://openfontlicense.org")
 )
 
 @Composable

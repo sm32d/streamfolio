@@ -1,5 +1,12 @@
 ﻿package uk.sume.streamfolio.ui.screens
 
+import uk.sume.streamfolio.ui.theme.broadsheetRowRule
+import uk.sume.streamfolio.ui.theme.BroadsheetSectionHeading
+import uk.sume.streamfolio.ui.theme.BroadsheetMasthead
+import androidx.compose.ui.unit.TextUnit
+import uk.sume.streamfolio.ui.theme.LocalBroadsheet
+import uk.sume.streamfolio.ui.theme.cornerShape
+import uk.sume.streamfolio.ui.theme.LocalCornerScale
 import uk.sume.streamfolio.ui.navigation.openArticle
 
 import android.net.Uri
@@ -226,6 +233,9 @@ fun HomeScreen(
                 enter = expandVertically() + fadeIn(),
                 exit = shrinkVertically() + fadeOut()
             ) {
+            if (LocalBroadsheet.current) {
+                BroadsheetMasthead(date = formattedDate, section = selectedCategory)
+            } else {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -244,6 +254,7 @@ fun HomeScreen(
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
                 )
+            }
             }
             }
 
@@ -276,7 +287,15 @@ fun HomeScreen(
                             viewModel.setDynamicTagFilter(if (category.startsWith("#")) category else null)
                             viewModel.selectCategory(category)
                         },
-                        shapes = ToggleButtonDefaults.shapes(),
+                        shapes = if (LocalBroadsheet.current) {
+                            ToggleButtonDefaults.shapes(
+                                shape = RoundedCornerShape(2.dp),
+                                pressedShape = RoundedCornerShape(2.dp),
+                                checkedShape = RoundedCornerShape(2.dp)
+                            )
+                        } else {
+                            ToggleButtonDefaults.shapes()
+                        },
                         colors = ToggleButtonDefaults.toggleButtonColors(
                             containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.75f),
                             contentColor = MaterialTheme.colorScheme.onSurface,
@@ -463,7 +482,9 @@ fun HomeScreen(
                             // Publisher Favicon filter carousel
                             if (currentPublishers.size > 1) {
                                 item {
-                                    Text(
+                                    if (LocalBroadsheet.current) {
+                                        BroadsheetSectionHeading("Publishers")
+                                    } else Text(
                                         text = "Publishers",
                                         fontSize = 16.sp,
                                         fontWeight = FontWeight.Bold,
@@ -535,7 +556,9 @@ fun HomeScreen(
                                             .fillMaxWidth()
                                             .padding(vertical = 16.dp)
                                     ) {
-                                        Text(
+                                        if (LocalBroadsheet.current) {
+                                            BroadsheetSectionHeading("Trending highlights")
+                                        } else Text(
                                             text = "Trending Highlights",
                                             fontSize = 18.sp,
                                             fontWeight = FontWeight.Bold,
@@ -551,7 +574,7 @@ fun HomeScreen(
                                             pageSpacing = 16.dp,
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .height(280.dp)
+                                                .height(if (LocalBroadsheet.current) 400.dp else 280.dp)
                                         ) { page ->
                                             val group = currentTrendingArticles[page]
                                             val article = group.primary
@@ -568,8 +591,8 @@ fun HomeScreen(
                                                         this.alpha = alpha
                                                     }
                                                     .shadow(
-                                                        elevation = 8.dp,
-                                                        shape = RoundedCornerShape(24.dp),
+                                                        elevation = if (LocalBroadsheet.current) 0.dp else 8.dp,
+                                                        shape = cornerShape(24.dp),
                                                         clip = false
                                                     )
                                             ) {
@@ -627,7 +650,9 @@ fun HomeScreen(
 
                             // List of regular news stories
                             item {
-                                Text(
+                                if (LocalBroadsheet.current) {
+                                    BroadsheetSectionHeading("Latest stories")
+                                } else Text(
                                     text = "Latest Stories",
                                     fontSize = 18.sp,
                                     fontWeight = FontWeight.Bold,
@@ -657,7 +682,7 @@ fun HomeScreen(
                                                 colors = ButtonDefaults.buttonColors(
                                                     containerColor = MaterialTheme.colorScheme.primary
                                                 ),
-                                                shape = RoundedCornerShape(12.dp),
+                                                shape = cornerShape(12.dp),
                                                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
                                                 modifier = Modifier.fillMaxWidth(0.85f)
                                             ) {
@@ -676,7 +701,7 @@ fun HomeScreen(
                                             OutlinedButton(
                                                 onClick = { navController.navigate("settings_feeds") },
                                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-                                                shape = RoundedCornerShape(12.dp),
+                                                shape = cornerShape(12.dp),
                                                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
                                                 modifier = Modifier.fillMaxWidth(0.85f)
                                             ) {
@@ -832,12 +857,14 @@ fun TrendingCard(
         }
     }
 
-    Box(
+    val broadsheet = LocalBroadsheet.current
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .clip(RoundedCornerShape(24.dp))
+            .clip(cornerShape(24.dp))
             .clickable(onClick = onTap)
     ) {
+    Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
         if (hasValidThumbnail) {
             // Thumbnail Image
             with(sharedTransitionScope) {
@@ -897,14 +924,15 @@ fun TrendingCard(
             }
         }
 
-        // Gradient overlay for readability
+        // Gradient overlay for readability (Broadsheet puts the text below the image instead)
+        if (!broadsheet) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f)),
-                        startY = 100f
+                        colors = listOf(Color.Transparent, Color.Black.copy(alpha = if (LocalBroadsheet.current) 0.92f else 0.85f)),
+                        startY = if (LocalBroadsheet.current) 60f else 100f
                     )
                 )
         )
@@ -941,10 +969,12 @@ fun TrendingCard(
             // Title is not a sharedElement (only the image flies) — see DetailScreen.kt.
             Text(
                 text = article.title,
-                fontSize = 16.sp,
+                fontSize = if (LocalBroadsheet.current) 22.sp else 16.sp,
+                lineHeight = if (LocalBroadsheet.current) 26.sp else TextUnit.Unspecified,
+                fontFamily = if (LocalBroadsheet.current) MaterialTheme.typography.headlineSmall.fontFamily else null,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
-                maxLines = 2,
+                maxLines = if (LocalBroadsheet.current) 3 else 2,
                 overflow = TextOverflow.Ellipsis
             )
             Spacer(modifier = Modifier.height(6.dp))
@@ -999,6 +1029,8 @@ fun TrendingCard(
             }
         }
 
+        }
+
         // Floating actions button row at the top-right (secondary actions only)
         Row(
             modifier = Modifier
@@ -1037,6 +1069,51 @@ fun TrendingCard(
                 )
             }
         }
+    }
+    if (broadsheet) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            verticalAlignment = Alignment.Top
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "${article.category.uppercase()}  ·  ${article.sourceName.uppercase()}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = article.title,
+                    style = MaterialTheme.typography.headlineSmall.copy(fontSize = 22.sp, lineHeight = 26.sp),
+                    color = MaterialTheme.colorScheme.onBackground,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "${formatPubDate(article.pubDate)}  ·  ${calculateReadingTime(article)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            IconButton(
+                onClick = onPlayClick,
+                modifier = Modifier
+                    .padding(start = 12.dp, end = 4.dp)
+                    .size(44.dp)
+                    .background(MaterialTheme.colorScheme.primary, CircleShape)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Headphones,
+                    contentDescription = "Listen now",
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+        }
+    }
     }
 }
 
@@ -1168,7 +1245,7 @@ fun ArticleListItem(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(horizontal = 24.dp, vertical = 8.dp)
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(cornerShape(20.dp))
                         .background(color)
                         .padding(horizontal = 20.dp),
                     contentAlignment = alignment
@@ -1191,11 +1268,13 @@ fun ArticleListItem(
         }
     },
         content = {
-            val cardShape = remember(secondaryArticles) {
+            val broadsheet = LocalBroadsheet.current
+            val cornerScale = LocalCornerScale.current
+            val cardShape = remember(secondaryArticles, cornerScale) {
                 if (secondaryArticles.isNotEmpty()) {
-                    RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 0.dp, bottomEnd = 0.dp)
+                    RoundedCornerShape(topStart = 20.dp * cornerScale, topEnd = 20.dp * cornerScale, bottomStart = 0.dp, bottomEnd = 0.dp)
                 } else {
-                    RoundedCornerShape(20.dp)
+                    RoundedCornerShape(20.dp * cornerScale)
                 }
             }
 
@@ -1214,11 +1293,17 @@ fun ArticleListItem(
                         top = 8.dp,
                         bottom = if (secondaryArticles.isNotEmpty()) 0.dp else 8.dp
                     )
-                    .border(
-                        if (isOpenInSplitPane) 1.5.dp else 1.dp,
-                        if (isOpenInSplitPane) MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
-                        else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
-                        cardShape
+                    .then(
+                        if (broadsheet && !isOpenInSplitPane) {
+                            Modifier.broadsheetRowRule(MaterialTheme.colorScheme.outlineVariant)
+                        } else {
+                            Modifier.border(
+                                if (isOpenInSplitPane) 1.5.dp else 1.dp,
+                                if (isOpenInSplitPane) MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+                                else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
+                                cardShape
+                            )
+                        }
                     )
                     .combinedClickable(
                         onClick = onTap,
@@ -1230,6 +1315,7 @@ fun ArticleListItem(
                 shape = cardShape,
                 colors = CardDefaults.cardColors(
                     containerColor = if (isOpenInSplitPane) MaterialTheme.colorScheme.primaryContainer
+                    else if (broadsheet) Color.Transparent
                     else MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)
                 )
             ) {
@@ -1255,7 +1341,7 @@ fun ArticleListItem(
                     Box(
                         modifier = Modifier
                             .size(96.dp)
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(cornerShape(16.dp))
                     ) {
                         if (hasValidThumbnail) {
                             with(sharedTransitionScope) {
@@ -1447,7 +1533,7 @@ fun ArticleListItem(
                             .padding(start = 24.dp, end = 24.dp, top = 0.dp, bottom = 8.dp)
                             .zIndex(-1f)
                             .offset(y = (-1).dp)
-                            .clip(RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp))
+                            .clip(RoundedCornerShape(bottomStart = 20.dp * LocalCornerScale.current, bottomEnd = 20.dp * LocalCornerScale.current))
                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
                     .border(
                         1.dp,
@@ -1798,7 +1884,7 @@ fun AiSpotlightBanner(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp, vertical = 12.dp),
-        shape = RoundedCornerShape(20.dp),
+        shape = cornerShape(20.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
     ) {
         Box(
@@ -1823,7 +1909,7 @@ fun AiSpotlightBanner(
                     Box(
                         modifier = Modifier
                             .size(36.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(cornerShape(10.dp))
                             .background(Color.White.copy(alpha = 0.2f)),
                         contentAlignment = Alignment.Center
                     ) {
@@ -1855,7 +1941,7 @@ fun AiSpotlightBanner(
                 ) {
                     Button(
                         onClick = onEnable,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = cornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color.White,
                             contentColor = Color(0xFF6366F1)
@@ -1911,7 +1997,7 @@ fun TagFilterPillsRow(
 
                 Row(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(cornerShape(12.dp))
                         .background(bg)
                         .clickable { onTagClick(tag) }
                         .padding(horizontal = 12.dp, vertical = 6.dp),
@@ -1961,7 +2047,7 @@ private fun SwipeHintBanner(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 24.dp, vertical = 8.dp),
-        shape = RoundedCornerShape(16.dp),
+        shape = cornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f)
         ),

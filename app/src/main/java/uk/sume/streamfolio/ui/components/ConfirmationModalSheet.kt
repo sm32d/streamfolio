@@ -1,5 +1,7 @@
 package uk.sume.streamfolio.ui.components
 
+import uk.sume.streamfolio.ui.theme.cornerShape
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -69,7 +71,7 @@ fun ConfirmationModalSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp),
-                shape = RoundedCornerShape(24.dp),
+                shape = cornerShape(24.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = primaryButtonColor)
             ) {
                 Text(primaryButtonText, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = primaryButtonTextColor.takeOrElse { contentColorFor(primaryButtonColor) })
@@ -83,7 +85,7 @@ fun ConfirmationModalSheet(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp),
-                        shape = RoundedCornerShape(24.dp),
+                        shape = cornerShape(24.dp),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = secondaryButtonColor),
                         border = BorderStroke(1.dp, secondaryButtonColor.copy(alpha = 0.4f))
                     ) {
@@ -95,7 +97,7 @@ fun ConfirmationModalSheet(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp),
-                        shape = RoundedCornerShape(24.dp),
+                        shape = cornerShape(24.dp),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f))
                     ) {
                         Text(secondaryButtonText, fontSize = 14.sp, fontWeight = FontWeight.Bold)

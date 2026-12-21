@@ -1,5 +1,9 @@
 package uk.sume.streamfolio.ui.components
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import uk.sume.streamfolio.ui.theme.LocalBroadsheet
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Home
@@ -39,8 +43,12 @@ fun GlassmorphicNavBar(
 
     // containerColor set explicitly: the static colour schemes don't define surfaceContainer,
     // which would otherwise fall back to Material's baseline purple tint.
+    val broadsheet = LocalBroadsheet.current
+    val ruleColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground
     NavigationBar(
-        modifier = modifier,
+        modifier = if (broadsheet) {
+            modifier.drawBehind { drawLine(ruleColor, Offset(0f, 0f), Offset(size.width, 0f), strokeWidth = 2.dp.toPx()) }
+        } else modifier,
         containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface
     ) {
         BottomTab.values().forEach { tab ->
@@ -51,7 +59,18 @@ fun GlassmorphicNavBar(
                     onTabSelected(tab)
                 },
                 icon = { Icon(imageVector = tab.icon, contentDescription = null) },
-                label = { Text(tab.label) }
+                label = {
+                    // Uppercase tracked labels overflow the item at large font sizes, so only use them up to ~1.15x.
+                    val caps = broadsheet && androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.15f
+                    Text(if (caps) tab.label.uppercase() else tab.label, maxLines = 1, softWrap = false)
+                },
+                colors = if (broadsheet) {
+                    androidx.compose.material3.NavigationBarItemDefaults.colors(
+                        indicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                        selectedIconColor = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+                        selectedTextColor = androidx.compose.material3.MaterialTheme.colorScheme.primary
+                    )
+                } else androidx.compose.material3.NavigationBarItemDefaults.colors()
             )
         }
     }

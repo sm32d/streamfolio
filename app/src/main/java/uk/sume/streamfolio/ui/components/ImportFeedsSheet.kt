@@ -1,5 +1,7 @@
 package uk.sume.streamfolio.ui.components
 
+import uk.sume.streamfolio.ui.theme.cornerShape
+
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -85,7 +87,7 @@ fun ImportFeedsSheet(
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
                         ),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = cornerShape(14.dp),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
                     ) {
                         Column(
@@ -171,7 +173,7 @@ fun ImportFeedsSheet(
                                     label = { Text("StreamFolio Category Tab Name") },
                                     singleLine = true,
                                     modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = cornerShape(10.dp),
                                     colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = MaterialTheme.colorScheme.primary)
                                 )
                             }
@@ -188,7 +190,7 @@ fun ImportFeedsSheet(
                 OutlinedButton(
                     onClick = onDismiss,
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = cornerShape(12.dp)
                 ) {
                     Text("Cancel")
                 }
@@ -205,7 +207,7 @@ fun ImportFeedsSheet(
                     enabled = selectedCategories.value.isNotEmpty(),
                     modifier = Modifier.weight(1.5f),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = cornerShape(12.dp)
                 ) {
                     Text("Import Selected", fontWeight = FontWeight.Bold)
                 }

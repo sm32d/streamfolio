@@ -1,5 +1,7 @@
 ﻿package uk.sume.streamfolio.ui.screens
 
+import uk.sume.streamfolio.ui.theme.LocalBroadsheet
+import uk.sume.streamfolio.ui.theme.cornerShape
 import uk.sume.streamfolio.ui.navigation.openArticle
 
 import android.widget.Toast
@@ -131,7 +133,7 @@ fun BookmarkScreen(
                                 viewModel.prefs.bookmarkListViewModeIsGrid = newMode
                             },
                             modifier = Modifier
-                                .clip(RoundedCornerShape(16.dp))
+                                .clip(cornerShape(16.dp))
                                 .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                         ) {
                             Icon(
@@ -147,7 +149,7 @@ fun BookmarkScreen(
                         IconButton(
                             onClick = { showCreateListModal = true },
                             modifier = Modifier
-                                .clip(RoundedCornerShape(16.dp))
+                                .clip(cornerShape(16.dp))
                                 .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f))
                         ) {
                             Icon(
@@ -480,7 +482,7 @@ private fun CollectionGridCard(
         modifier = Modifier
             .fillMaxWidth()
             .height(145.dp),
-        shape = RoundedCornerShape(20.dp),
+        shape = cornerShape(20.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)),
         onClick = onClick
@@ -510,6 +512,10 @@ private fun CollectionGridCard(
                 // secondaryContainer are intentionally pale tints (correct for e.g. the
                 // save-to-collection sheet's selected-row highlight) and washed out to near
                 // invisibility here against the light theme's equally pale page background.
+                if (LocalBroadsheet.current) {
+                    // Flat ink tile: newsprint has no gradients, and white text stays legible.
+                    Box(Modifier.fillMaxSize().background(Color(0xFF211D19)))
+                } else {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -524,6 +530,7 @@ private fun CollectionGridCard(
                 )
                 // Scrim keeps the white title/badge readable on pale (Material You) primaries.
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.4f)))
+                }
             }
 
             Column(
@@ -540,7 +547,7 @@ private fun CollectionGridCard(
                     Box(
                         modifier = Modifier
                             .size(36.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(cornerShape(10.dp))
                             .background(Color.White.copy(alpha = 0.22f)),
                         contentAlignment = Alignment.Center
                     ) {
@@ -553,7 +560,7 @@ private fun CollectionGridCard(
                     }
 
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = cornerShape(12.dp),
                         color = Color.Black.copy(alpha = 0.45f)
                     ) {
                         Text(
@@ -593,7 +600,7 @@ private fun AddCollectionGridCard(onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .height(145.dp),
-        shape = RoundedCornerShape(20.dp),
+        shape = cornerShape(20.dp),
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
         border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
         onClick = onClick
@@ -641,7 +648,7 @@ private fun CollectionListRow(
         modifier = Modifier
             .fillMaxWidth()
             .height(76.dp),
-        shape = RoundedCornerShape(16.dp),
+        shape = cornerShape(16.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)),
         onClick = onClick
@@ -655,7 +662,7 @@ private fun CollectionListRow(
             Box(
                 modifier = Modifier
                     .size(56.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(cornerShape(12.dp))
                     .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)),
                 contentAlignment = Alignment.Center
             ) {
@@ -716,7 +723,7 @@ private fun AddCollectionListRow(onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .height(68.dp),
-        shape = RoundedCornerShape(16.dp),
+        shape = cornerShape(16.dp),
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
         border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
         onClick = onClick
@@ -774,7 +781,7 @@ private fun CreateCollectionModalSheet(
             placeholder = { Text("e.g. Technology, Reading List") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp),
+            shape = cornerShape(14.dp),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = {
                 if (name.isNotBlank()) {
@@ -794,7 +801,7 @@ private fun CreateCollectionModalSheet(
                 modifier = Modifier
                     .weight(1f)
                     .height(48.dp),
-                shape = RoundedCornerShape(24.dp),
+                shape = cornerShape(24.dp),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f))
             ) {
                 Text("Cancel", fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -810,7 +817,7 @@ private fun CreateCollectionModalSheet(
                 modifier = Modifier
                     .weight(1f)
                     .height(48.dp),
-                shape = RoundedCornerShape(24.dp),
+                shape = cornerShape(24.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
                 Text("Create", fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -884,7 +891,7 @@ private fun MoveArticlesDestinationModalSheet(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(cornerShape(16.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
                         .clickable {
                             dismiss { onListSelected(list.id) }
