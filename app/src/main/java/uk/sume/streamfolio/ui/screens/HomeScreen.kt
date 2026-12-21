@@ -574,7 +574,7 @@ fun HomeScreen(
                                             pageSpacing = 16.dp,
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .height(280.dp)
+                                                .height(if (LocalBroadsheet.current) 400.dp else 280.dp)
                                         ) { page ->
                                             val group = currentTrendingArticles[page]
                                             val article = group.primary
@@ -591,7 +591,7 @@ fun HomeScreen(
                                                         this.alpha = alpha
                                                     }
                                                     .shadow(
-                                                        elevation = 8.dp,
+                                                        elevation = if (LocalBroadsheet.current) 0.dp else 8.dp,
                                                         shape = cornerShape(24.dp),
                                                         clip = false
                                                     )
@@ -857,12 +857,14 @@ fun TrendingCard(
         }
     }
 
-    Box(
+    val broadsheet = LocalBroadsheet.current
+    Column(
         modifier = Modifier
             .fillMaxSize()
             .clip(cornerShape(24.dp))
             .clickable(onClick = onTap)
     ) {
+    Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
         if (hasValidThumbnail) {
             // Thumbnail Image
             with(sharedTransitionScope) {
@@ -922,7 +924,8 @@ fun TrendingCard(
             }
         }
 
-        // Gradient overlay for readability
+        // Gradient overlay for readability (Broadsheet puts the text below the image instead)
+        if (!broadsheet) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -1026,6 +1029,8 @@ fun TrendingCard(
             }
         }
 
+        }
+
         // Floating actions button row at the top-right (secondary actions only)
         Row(
             modifier = Modifier
@@ -1064,6 +1069,51 @@ fun TrendingCard(
                 )
             }
         }
+    }
+    if (broadsheet) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            verticalAlignment = Alignment.Top
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "${article.category.uppercase()}  ·  ${article.sourceName.uppercase()}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = article.title,
+                    style = MaterialTheme.typography.headlineSmall.copy(fontSize = 22.sp, lineHeight = 26.sp),
+                    color = MaterialTheme.colorScheme.onBackground,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "${formatPubDate(article.pubDate)}  ·  ${calculateReadingTime(article)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            IconButton(
+                onClick = onPlayClick,
+                modifier = Modifier
+                    .padding(start = 12.dp, end = 4.dp)
+                    .size(44.dp)
+                    .background(MaterialTheme.colorScheme.primary, CircleShape)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Headphones,
+                    contentDescription = "Listen now",
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+        }
+    }
     }
 }
 
