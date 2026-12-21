@@ -101,7 +101,7 @@ class PreferencesHelper(context: Context) {
         get() = prefs.getBoolean("use_dynamic_colors", false)
         set(value) = prefs.edit().putBoolean("use_dynamic_colors", value).apply()
 
-    /** Optional "Broadsheet" newspaper theme; off by default (the blue theme is the default). */
+    /** Optional "Broadsheet" newspaper theme; off by default. Mutually exclusive with [useDynamicColors] (see NewsViewModel.setAppTheme). */
     var broadsheetTheme: Boolean
         get() = prefs.getBoolean("broadsheet_theme", false)
         set(value) = prefs.edit().putBoolean("broadsheet_theme", value).apply()
