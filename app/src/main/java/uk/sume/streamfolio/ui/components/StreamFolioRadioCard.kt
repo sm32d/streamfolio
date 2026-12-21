@@ -1,5 +1,7 @@
 package uk.sume.streamfolio.ui.components
 
+import uk.sume.streamfolio.ui.theme.cornerShape
+
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -67,13 +69,13 @@ fun StreamFolioRadioCard(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 12.dp)
-            .shadow(16.dp, RoundedCornerShape(24.dp))
+            .shadow(16.dp, cornerShape(24.dp))
             .border(
                 width = 1.dp,
                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
-                shape = RoundedCornerShape(24.dp)
+                shape = cornerShape(24.dp)
             ),
-        shape = RoundedCornerShape(24.dp),
+        shape = cornerShape(24.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f)
         )
@@ -162,12 +164,12 @@ fun StreamFolioRadioCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(cornerShape(14.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                     .border(
                         1.dp,
                         MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
-                        RoundedCornerShape(14.dp)
+                        cornerShape(14.dp)
                     )
                     .padding(14.dp)
             ) {
@@ -201,7 +203,7 @@ fun StreamFolioRadioCard(
                         width = 1.dp,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
                     ),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = cornerShape(14.dp),
                     contentPadding = PaddingValues(vertical = 10.dp)
                 ) {
                     Icon(
@@ -229,7 +231,7 @@ fun StreamFolioRadioCard(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     ),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = cornerShape(14.dp),
                     contentPadding = PaddingValues(vertical = 10.dp)
                 ) {
                     Icon(

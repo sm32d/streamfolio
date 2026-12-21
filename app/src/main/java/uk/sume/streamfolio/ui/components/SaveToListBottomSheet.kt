@@ -1,5 +1,7 @@
 package uk.sume.streamfolio.ui.components
 
+import uk.sume.streamfolio.ui.theme.cornerShape
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -114,7 +116,7 @@ fun SaveToListBottomSheet(
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(cornerShape(14.dp))
                         .clickable {
                             if (isChecked) {
                                 selectedListIds.remove(list.id)
@@ -123,7 +125,7 @@ fun SaveToListBottomSheet(
                             }
                         },
                     color = if (isChecked) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-                    shape = RoundedCornerShape(14.dp)
+                    shape = cornerShape(14.dp)
                 ) {
                     Row(
                         modifier = Modifier
@@ -182,7 +184,7 @@ fun SaveToListBottomSheet(
                         { Text("${newListName.length}/$MAX_COLLECTION_NAME") }
                     } else null,
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = cornerShape(12.dp),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { addPendingList() })
                 )
@@ -191,7 +193,7 @@ fun SaveToListBottomSheet(
                     onClick = { addPendingList() },
                     enabled = pendingName,
                     modifier = Modifier.padding(top = 8.dp),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = cornerShape(12.dp)
                 ) {
                     Text("Add")
                 }
@@ -238,7 +240,7 @@ fun SaveToListBottomSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp),
-            shape = RoundedCornerShape(25.dp),
+            shape = cornerShape(25.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = if (willRemove) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
             )

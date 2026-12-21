@@ -1,5 +1,6 @@
 ﻿package uk.sume.streamfolio.ui.screens
 
+import uk.sume.streamfolio.ui.theme.cornerShape
 import uk.sume.streamfolio.ui.navigation.openArticle
 
 import android.widget.Toast
@@ -176,7 +177,7 @@ fun SearchScreen(
                         viewModel.addRecentSearch(searchQuery)
                     }
                 ),
-                shape = RoundedCornerShape(18.dp),
+                shape = cornerShape(18.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
                     unfocusedBorderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),

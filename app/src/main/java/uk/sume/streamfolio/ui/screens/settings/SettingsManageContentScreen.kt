@@ -1,5 +1,6 @@
 ﻿package uk.sume.streamfolio.ui.screens.settings
 
+import uk.sume.streamfolio.ui.theme.cornerShape
 import uk.sume.streamfolio.ui.theme.onContentColor
 
 import androidx.compose.animation.AnimatedVisibility
@@ -85,7 +86,7 @@ fun SettingsManageContentScreen(navController: NavController, viewModel: NewsVie
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(cornerShape(18.dp))
                     .background(
                         if (isDefaultFeedsEnabled) MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
                         else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
@@ -93,7 +94,7 @@ fun SettingsManageContentScreen(navController: NavController, viewModel: NewsVie
                     .border(
                         1.dp,
                         if (isDefaultFeedsEnabled) MaterialTheme.colorScheme.primary.copy(alpha = 0.3f) else Color.Transparent,
-                        RoundedCornerShape(18.dp)
+                        cornerShape(18.dp)
                     )
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
@@ -113,7 +114,7 @@ fun SettingsManageContentScreen(navController: NavController, viewModel: NewsVie
                     Box(
                         modifier = Modifier
                             .size(40.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(cornerShape(12.dp))
                             .background(
                                 if (isDefaultFeedsEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
                             ),
@@ -243,7 +244,7 @@ private fun CategoryToggleChip(
                 Icon(imageVector = leading, contentDescription = null, modifier = Modifier.size(18.dp))
             }
         },
-        shape = RoundedCornerShape(12.dp),
+        shape = cornerShape(12.dp),
         colors = FilterChipDefaults.filterChipColors(
             containerColor = Color.Transparent,
             labelColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),

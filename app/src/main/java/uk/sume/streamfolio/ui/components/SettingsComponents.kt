@@ -1,5 +1,7 @@
 package uk.sume.streamfolio.ui.components
 
+import uk.sume.streamfolio.ui.theme.cornerShape
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -92,9 +94,9 @@ fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(cornerShape(20.dp))
             .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.6f))
-            .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f), RoundedCornerShape(20.dp))
+            .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f), cornerShape(20.dp))
     ) {
         content()
     }
@@ -141,7 +143,7 @@ fun SettingsRow(
             Box(
                 modifier = Modifier
                     .size(40.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(cornerShape(12.dp))
                     .background(iconBg),
                 contentAlignment = Alignment.Center
             ) {
@@ -167,7 +169,7 @@ fun InfoNote(text: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(cornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -238,12 +240,12 @@ fun SettingsSelectorField(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(cornerShape(16.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                     .border(
                         1.dp,
                         MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
-                        RoundedCornerShape(16.dp)
+                        cornerShape(16.dp)
                     )
                     .clickable { expanded = !expanded }
                     .padding(horizontal = 16.dp),

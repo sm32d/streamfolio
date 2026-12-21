@@ -1,5 +1,7 @@
 package uk.sume.streamfolio.ui.screens
 
+import uk.sume.streamfolio.ui.theme.cornerShape
+
 import uk.sume.streamfolio.util.MAX_BACKUP_BYTES
 import uk.sume.streamfolio.util.limitedTo
 import uk.sume.streamfolio.ui.theme.onContentColor
@@ -413,7 +415,7 @@ private fun BottomNavigation(
                 .weight(1f)
                 .heightIn(min = 52.dp)
                 .scale(buttonScale),
-            shape = RoundedCornerShape(16.dp),
+            shape = cornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.primary
             )
@@ -544,7 +546,7 @@ private fun ImportBackupStep(
             Box(
                 modifier = Modifier
                     .size(72.dp)
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(cornerShape(20.dp))
                     .background(
                         Brush.linearGradient(
                             listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary)
@@ -581,7 +583,7 @@ private fun ImportBackupStep(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { backupPickerLauncher.launch("*/*") },
-            shape = RoundedCornerShape(20.dp),
+            shape = cornerShape(20.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.4f)
             ),
@@ -632,7 +634,7 @@ private fun ImportBackupStep(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { opmlPickerLauncher.launch("*/*") },
-            shape = RoundedCornerShape(20.dp),
+            shape = cornerShape(20.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.4f)
             ),
@@ -701,7 +703,7 @@ private fun WelcomeStep(systemLocale: Locale) {
             Box(
                 modifier = Modifier
                     .size(72.dp)
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(cornerShape(20.dp))
                     .background(
                         Brush.linearGradient(
                             listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary)
@@ -746,7 +748,7 @@ private fun WelcomeStep(systemLocale: Locale) {
         // Locale detection chip
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(12.dp))
+                .clip(cornerShape(12.dp))
                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f))
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -784,7 +786,7 @@ private fun FeatureRow(icon: androidx.compose.ui.graphics.vector.ImageVector, ti
         Box(
             modifier = Modifier
                 .size(44.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(cornerShape(14.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)),
             contentAlignment = Alignment.Center
         ) {
@@ -864,7 +866,7 @@ private fun DefaultFeedsAndCacheStep(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
+                .clip(cornerShape(18.dp))
                 .background(
                     if (isEnabled)
                         MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
@@ -874,7 +876,7 @@ private fun DefaultFeedsAndCacheStep(
                 .border(
                     1.dp,
                     if (isEnabled) MaterialTheme.colorScheme.primary.copy(alpha = 0.3f) else Color.Transparent,
-                    RoundedCornerShape(18.dp)
+                    cornerShape(18.dp)
                 )
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
@@ -888,7 +890,7 @@ private fun DefaultFeedsAndCacheStep(
                 Box(
                     modifier = Modifier
                         .size(40.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(cornerShape(12.dp))
                         .background(
                             if (isEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
                         ),
@@ -1052,12 +1054,12 @@ private fun TranslationRegionStep(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(cornerShape(16.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                         .border(
                             1.dp,
                             MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
-                            RoundedCornerShape(16.dp)
+                            cornerShape(16.dp)
                         )
                         .clickable { showRegionModal = true }
                         .padding(horizontal = 16.dp),
@@ -1103,14 +1105,14 @@ private fun TranslationRegionStep(
 private fun CategoryChip(label: String, isSelected: Boolean, onClick: () -> Unit) {
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(cornerShape(12.dp))
             .background(
                 if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
             )
             .border(
                 1.dp,
                 if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                RoundedCornerShape(12.dp)
+                cornerShape(12.dp)
             )
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
@@ -1162,12 +1164,12 @@ fun SelectorField(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(cornerShape(16.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                     .border(
                         1.dp,
                         MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
-                        RoundedCornerShape(16.dp)
+                        cornerShape(16.dp)
                     )
                     .clickable { expanded = !expanded }
                     .padding(horizontal = 16.dp),
@@ -1254,7 +1256,7 @@ private fun AiFeaturesStep(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
+                .clip(cornerShape(18.dp))
                 .background(
                     if (isAiEnabled)
                         MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
@@ -1264,7 +1266,7 @@ private fun AiFeaturesStep(
                 .border(
                     1.dp,
                     if (isAiEnabled) MaterialTheme.colorScheme.primary.copy(alpha = 0.3f) else Color.Transparent,
-                    RoundedCornerShape(18.dp)
+                    cornerShape(18.dp)
                 )
                 .clickable { onAiToggle(!isAiEnabled) }
                 .padding(horizontal = 18.dp, vertical = 16.dp),
@@ -1275,7 +1277,7 @@ private fun AiFeaturesStep(
                 Box(
                     modifier = Modifier
                         .size(40.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(cornerShape(12.dp))
                         .background(
                             if (isAiEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
                         ),
@@ -1386,7 +1388,7 @@ private fun SubToggleRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(cornerShape(14.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
             .clickable(enabled = enabled) { onCheckedChange(!checked) }
             .padding(horizontal = 14.dp, vertical = 12.dp),

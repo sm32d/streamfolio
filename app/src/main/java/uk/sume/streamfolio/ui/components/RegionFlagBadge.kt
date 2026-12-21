@@ -1,5 +1,7 @@
 package uk.sume.streamfolio.ui.components
 
+import uk.sume.streamfolio.ui.theme.cornerShape
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -24,7 +26,7 @@ fun RegionFlagBadge(code: String, modifier: Modifier = Modifier, size: Dp = 32.d
     Box(
         modifier = modifier
             .size(size)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(cornerShape(10.dp))
             .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f))
             .clearAndSetSemantics { },
         contentAlignment = Alignment.Center

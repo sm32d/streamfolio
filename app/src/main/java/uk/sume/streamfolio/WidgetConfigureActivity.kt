@@ -1,5 +1,6 @@
 ﻿package uk.sume.streamfolio
 
+import uk.sume.streamfolio.ui.theme.cornerShape
 import uk.sume.streamfolio.ui.theme.onContentColor
 
 import android.appwidget.AppWidgetManager
@@ -182,7 +183,7 @@ fun WidgetConfigureScreen(
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)
                 ),
-                shape = RoundedCornerShape(20.dp),
+                shape = cornerShape(20.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
@@ -203,7 +204,7 @@ fun WidgetConfigureScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .height(90.dp)
-                                .clip(RoundedCornerShape(16.dp))
+                                .clip(cornerShape(16.dp))
                                 .background(
                                     if (selectedFormat == "spotlight") MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
                                     else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
@@ -211,7 +212,7 @@ fun WidgetConfigureScreen(
                                 .border(
                                     1.5.dp,
                                     if (selectedFormat == "spotlight") MaterialTheme.colorScheme.primary else Color.Transparent,
-                                    RoundedCornerShape(16.dp)
+                                    cornerShape(16.dp)
                                 )
                                 .clickable { selectedFormat = "spotlight" }
                                 .padding(12.dp),
@@ -229,7 +230,7 @@ fun WidgetConfigureScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .height(90.dp)
-                                .clip(RoundedCornerShape(16.dp))
+                                .clip(cornerShape(16.dp))
                                 .background(
                                     if (selectedFormat == "list") MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
                                     else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
@@ -237,7 +238,7 @@ fun WidgetConfigureScreen(
                                 .border(
                                     1.5.dp,
                                     if (selectedFormat == "list") MaterialTheme.colorScheme.primary else Color.Transparent,
-                                    RoundedCornerShape(16.dp)
+                                    cornerShape(16.dp)
                                 )
                                 .clickable { selectedFormat = "list" }
                                 .padding(12.dp),
@@ -261,7 +262,7 @@ fun WidgetConfigureScreen(
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)
                 ),
-                shape = RoundedCornerShape(20.dp),
+                shape = cornerShape(20.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
@@ -288,7 +289,7 @@ fun WidgetConfigureScreen(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .clip(cornerShape(12.dp))
                                     .background(
                                         if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
                                         else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
@@ -296,7 +297,7 @@ fun WidgetConfigureScreen(
                                     .border(
                                         1.dp,
                                         if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                                        RoundedCornerShape(12.dp)
+                                        cornerShape(12.dp)
                                     )
                                     .clickable { selectedCategory = prefValue }
                                     .padding(horizontal = 16.dp, vertical = 12.dp)
@@ -321,7 +322,7 @@ fun WidgetConfigureScreen(
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)
                 ),
-                shape = RoundedCornerShape(20.dp),
+                shape = cornerShape(20.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
@@ -342,7 +343,7 @@ fun WidgetConfigureScreen(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(cornerShape(10.dp))
                                     .background(
                                         if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
                                         else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
@@ -350,7 +351,7 @@ fun WidgetConfigureScreen(
                                     .border(
                                         1.dp,
                                         if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                                        RoundedCornerShape(10.dp)
+                                        cornerShape(10.dp)
                                     )
                                     .clickable { selectedLimit = limit }
                                     .padding(vertical = 10.dp),
@@ -378,7 +379,7 @@ fun WidgetConfigureScreen(
                 OutlinedButton(
                     onClick = onCancel,
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = cornerShape(12.dp),
                     border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f))
                 ) {
                     Text("Cancel", color = MaterialTheme.colorScheme.onSurface)
@@ -388,7 +389,7 @@ fun WidgetConfigureScreen(
                     onClick = { onSave(selectedFormat, selectedCategory, selectedLimit) },
                     modifier = Modifier.weight(1.5f),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = cornerShape(12.dp)
                 ) {
                     Text("Save Widget", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary.onContentColor())
                 }

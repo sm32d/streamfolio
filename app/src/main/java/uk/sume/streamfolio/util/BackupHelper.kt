@@ -46,6 +46,7 @@ object BackupHelper {
             put("swipe_right_action", prefs.swipeRightAction)
             put("tts_speech_rate", prefs.ttsSpeechRate.toDouble())
             put("use_dynamic_colors", prefs.useDynamicColors)
+            put("broadsheet_theme", prefs.broadsheetTheme)
             put("group_similar_stories", prefs.groupSimilarStories)
             put("bookmark_list_view_mode_is_grid", prefs.bookmarkListViewModeIsGrid)
             put("last_selected_bookmark_list_id", prefs.lastSelectedBookmarkListId)
@@ -330,6 +331,10 @@ object BackupHelper {
 
                 if (prefsObj.has("use_dynamic_colors")) {
                     prefs.useDynamicColors = prefsObj.getBoolean("use_dynamic_colors")
+                }
+
+                if (prefsObj.has("broadsheet_theme")) {
+                    prefs.broadsheetTheme = prefsObj.getBoolean("broadsheet_theme")
                 }
 
                 if (prefsObj.has("group_similar_stories")) {

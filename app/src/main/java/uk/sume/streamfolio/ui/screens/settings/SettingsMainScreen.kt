@@ -1,5 +1,7 @@
 package uk.sume.streamfolio.ui.screens.settings
 
+import uk.sume.streamfolio.ui.theme.cornerShape
+
 import uk.sume.streamfolio.ui.theme.onContentColor
 
 import android.content.Intent
@@ -239,7 +241,7 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                 onValueChange = { searchQuery = it },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                shape = RoundedCornerShape(28.dp),
+                shape = cornerShape(28.dp),
                 placeholder = { Text("Search settings") },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 trailingIcon = {
@@ -365,7 +367,7 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(cornerShape(16.dp))
                         .clickable {
                             val now = System.currentTimeMillis()
                             if (now - lastVersionTapTime < 600) {
@@ -396,7 +398,7 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                     Box(
                         modifier = Modifier
                             .size(40.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(cornerShape(12.dp))
                             .background(MaterialTheme.colorScheme.primary),
                         contentAlignment = Alignment.Center
                     ) {
@@ -494,7 +496,7 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { openWebLink("https://www.thejoblog.com") },
-                shape = RoundedCornerShape(20.dp),
+                shape = cornerShape(20.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)
                 ),
@@ -509,9 +511,9 @@ fun SettingsMainScreen(navController: NavController, viewModel: NewsViewModel) {
                     Box(
                         modifier = Modifier
                             .size(52.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(cornerShape(12.dp))
                             .background(Color.White)
-                            .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
+                            .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f), cornerShape(12.dp))
                             .padding(4.dp),
                         contentAlignment = Alignment.Center
                     ) {

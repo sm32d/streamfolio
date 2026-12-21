@@ -1,5 +1,7 @@
 package uk.sume.streamfolio.ui.components
 
+import uk.sume.streamfolio.ui.theme.cornerShape
+
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -65,7 +67,7 @@ fun SkeletonLoader(modifier: Modifier = Modifier) {
                 Box(
                     modifier = Modifier
                         .size(96.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(cornerShape(16.dp))
                         .background(brush)
                 )
                 Spacer(modifier = Modifier.width(16.dp))
